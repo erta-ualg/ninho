@@ -1,0 +1,537 @@
+/* Nova-style cn-* class bridge for the ReUI gantt primitives.
+ *
+ * shadcn's CLI normally inlines these abstract classes into concrete Tailwind
+ * utilities at install time. This project installs the registry source by
+ * hand, so the classes are ported here as plain CSS, mapped onto the shadcn
+ * semantic tokens bridged to the daisyUI "meganinho" theme in App.css.
+ */
+
+/* ===== Button ===== */
+.cn-button {
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background-clip: padding-box;
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition:
+    color 0.2s,
+    background-color 0.2s,
+    box-shadow 0.2s,
+    transform 0.2s;
+}
+.cn-button:hover:not(:disabled) {
+  cursor: pointer;
+}
+.cn-button:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-ring) 40%, transparent);
+}
+.cn-button:active:not([aria-haspopup]) {
+  transform: translateY(1px);
+}
+.cn-button svg:not([class*="size-"]) {
+  width: 1rem;
+  height: 1rem;
+}
+
+.cn-button-variant-default {
+  background-color: var(--color-primary);
+  color: var(--color-primary-foreground);
+}
+.cn-button-variant-default:hover {
+  background-color: color-mix(in oklab, var(--color-primary) 80%, transparent);
+}
+
+.cn-button-variant-outline {
+  border-color: var(--color-border);
+  background-color: var(--color-background);
+}
+.cn-button-variant-outline:hover {
+  background-color: var(--color-muted);
+  color: var(--color-foreground);
+}
+
+.cn-button-variant-secondary {
+  background-color: var(--color-secondary);
+  color: var(--color-secondary-foreground);
+}
+.cn-button-variant-secondary:hover {
+  background-color: color-mix(in oklab, var(--color-secondary), var(--color-foreground) 5%);
+}
+.cn-button-variant-secondary[aria-expanded="true"] {
+  background-color: var(--color-secondary);
+  color: var(--color-secondary-foreground);
+}
+
+.cn-button-variant-ghost {
+  background-color: transparent;
+}
+.cn-button-variant-ghost:hover {
+  background-color: var(--color-muted);
+  color: var(--color-foreground);
+}
+.cn-button-variant-ghost[aria-expanded="true"] {
+  background-color: var(--color-muted);
+  color: var(--color-foreground);
+}
+
+.cn-button-variant-destructive {
+  background-color: color-mix(in oklab, var(--color-destructive) 15%, transparent);
+  color: var(--color-destructive);
+}
+.cn-button-variant-destructive:hover {
+  background-color: color-mix(in oklab, var(--color-destructive) 25%, transparent);
+}
+
+.cn-button-variant-link {
+  color: var(--color-primary);
+  text-underline-offset: 4px;
+}
+.cn-button-variant-link:hover {
+  text-decoration: underline;
+}
+
+.cn-button-size-xs {
+  height: 1.5rem;
+  gap: 0.25rem;
+  padding-left: 0.5rem;
+  padding-right: 0.5rem;
+  border-radius: min(var(--radius-md), 10px);
+  font-size: 0.75rem;
+}
+.cn-button-size-xs svg:not([class*="size-"]) {
+  width: 0.75rem;
+  height: 0.75rem;
+}
+
+.cn-button-size-sm {
+  height: 1.75rem;
+  gap: 0.25rem;
+  padding-left: 0.625rem;
+  padding-right: 0.625rem;
+  border-radius: min(var(--radius-md), 12px);
+  font-size: 0.8rem;
+}
+.cn-button-size-sm svg:not([class*="size-"]) {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+.cn-button-size-default {
+  height: 2rem;
+  gap: 0.375rem;
+  padding-left: 0.625rem;
+  padding-right: 0.625rem;
+}
+
+.cn-button-size-lg {
+  height: 2.25rem;
+  gap: 0.375rem;
+  padding-left: 0.625rem;
+  padding-right: 0.625rem;
+}
+
+.cn-button-size-icon-xs {
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: min(var(--radius-md), 10px);
+}
+.cn-button-size-icon-xs svg:not([class*="size-"]) {
+  width: 0.75rem;
+  height: 0.75rem;
+}
+
+.cn-button-size-icon-sm {
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: min(var(--radius-md), 12px);
+}
+
+.cn-button-size-icon {
+  width: 2rem;
+  height: 2rem;
+}
+
+.cn-button-size-icon-lg {
+  width: 2.25rem;
+  height: 2.25rem;
+}
+
+/* ===== Checkbox ===== */
+.cn-checkbox {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1rem;
+  height: 1rem;
+  border: 1px solid var(--color-input);
+  border-radius: 4px;
+  color: transparent;
+  transition:
+    color 0.2s,
+    background-color 0.2s,
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+.cn-checkbox[data-checked],
+.cn-checkbox[data-selected] {
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-primary-foreground);
+}
+.cn-checkbox:focus-visible {
+  outline: none;
+  border-color: var(--color-ring);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-ring) 40%, transparent);
+}
+.cn-checkbox-indicator > svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+/* ===== Menu (dropdown + context) ===== */
+.cn-menu-target {
+  position: relative;
+}
+
+.cn-menu-translucent {
+  position: relative;
+  background-color: color-mix(in oklab, var(--color-popover) 72%, transparent);
+}
+.cn-menu-translucent::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  backdrop-filter: blur(24px) saturate(150%);
+  pointer-events: none;
+  z-index: -1;
+}
+
+.cn-dropdown-menu-content,
+.cn-context-menu-content {
+  background-color: color-mix(in oklab, var(--color-popover) 85%, transparent);
+  color: var(--color-popover-foreground);
+  min-width: 8rem;
+  border-radius: var(--radius-lg);
+  padding: 0.25rem;
+  box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.12), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  outline: none;
+}
+
+.cn-dropdown-menu-item,
+.cn-context-menu-item,
+.cn-dropdown-menu-checkbox-item,
+.cn-context-menu-checkbox-item,
+.cn-dropdown-menu-radio-item,
+.cn-context-menu-radio-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  border-radius: var(--radius-md);
+  padding: 0.25rem 0.375rem;
+  font-size: 0.875rem;
+  cursor: default;
+}
+.cn-dropdown-menu-item:focus,
+.cn-context-menu-item:focus,
+.cn-dropdown-menu-checkbox-item:focus,
+.cn-context-menu-checkbox-item:focus,
+.cn-dropdown-menu-radio-item:focus,
+.cn-context-menu-radio-item:focus,
+.cn-dropdown-menu-item[data-highlighted],
+.cn-context-menu-item[data-highlighted],
+.cn-dropdown-menu-checkbox-item[data-highlighted],
+.cn-context-menu-checkbox-item[data-highlighted],
+.cn-dropdown-menu-radio-item[data-highlighted],
+.cn-context-menu-radio-item[data-highlighted],
+.cn-dropdown-menu-item:hover:not([data-disabled]),
+.cn-context-menu-item:hover:not([data-disabled]) {
+  background-color: var(--color-accent);
+  color: var(--color-accent-foreground);
+}
+.cn-dropdown-menu-item[data-variant="destructive"],
+.cn-context-menu-item[data-variant="destructive"] {
+  color: var(--color-destructive);
+}
+.cn-dropdown-menu-item[data-variant="destructive"]:hover,
+.cn-context-menu-item[data-variant="destructive"]:hover {
+  background-color: color-mix(in oklab, var(--color-destructive) 15%, transparent);
+  color: var(--color-destructive);
+}
+.cn-dropdown-menu-item[data-variant="destructive"] svg,
+.cn-context-menu-item[data-variant="destructive"] svg {
+  color: var(--color-destructive);
+}
+.cn-dropdown-menu-item[data-inset],
+.cn-context-menu-item[data-inset],
+.cn-dropdown-menu-label[data-inset],
+.cn-context-menu-label[data-inset],
+.cn-dropdown-menu-checkbox-item[data-inset],
+.cn-context-menu-checkbox-item[data-inset],
+.cn-dropdown-menu-radio-item[data-inset],
+.cn-context-menu-radio-item[data-inset] {
+  padding-left: 1.75rem;
+}
+.cn-dropdown-menu-item svg:not([class*="size-"]),
+.cn-context-menu-item svg:not([class*="size-"]) {
+  width: 1rem;
+  height: 1rem;
+}
+
+.cn-dropdown-menu-item-indicator,
+.cn-context-menu-item-indicator {
+  position: absolute;
+  right: 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.cn-dropdown-menu-label,
+.cn-context-menu-label {
+  padding: 0.25rem 0.375rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--color-muted-foreground);
+}
+
+.cn-dropdown-menu-separator,
+.cn-context-menu-separator {
+  height: 1px;
+  margin-top: 0.25rem;
+  margin-bottom: 0.25rem;
+  margin-left: -0.25rem;
+  margin-right: -0.25rem;
+  background-color: var(--color-border);
+}
+
+.cn-dropdown-menu-shortcut,
+.cn-context-menu-shortcut {
+  margin-left: auto;
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  color: var(--color-muted-foreground);
+}
+
+.cn-dropdown-menu-sub-trigger,
+.cn-context-menu-sub-trigger {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  border-radius: var(--radius-md);
+  padding: 0.25rem 0.375rem;
+  font-size: 0.875rem;
+  cursor: default;
+}
+.cn-dropdown-menu-sub-trigger:hover,
+.cn-context-menu-sub-trigger:hover,
+.cn-dropdown-menu-sub-trigger[data-open],
+.cn-context-menu-sub-trigger[data-open],
+.cn-dropdown-menu-sub-trigger:focus,
+.cn-context-menu-sub-trigger:focus {
+  background-color: var(--color-accent);
+  color: var(--color-accent-foreground);
+}
+.cn-dropdown-menu-sub-trigger svg:not([class*="size-"]),
+.cn-context-menu-sub-trigger svg:not([class*="size-"]) {
+  width: 1rem;
+  height: 1rem;
+}
+
+.cn-context-menu-trigger {
+  cursor: default;
+}
+
+/* ===== Popover ===== */
+.cn-popover-content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  border-radius: var(--radius-lg);
+  padding: 0.625rem;
+  background-color: var(--color-popover);
+  color: var(--color-popover-foreground);
+  font-size: 0.875rem;
+  box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.12), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+}
+
+.cn-popover-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  font-size: 0.875rem;
+}
+
+.cn-popover-title {
+  font-weight: 500;
+}
+
+.cn-popover-description {
+  color: var(--color-muted-foreground);
+}
+
+/* ===== Scroll Area ===== */
+.cn-scroll-area {
+  position: relative;
+}
+
+.cn-scroll-area-viewport {
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+}
+
+.cn-scroll-area-scrollbar {
+  touch-action: none;
+}
+.cn-scroll-area-scrollbar[data-orientation="vertical"] {
+  height: 100%;
+  width: 0.625rem;
+  border-left: 1px solid transparent;
+}
+.cn-scroll-area-scrollbar[data-orientation="horizontal"] {
+  height: 0.625rem;
+  flex-direction: column;
+  border-top: 1px solid transparent;
+}
+
+.cn-scroll-area-thumb {
+  position: relative;
+  flex: 1;
+  border-radius: 9999px;
+}
+
+/* ===== Tooltip ===== */
+.cn-tooltip-content {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  border-radius: var(--radius-md);
+  padding: 0.375rem 0.75rem;
+  font-size: 0.75rem;
+}
+
+.cn-tooltip-arrow {
+  width: 0.625rem;
+  height: 0.625rem;
+  transform: translateY(calc(-50% - 2px)) rotate(45deg);
+  border-radius: 2px;
+}
+
+/* ===== Calendar ===== */
+.cn-calendar {
+  padding: 0.5rem;
+  --cell-size: 1.75rem;
+  --cell-radius: var(--radius-md);
+}
+
+.cn-calendar-dropdown-root {
+  border: 1px solid var(--color-input);
+  border-radius: var(--cell-radius);
+}
+.cn-calendar-dropdown-root:focus-within {
+  border-color: var(--color-ring);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-ring) 40%, transparent);
+}
+
+.cn-calendar-caption {
+  font-weight: 500;
+}
+
+.cn-calendar-caption-label {
+  height: 1.5rem;
+  padding-left: 0.375rem;
+  padding-right: 0.25rem;
+}
+
+.cn-calendar-day-button {
+  border-radius: var(--cell-radius);
+}
+
+/* ===== RTL helpers (logical sides are no-ops in LTR) ===== */
+.cn-rtl-flip {
+  transition: transform 0.2s;
+}
+[dir="rtl"] .cn-rtl-flip {
+  transform: scaleX(-1);
+}
+.cn-dropdown-menu-content-logical,
+.cn-context-menu-content-logical,
+.cn-popover-content-logical,
+.cn-tooltip-content-logical,
+.cn-tooltip-arrow-logical {
+  /* logical-side adjustments; no-op in LTR */
+}
+
+/* ===== Gantt themed polish (ERTA instrument look) =====
+   These are unlayered rules, so they override the registry's layered Tailwind
+   utilities while leaving intent (slots, data-states) intact. */
+
+/* Bars: denser event-color fill so department colors read instead of washing
+   out; a hairline inset keeps the shape crisp; hover lifts, selection rings. */
+[data-slot="gantt-bar"] {
+  background-color: color-mix(in oklab, var(--gantt-event-color) 35%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--gantt-event-color) 50%, transparent);
+}
+[data-slot="gantt-bar"]:hover {
+  background-color: color-mix(in oklab, var(--gantt-event-color) 50%, transparent);
+}
+[data-slot="gantt-bar"][data-selected] {
+  background-color: color-mix(in oklab, var(--gantt-event-color) 48%, transparent);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in oklab, var(--gantt-event-color) 70%, transparent),
+    inset 0 0 0 2px color-mix(in oklab, var(--gantt-event-color) 38%, transparent),
+    0 0 0 2px color-mix(in oklab, var(--color-ring) 60%, transparent);
+}
+[data-slot="gantt-bar"][data-completed]:not([data-selected]) {
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--gantt-event-color) 65%, transparent);
+}
+
+/* Sticky header band: a slightly raised surface over the navy card so the
+   column headers read as a bound instrument frame, not floating labels. */
+[data-slot="gantt-tree-header"],
+[data-slot="gantt-timeline-header"] {
+  background-color: color-mix(in oklab, var(--color-base-200) 55%, var(--color-base-100));
+  border-bottom-color: var(--color-base-300);
+}
+
+/* Axis group labels: mono + uppercase matches the app's data-label voice. */
+[data-slot="gantt-axis-group-label"] {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* Today: a stronger pill than the default soft tint. */
+[data-slot="gantt-timeline-header"] [data-today] > span {
+  background-color: color-mix(in oklab, var(--color-primary) 18%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--color-primary) 35%, transparent);
+}
+
+/* Rows: soften the hover wash so it reads as a focused lane. */
+[data-slot="gantt-row-group"]:hover,
+[data-slot="gantt-row-group"][data-hover] {
+  background-color: color-mix(in oklab, var(--color-base-200) 45%, var(--color-base-100));
+}
+
+/* Zoom control: compact raised chip anchored over the timeline. */
+[data-slot="gantt-zoom"] {
+  background-color: color-mix(in oklab, var(--color-base-200) 70%, var(--color-base-100));
+  border-radius: var(--radius-lg);
+  box-shadow: 0 8px 24px -8px rgb(0 0 0 / 0.5);
+  backdrop-filter: blur(8px);
+}
+
+/* Scrollbar thumb: keep the base hairline tone, warm up on hover. */
+.cn-scroll-area-thumb {
+  background-color: var(--color-base-300);
+}
+.cn-scroll-area-thumb:hover {
+  background-color: var(--color-base-content);
+  opacity: 0.45;
+}
