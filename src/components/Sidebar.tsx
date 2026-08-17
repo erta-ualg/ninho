@@ -15,6 +15,28 @@ function Sidebar({ page, onNavigate }: { page: string; onNavigate: (p: string) =
             </button>
           </li>
 
+          <li className="rounded-box">
+            <details open={page.startsWith('deps-')}>
+              <summary className="transition-all duration-200">
+                <BoxIcon /> Departments
+              </summary>
+              <ul>
+                <li className={'rounded-box ' + (page === 'deps-cha6aero' ? 'menu-active' : '')}>
+                  <button className="transition-all duration-200" onClick={() => onNavigate('deps-cha6aero')}>Chassis/Aero</button>
+                </li>
+                <li className={'rounded-box ' + (page === 'deps-powtelec' ? 'menu-active' : '')}>
+                  <button className="transition-all duration-200" onClick={() => onNavigate('deps-powtelec')}>PowT/Elec</button>
+                </li>
+                <li className={'rounded-box ' + (page === 'deps-software' ? 'menu-active' : '')}>
+                  <button className="transition-all duration-200" onClick={() => onNavigate('deps-software')}>Software</button>
+                </li>
+                <li className={'rounded-box ' + (page === 'deps-dynamics' ? 'menu-active' : '')}>
+                  <button className="transition-all duration-200" onClick={() => onNavigate('deps-dynamics')}>Dynamics</button>
+                </li>
+              </ul>
+            </details>
+          </li>
+
           <li className={'rounded-box ' + (page === 'commits' ? 'menu-active' : '')}>
             <button className="transition-all duration-200" onClick={() => onNavigate('commits')}>
               <CommitIcon /> Commits
