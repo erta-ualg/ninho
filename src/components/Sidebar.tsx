@@ -15,6 +15,12 @@ function Sidebar({ page, onNavigate }: { page: string; onNavigate: (p: string) =
             </button>
           </li>
 
+          <li className={'rounded-box ' + (page === 'car' ? 'menu-active' : '')}>
+            <button className="transition-all duration-200" onClick={() => onNavigate('car')}>
+              <CarIcon /> Car
+            </button>
+          </li>
+
           <li className="rounded-box">
             <details open={page.startsWith('deps-')}>
               <summary className="transition-all duration-200">

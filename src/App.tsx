@@ -12,6 +12,7 @@ import DynamicsPage from './pages/departments/DynamicsPage'
 import ConfigPage from './pages/configs/ConfigPage'
 import PartsPage from './pages/parts/PartsPage'
 import HistoryPage from './pages/history/HistoryPage'
+import CarPage from './pages/car/CarPage'
 import Sidebar from './components/Sidebar'
 
 const PAGE_STORAGE_KEY = 'meganinho.activePage'
@@ -19,6 +20,7 @@ const PAGE_STORAGE_KEY = 'meganinho.activePage'
 function isValidPage(page: string) {
   return [
     'home',
+    'car',
     'commits',
     'test-runs',
     'timeline',
@@ -39,6 +41,7 @@ function isValidPage(page: string) {
 function pageToCrumbs(page: string): { label: string; navigate?: string }[] {
   switch (page) {
     case 'home': return [{ label: 'Home' }]
+    case 'car': return [{ label: 'Home', navigate: 'home' }, { label: 'Car' }]
     case 'commits': return [{ label: 'Home', navigate: 'home' }, { label: 'Commits' }]
     case 'test-runs': return [{ label: 'Home', navigate: 'home' }, { label: 'Test Runs' }]
     case 'timeline': return [{ label: 'Home', navigate: 'home' }, { label: 'Timeline' }]
@@ -97,6 +100,7 @@ function App() {
         <Breadcrumbs page={page} onNavigate={setPage} />
         <main key={page} className="flex-1 px-8 pb-8 text-left animate-fade-in">
           {page === 'home' && <HomePage />}
+          {page === 'car' && <CarPage />}
           {page === 'commits' && <CommitsPage />}
           {page === 'test-runs' && <TestRunsPage />}
           {page === 'timeline' && <TimelinePage />}

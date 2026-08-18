@@ -3,7 +3,7 @@ import DepartmentPage from './DepartmentPage'
 export default function PowTelecPage() {
   return (
     <DepartmentPage
-      title="PowT / Elec"
+      title="Powertrain / Electronics"
       subtitle="Powertrain, inverter, battery, wiring, and control electronics updates are grouped here."
       stats={[
         { label: 'Open items', value: '12' },

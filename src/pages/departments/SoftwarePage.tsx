@@ -3,7 +3,7 @@ import DepartmentPage from './DepartmentPage'
 export default function SoftwarePage() {
   return (
     <DepartmentPage
-      title="Software"
+      title="Software & IT"
       subtitle="Dashboards, data tools, telemetry pipelines, and automation work sit in this lane."
       stats={[
         { label: 'Open items', value: '7' },
