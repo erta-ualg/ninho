@@ -1,0 +1,101 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------------------------------------------------------------
+    // HELPERS
+    // ---------------------------------------------------------------
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // Department of the signed-in user, read from their users doc.
+    // Users docs MUST be keyed by the user's lowercase email so rules can
+    // resolve the department deterministically (rules cannot run queries).
+    function userDepartment() {
+      let email = (request.auth.token.email ?? '').lower();
+      let doc = get(/databases/$(database)/documents/users/$(email));
+      return doc.exists ? doc.data.department : null;
+    }
+
+    // Whether a department may write a given system code.
+    // Software may write everything; other departments only their owned codes.
+    function deptWritesSystem(dept, code) {
+      return dept == 'software'
+        || (dept == 'dynamics'  && code in ['SU','ST','BR','WT'])
+        || (dept == 'cha6aero'  && code in ['FR','MS'])
+        || (dept == 'powtelec'  && code in ['ET','LV','DT']);
+    }
+
+    // Whether the department may write software reports (Software only).
+    function deptWritesSoftware(dept) {
+      return dept == 'software';
+    }
+
+    // ---------------------------------------------------------------
+    // PARTS (read-only catalog; writes stay behind the Admin SDK import)
+    // ---------------------------------------------------------------
+    match /parts/{partId} {
+      allow read: if isSignedIn();
+      allow write: if false;
+    }
+
+    // ---------------------------------------------------------------
+    // USERS (readable by signed-in; console-managed, no client writes)
+    // ---------------------------------------------------------------
+    match /users/{userId} {
+      allow read: if isSignedIn();
+      allow write: if false;
+    }
+
+    // ---------------------------------------------------------------
+    // ACCESS REQUESTS (rejected users request access with a 6-digit code)
+    // ---------------------------------------------------------------
+    match /access_requests/{requestId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn();
+      allow update, delete: if false;
+    }
+
+    // ---------------------------------------------------------------
+    // SYSTEM COMPLETION REPORTS (department-scoped writes)
+    // ---------------------------------------------------------------
+    match /system_status/{code} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn() && deptWritesSystem(userDepartment(), code);
+    }
+
+    // ---------------------------------------------------------------
+    // SOFTWARE PROJECT REPORTS (Software-only writes)
+    // ---------------------------------------------------------------
+    match /software_status/{track} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn() && deptWritesSoftware(userDepartment());
+    }
+
+    // ---------------------------------------------------------------
+    // SCRATCHPADS (any authorized user can read/write any page's notes)
+    // ---------------------------------------------------------------
+    match /scratchpads/{page} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn();
+    }
+
+    // ---------------------------------------------------------------
+    // SPONSORS (any authorized user manages sponsors + notes)
+    // ---------------------------------------------------------------
+    match /sponsors/{sponsorId} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn();
+    }
+
+    // ---------------------------------------------------------------
+    // DEPARTMENT TASKS (any authorized user can create/complete/delete)
+    // ---------------------------------------------------------------
+    match /tasks/{taskId} {
+      allow read: if isSignedIn();
+      allow create, update, delete: if isSignedIn();
+    }
+
+  }
+}

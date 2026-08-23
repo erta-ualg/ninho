@@ -1,222 +1,194 @@
-function AboutPage() {
-	return (
-		<div className="max-w-full space-y-8">
+import { useEffect, useMemo, useState } from 'react'
+import { getParts, type Part } from '../../lib/parts'
+import { getSystemStatuses, type SystemStatus } from '../../lib/systemStatus'
+import { DEPARTMENT_TO_PAGE } from '../../lib/auth'
+import { useAuth } from '../../lib/authContext'
+import { DEPARTMENT_LABELS, DEPARTMENT_SYSTEM_CODES } from '../../lib/departments'
 
-			<div className="card bg-base-100 border border-base-300 rounded-box relative overflow-hidden">
-				<div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-info/5 pointer-events-none" />
-				<div className="card-body relative">
-					<div className="badge badge-outline badge-info mb-2">FS PT - Engineering Design</div>
-					<h1 className="text-3xl font-bold mb-2">Git for Hardware</h1>
-					<p className="text-base-content/70 max-w-2xl text-sm leading-relaxed">
-						A version-controlled engineering documentation system built for Formula Student.
-						Every part revision, car configuration, and test session is tracked with the same
-						rigor that software teams apply to source code - creating a complete, auditable
-						history of every engineering decision.
-					</p>
-
-					<div className="stats shadow bg-base-200 mt-4">
-						<div className="stat">
-							<div className="stat-title">Tracked Parts</div>
-							<div className="stat-value">147</div>
-							<div className="stat-desc">CAD → track → retired</div>
-						</div>
-						<div className="stat">
-							<div className="stat-title">Design Revisions</div>
-							<div className="stat-value">342</div>
-							<div className="stat-desc">across 6 departments</div>
-						</div>
-						<div className="stat">
-							<div className="stat-title">Test Runs</div>
-							<div className="stat-value">24</div>
-							<div className="stat-desc">with telemetry snapshots</div>
-						</div>
-						<div className="stat">
-							<div className="stat-title">Car Configs</div>
-							<div className="stat-value">3</div>
-							<div className="stat-desc">versioned and diffable</div>
-						</div>
-					</div>
-				</div>
-			</div>
-
-			<div className="card bg-base-100 border border-base-300 rounded-box">
-				<div className="card-body">
-					<h2 className="card-title text-lg mb-1">The Problem It Solves</h2>
-					<p className="text-sm text-base-content/70 mb-4">
-						Engineering documentation is usually a mess. Spreadsheets get lost, CAD files
-						multiply without labels, and nobody remembers who approved that last-minute
-						bracket change. This system treats hardware design like software development -
-						with branches, commits, diffs, and a complete provenance trail.
-					</p>
-
-					<div className="grid md:grid-cols-2 gap-4">
-						<div className="bg-base-200 rounded-box p-4">
-							<div className="flex items-center gap-2 mb-2">
-								<div className="size-2 rounded-full bg-info" />
-								<span className="text-sm font-semibold">Full Design Traceability</span>
-							</div>
-							<p className="text-xs text-base-content/70 leading-relaxed">
-								Every change is logged with a commit hash, author, timestamp, and rationale.
-								Any component can be traced from initial concept through simulation, testing,
-								and final assembly - nothing falls through the cracks.
-							</p>
-						</div>
-						<div className="bg-base-200 rounded-box p-4">
-							<div className="flex items-center gap-2 mb-2">
-								<div className="size-2 rounded-full bg-success" />
-								<span className="text-sm font-semibold">Immutable Configuration Control</span>
-							</div>
-							<p className="text-xs text-base-content/70 leading-relaxed">
-								Car configurations are versioned like software branches. Theoretical and Real
-								each exist as distinct, comparable snapshots. Roll back, diff, or merge setups
-								with full confidence in what you're working with.
-							</p>
-						</div>
-						<div className="bg-base-200 rounded-box p-4">
-							<div className="flex items-center gap-2 mb-2">
-								<div className="size-2 rounded-full bg-warning" />
-								<span className="text-sm font-semibold">Reproducible Testing</span>
-							</div>
-							<p className="text-xs text-base-content/70 leading-relaxed">
-								Every test run links the exact car configuration, telemetry data, and
-								environmental conditions. If a result needs to be revisited, the full context
-								- config commit, max values, weather, driver notes - is one click away.
-							</p>
-						</div>
-						<div className="bg-base-200 rounded-box p-4">
-							<div className="flex items-center gap-2 mb-2">
-								<div className="size-2 rounded-full bg-error" />
-								<span className="text-sm font-semibold">Structured Part Lifecycle</span>
-							</div>
-							<p className="text-xs text-base-content/70 leading-relaxed">
-								Parts move through defined states - registration, active, pending review,
-								retired - each transition timestamped and attributed. The system provides
-								a complete cradle-to-grave record for every component on the car.
-							</p>
-						</div>
-					</div>
-				</div>
-			</div>
-
-			<div className="card bg-base-100 border border-base-300 rounded-box">
-				<div className="card-body">
-					<h2 className="card-title text-lg mb-4">How It Works</h2>
-					<ul className="steps steps-vertical lg:steps-horizontal w-full">
-						<li className="step step-success">
-							<span className="text-xs font-semibold">CAD Design</span>
-							<span className="text-[9px] text-base-content/50">Register part, assign revision</span>
-						</li>
-						<li className="step step-success">
-							<span className="text-xs font-semibold">Simulation</span>
-							<span className="text-[9px] text-base-content/50">FEA, CFD, multibody results</span>
-						</li>
-						<li className="step step-success">
-							<span className="text-xs font-semibold">Manufacturing</span>
-							<span className="text-[9px] text-base-content/50">Fab status, BOM tracking</span>
-						</li>
-						<li className="step step-success">
-							<span className="text-xs font-semibold">Assembly</span>
-							<span className="text-[9px] text-base-content/50">Commit car configuration</span>
-						</li>
-						<li className="step step-success">
-							<span className="text-xs font-semibold">Test</span>
-							<span className="text-[9px] text-base-content/50">Telemetry, validate, iterate</span>
-						</li>
-					</ul>
-				</div>
-			</div>
-
-			<div className="card bg-base-100 border border-base-300 rounded-box">
-				<div className="card-body">
-					<h2 className="card-title text-lg mb-4">Capabilities</h2>
-
-					<div className="space-y-3">
-						<div className="collapse collapse-arrow bg-base-200 rounded-box">
-							<input type="checkbox" defaultChecked />
-							<div className="collapse-title text-sm font-medium">Versioned Car Configurations</div>
-							<div className="collapse-content text-xs text-base-content/70">
-								Each car configuration is a complete, versioned snapshot with a full diff history.
-								Inspect exactly what changed between Theoretical and Real, who approved each change,
-								and what rationale justified it. Branch configurations for experimental setups
-								without risking the mainline build.
-							</div>
-						</div>
-						<div className="collapse collapse-arrow bg-base-200 rounded-box">
-							<input type="checkbox" />
-							<div className="collapse-title text-sm font-medium">Department-Owned Commit History</div>
-							<div className="collapse-content text-xs text-base-content/70">
-								Suspension, Brakes, Powertrain, Electronics, Cooling, and Bodywork each maintain
-								their own commit stream within the unified vehicle history. Department leads own
-								their changes; the system integrates everything into a single timeline.
-							</div>
-						</div>
-						<div className="collapse collapse-arrow bg-base-200 rounded-box">
-							<input type="checkbox" />
-							<div className="collapse-title text-sm font-medium">Test-to-Config Binding</div>
-							<div className="collapse-content text-xs text-base-content/70">
-								Every test session is cryptographically bound to the car configuration it was run on.
-								Telemetry files, peak-value summaries, weather data, and driver notes are preserved
-								alongside the exact commit hash. No ambiguity about what was tested or under what conditions.
-							</div>
-						</div>
-						<div className="collapse collapse-arrow bg-base-200 rounded-box">
-							<input type="checkbox" />
-							<div className="collapse-title text-sm font-medium">Operational Status Tracking</div>
-							<div className="collapse-content text-xs text-base-content/70">
-								The five-stage operational ticker (Stripped → Wrenching → Systems Check → Track Ready → Busted)
-								provides instant visibility into the car's current state. Integrated with the commit log
-								so every status transition is accompanied by its corresponding engineering change.
-							</div>
-						</div>
-					</div>
-				</div>
-			</div>
-
-			<div className="card bg-base-100 border border-base-300 rounded-box">
-				<div className="card-body">
-					<h2 className="card-title text-lg mb-3">Why This Works</h2>
-					<div className="flex flex-wrap gap-2">
-						<div className="badge badge-outline badge-info gap-1">
-							<span className="size-1.5 rounded-full bg-info" />
-							Provenance for every part
-						</div>
-						<div className="badge badge-outline badge-success gap-1">
-							<span className="size-1.5 rounded-full bg-success" />
-							Configurations you can diff
-						</div>
-						<div className="badge badge-outline badge-warning gap-1">
-							<span className="size-1.5 rounded-full bg-warning" />
-							Tests bound to exact setups
-						</div>
-						<div className="badge badge-outline gap-1">
-							<span className="size-1.5 rounded-full bg-base-content/30" />
-							Lifecycles that don't lie
-						</div>
-						<div className="badge badge-outline gap-1">
-							<span className="size-1.5 rounded-full bg-base-content/30" />
-							Status at a glance
-						</div>
-						<div className="badge badge-outline gap-1">
-							<span className="size-1.5 rounded-full bg-base-content/30" />
-							Department-level accountability
-						</div>
-					</div>
-				</div>
-			</div>
-
-			<div className="card bg-base-100 border border-base-300 rounded-box">
-				<div className="card-body">
-					<div className="flex items-center gap-3">
-						<div className="size-3 rounded-full bg-base-content" />
-						<div>
-							<span className="text-sm font-semibold">ERTA Formula Student</span>
-							<p className="text-xs text-base-content/50">Git for Hardware - Engineering Documentation System</p>
-						</div>
-					</div>
-				</div>
-			</div>
-		</div>
-	)
+type Props = {
+  onNavigate: (page: string) => void
 }
 
-export default AboutPage
+const DEPARTMENTS = ['deps-dynamics', 'deps-cha6aero', 'deps-powtelec', 'deps-software', 'deps-marketing', 'deps-management']
+
+const HUBS = [
+  { page: 'car', label: 'Car', detail: 'Build state & completion' },
+  { page: 'parts-active', label: 'Parts BOM', detail: 'Full bill of materials' },
+  { page: 'commits', label: 'Commits', detail: 'Engineering history' },
+  { page: 'test-runs', label: 'Test Runs', detail: 'Session results' },
+  { page: 'timeline', label: 'Timeline', detail: 'Project chronology' },
+  { page: 'config-real', label: 'Configs', detail: 'Theoretical vs Real' },
+]
+
+export default function AboutPage({ onNavigate }: Props) {
+  const auth = useAuth()
+  const [parts, setParts] = useState<Part[]>([])
+  const [statuses, setStatuses] = useState<Map<string, SystemStatus>>(new Map())
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    let cancelled = false
+    Promise.all([getParts(), getSystemStatuses()])
+      .then(([p, s]) => {
+        if (cancelled) return
+        setParts(p)
+        setStatuses(s)
+        setLoading(false)
+      })
+      .catch(() => {
+        if (cancelled) return
+        setLoading(false)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  const active = parts.filter(p => p.status === 'Active')
+
+  const deptCompletion = useMemo(() => {
+    const map = new Map<string, number | null>()
+    for (const deptKey of DEPARTMENTS) {
+      const codes = DEPARTMENT_SYSTEM_CODES[deptKey] ?? []
+      const reported = codes.filter(c => statuses.has(c))
+      if (reported.length === 0) {
+        map.set(deptKey, null)
+      } else {
+        const avg = reported.reduce((acc, c) => acc + statuses.get(c)!.completion, 0) / reported.length
+        map.set(deptKey, Math.round(avg))
+      }
+    }
+    return map
+  }, [statuses])
+
+  const me = auth.state === 'authorized' ? auth.profile : null
+
+  return (
+    <div className="max-w-full space-y-6">
+      {/* Identity */}
+      <div className="card bg-base-100 border border-base-300 rounded-box">
+        <div className="card-body">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <div className="hazard-stripes h-6 w-10 shrink-0" aria-hidden />
+            <h1 className="text-3xl font-semibold">ERTA Formula Student</h1>
+          </div>
+          <p className="mt-1 max-w-2xl text-sm text-base-content/70">
+            The single hub for the team. Build state, parts, department reports, and history all live
+            in one place — no spreadsheets, no lost files, no guessing who did what.
+          </p>
+          {me && (
+            <div className="mt-2 text-sm text-base-content/60">
+              Signed in as <span className="font-mono">{me.username}</span> ·{' '}
+              {DEPARTMENT_LABELS[DEPARTMENT_TO_PAGE[me.department]] ?? me.department}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Live snapshot */}
+      <div className="card bg-base-100 border border-base-300 rounded-box">
+        <div className="card-body">
+          <div className="flex items-center gap-2 mb-2">
+            <span className="eyebrow">Build snapshot</span>
+            <div className="badge badge-success badge-outline badge-sm">Live</div>
+          </div>
+          <div className="stats shadow">
+            <div className="stat">
+              <div className="stat-title">Active parts</div>
+              <div className="stat-value">{loading ? '—' : active.length}</div>
+              <div className="stat-desc">On the car BOM</div>
+            </div>
+            <div className="stat">
+              <div className="stat-title">Systems</div>
+              <div className="stat-value">
+                {loading ? '—' : new Set(active.map(p => p.system_code)).size}
+              </div>
+              <div className="stat-desc">Across the car</div>
+            </div>
+            <div className="stat">
+              <div className="stat-title">Reports</div>
+              <div className="stat-value">{loading ? '—' : statuses.size}</div>
+              <div className="stat-desc">System completion</div>
+            </div>
+            <div className="stat">
+              <div className="stat-title">Depts</div>
+              <div className="stat-value">{DEPARTMENTS.length}</div>
+              <div className="stat-desc">Team lanes</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Departments */}
+      <div className="card bg-base-100 border border-base-300 rounded-box">
+        <div className="card-body">
+          <div className="flex items-center justify-between gap-3 flex-wrap">
+            <h2 className="card-title text-lg">Departments</h2>
+            <span className="eyebrow">tap to open</span>
+          </div>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {DEPARTMENTS.map(deptKey => {
+              const label = DEPARTMENT_LABELS[deptKey] ?? deptKey
+              const codeCount = DEPARTMENT_SYSTEM_CODES[deptKey]?.length ?? 0
+              const completion = deptCompletion.get(deptKey)
+              return (
+                <button
+                  key={deptKey}
+                  className="flex flex-col gap-2 rounded-box border border-base-300 bg-base-200/40 p-4 text-left transition-colors hover:bg-base-200"
+                  onClick={() => onNavigate(deptKey)}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-sm font-medium">{label}</span>
+                    <span
+                      className={
+                        'badge badge-sm shrink-0 ' +
+                        (completion == null ? 'badge-ghost' : completion >= 80 ? 'badge-success' : completion >= 30 ? 'badge-warning' : 'badge-error')
+                      }
+                    >
+                      {completion == null ? (codeCount ? 'No report' : 'View only') : `${completion}%`}
+                    </span>
+                  </div>
+                  <div className="text-xs text-base-content/60">
+                    {codeCount > 0 ? `${codeCount} systems owned` : 'Read-only lane'}
+                  </div>
+                  {completion != null && (
+                    <progress
+                      className={
+                        'progress ' +
+                        (completion >= 80 ? 'progress-success' : completion >= 30 ? 'progress-warning' : 'progress-error')
+                      }
+                      value={completion}
+                      max={100}
+                    />
+                  )}
+                </button>
+              )
+            })}
+          </div>
+        </div>
+      </div>
+
+      {/* Jump to */}
+      <div className="card bg-base-100 border border-base-300 rounded-box">
+        <div className="card-body">
+          <h2 className="card-title text-lg">Platform</h2>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {HUBS.map(h => (
+              <button
+                key={h.page}
+                className="flex items-center justify-between gap-3 rounded-box border border-base-300 px-4 py-3 text-left transition-colors hover:bg-base-200"
+                onClick={() => onNavigate(h.page)}
+              >
+                <div>
+                  <div className="text-sm font-medium">{h.label}</div>
+                  <div className="text-xs text-base-content/50">{h.detail}</div>
+                </div>
+                <span className="text-base-content/40">→</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}

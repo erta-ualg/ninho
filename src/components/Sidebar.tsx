@@ -1,11 +1,30 @@
+import { useState } from 'react'
+import { useAuth } from '../lib/authContext'
+import { signOut, DEPARTMENT_TO_PAGE, type Department } from '../lib/auth'
+import { DEPARTMENT_LABELS } from '../lib/departments'
+import UserSettingsModal from './UserSettingsModal'
+
+function departmentLabel(department: Department): string {
+  return DEPARTMENT_LABELS[DEPARTMENT_TO_PAGE[department]] ?? department
+}
+
 function Sidebar({ page, onNavigate }: { page: string; onNavigate: (p: string) => void }) {
+  const auth = useAuth()
+  const profile = auth.state === 'authorized' ? auth.profile : null
+  const photoURL = auth.state === 'authorized' ? auth.user.photoURL : null
+  const [settingsOpen, setSettingsOpen] = useState(false)
+  const displayName = profile?.username ?? ''
+
   return (
     <div className="drawer-side">
       <label htmlFor="sidebar-drawer" aria-label="close sidebar" className="drawer-overlay" />
-      <div className="flex min-h-full flex-col bg-base-100 w-52 border-r border-base-300">
-        <div className="flex items-center gap-2 px-4 pt-6 pb-4">
-          <div className="size-2 rounded-full bg-base-content" />
-          <span className="font-bold tracking-wide text-base-content">ERTA</span>
+      <div className="flex min-h-full flex-col bg-panel text-base-100 w-52 border-r border-base-300">
+        <div className="flex items-center gap-2.5 px-4 pt-6 pb-4">
+          <div className="hazard-stripes h-7 w-2 shrink-0" aria-hidden />
+          <div>
+            <span className="font-display text-xl font-semibold uppercase leading-none tracking-wide">Meganinho</span>
+            <div className="eyebrow-light mt-1">ERTA · FS26</div>
+          </div>
         </div>
         <div className="mx-3 h-px bg-base-300" />
         <ul className="menu w-full grow px-2 pt-2">
@@ -38,6 +57,12 @@ function Sidebar({ page, onNavigate }: { page: string; onNavigate: (p: string) =
                 </li>
                 <li className={'rounded-box ' + (page === 'deps-dynamics' ? 'menu-active' : '')}>
                   <button className="transition-all duration-200" onClick={() => onNavigate('deps-dynamics')}>Dynamics</button>
+                </li>
+                <li className={'rounded-box ' + (page === 'deps-marketing' ? 'menu-active' : '')}>
+                  <button className="transition-all duration-200" onClick={() => onNavigate('deps-marketing')}>Marketing</button>
+                </li>
+                <li className={'rounded-box ' + (page === 'deps-management' ? 'menu-active' : '')}>
+                  <button className="transition-all duration-200" onClick={() => onNavigate('deps-management')}>Management</button>
                 </li>
               </ul>
             </details>
@@ -84,13 +109,13 @@ function Sidebar({ page, onNavigate }: { page: string; onNavigate: (p: string) =
               </summary>
               <ul>
                 <li className={'rounded-box ' + (page === 'parts-active' ? 'menu-active' : '')}>
-                  <button className="transition-all duration-200" onClick={() => onNavigate('parts-active')}>Active</button>
+                  <button className="transition-all duration-200" onClick={() => onNavigate('parts-active')}>BOM</button>
                 </li>
                 <li className={'rounded-box ' + (page === 'parts-pending' ? 'menu-active' : '')}>
-                  <button className="transition-all duration-200" onClick={() => onNavigate('parts-pending')}>Pending Review</button>
+                  <button className="transition-all duration-200" onClick={() => onNavigate('parts-pending')}>Storage</button>
                 </li>
                 <li className={'rounded-box ' + (page === 'parts-retired' ? 'menu-active' : '')}>
-                  <button className="transition-all duration-200" onClick={() => onNavigate('parts-retired')}>Retired</button>
+                  <button className="transition-all duration-200" onClick={() => onNavigate('parts-retired')}>Decommissioned</button>
                 </li>
               </ul>
             </details>
@@ -102,12 +127,68 @@ function Sidebar({ page, onNavigate }: { page: string; onNavigate: (p: string) =
             </button>
           </li>
 
+          <li className="rounded-box">
+            <details open={page.startsWith('sponsors-')}>
+              <summary className="transition-all duration-200">
+                <HandshakeIcon /> Sponsors
+              </summary>
+              <ul>
+                <li className={'rounded-box ' + (page === 'sponsors-overview' ? 'menu-active' : '')}>
+                  <button className="transition-all duration-200" onClick={() => onNavigate('sponsors-overview')}>Overview</button>
+                </li>
+                <li className={'rounded-box ' + (page === 'sponsors-roster' ? 'menu-active' : '')}>
+                  <button className="transition-all duration-200" onClick={() => onNavigate('sponsors-roster')}>Roster</button>
+                </li>
+              </ul>
+            </details>
+          </li>
+
           <li className={'rounded-box ' + (page === 'about' ? 'menu-active' : '')}>
             <button className="transition-all duration-200" onClick={() => onNavigate('about')}>
               <InfoIcon /> About
             </button>
           </li>
         </ul>
+
+        {profile && (
+          <div className="border-t border-base-300 px-3 py-3">
+            <div className="flex items-center gap-2.5">
+              <button
+                className="flex min-w-0 flex-1 items-center gap-2.5 rounded-box px-1 py-0.5 text-left transition-colors hover:bg-base-300/40"
+                onClick={() => setSettingsOpen(true)}
+                title="Open settings"
+              >
+                {photoURL ? (
+                  <img src={photoURL} alt="" className="size-8 shrink-0 rounded-full object-cover" />
+                ) : (
+                  <div className="grid size-8 shrink-0 place-items-center rounded-full bg-primary/20 font-display text-base-100">
+                    {displayName.slice(0, 1).toUpperCase()}
+                  </div>
+                )}
+                <div className="min-w-0">
+                  <div className="truncate text-sm font-medium text-base-100">{displayName}</div>
+                  <div className="truncate text-[11px] text-base-100/50">{departmentLabel(profile.department)}</div>
+                </div>
+              </button>
+              <button
+                className="btn btn-ghost btn-xs text-base-100/70"
+                onClick={() => signOut().catch(() => {})}
+                title="Sign out"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                  <polyline points="16 17 21 12 16 7" />
+                  <line x1="21" y1="12" x2="9" y2="12" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        )}
+
+        <UserSettingsModal
+          open={settingsOpen}
+          onClose={() => setSettingsOpen(false)}
+        />
       </div>
     </div>
   )
@@ -187,6 +268,18 @@ function InfoIcon() {
       <circle cx="12" cy="12" r="10" />
       <line x1="12" y1="16" x2="12" y2="12" />
       <line x1="12" y1="8" x2="12.01" y2="8" />
+    </svg>
+  )
+}
+
+function HandshakeIcon() {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" strokeLinejoin="round" strokeLinecap="round" strokeWidth="2" fill="none" stroke="currentColor" className="size-4">
+      <path d="m11 17 2 2a1 1 0 1 0 3-3" />
+      <path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4" />
+      <path d="m21 3 1 11h-2" />
+      <path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3" />
+      <path d="M3 4h8" />
     </svg>
   )
 }

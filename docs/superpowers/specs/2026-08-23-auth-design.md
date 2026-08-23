@@ -18,11 +18,13 @@ Add Google OAuth sign-in to the Meganinho dashboard so the app is fully gated be
 ### `users` collection (Firestore, console-managed)
 One doc per member, keyed by `uid` (or email):
 ```
-users/{id}
-  email: string
+users/{id}        // doc id is free-form; lookup is by the `email` field
+  email: string   // must match the Google account email exactly (lowercase)
   username: string
   department: 'dynamics' | 'cha6aero' | 'powtelec' | 'software' | 'marketing' | 'management'
 ```
+
+The app looks a user up by querying `where('email', '==', <signed-in email>)`, not by doc id — so admins can key docs by whatever they like and match on the email from the access request.
 
 ### `access_requests` collection (Firestore, auto-created)
 Written when a signed-in Google account has no `users` doc:
@@ -30,6 +32,7 @@ Written when a signed-in Google account has no `users` doc:
 access_requests/{autoId}
   code: string       // random 6-digit
   email: string
+  uid: string        // Firebase auth uid, captured for reference
   createdAt: Timestamp
 ```
 

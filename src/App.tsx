@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import './App.css'
+import { AuthProvider } from './lib/authContext'
+import AuthGate from './components/AuthGate'
 import HomePage from './pages/home/HomePage'
 import CommitsPage from './pages/commits/CommitsPage'
 import TestRunsPage from './pages/test-runs/TestRunsPage'
@@ -9,13 +11,15 @@ import ChassisAeroPage from './pages/departments/ChassisAeroPage'
 import PowTelecPage from './pages/departments/PowTelecPage'
 import SoftwarePage from './pages/departments/SoftwarePage'
 import DynamicsPage from './pages/departments/DynamicsPage'
+import MarketingPage from './pages/departments/MarketingPage'
+import ManagementPage from './pages/departments/ManagementPage'
 import ConfigPage from './pages/configs/ConfigPage'
 import PartsPage from './pages/parts/PartsPage'
 import HistoryPage from './pages/history/HistoryPage'
 import CarPage from './pages/car/CarPage'
+import SponsorsOverviewPage from './pages/sponsors/SponsorsOverviewPage'
+import SponsorsRosterPage from './pages/sponsors/SponsorsRosterPage'
 import Sidebar from './components/Sidebar'
-
-const PAGE_STORAGE_KEY = 'meganinho.activePage'
 
 function isValidPage(page: string) {
   return [
@@ -29,12 +33,16 @@ function isValidPage(page: string) {
     'deps-powtelec',
     'deps-software',
     'deps-dynamics',
+    'deps-marketing',
+    'deps-management',
     'config-theoretical',
     'config-real',
     'parts-active',
     'parts-pending',
     'parts-retired',
     'history',
+    'sponsors-overview',
+    'sponsors-roster',
   ].includes(page)
 }
 
@@ -50,12 +58,16 @@ function pageToCrumbs(page: string): { label: string; navigate?: string }[] {
     case 'deps-powtelec': return [{ label: 'Home', navigate: 'home' }, { label: 'Departments' }, { label: 'PowT/Elec' }]
     case 'deps-software': return [{ label: 'Home', navigate: 'home' }, { label: 'Departments' }, { label: 'Software' }]
     case 'deps-dynamics': return [{ label: 'Home', navigate: 'home' }, { label: 'Departments' }, { label: 'Dynamics' }]
+    case 'deps-marketing': return [{ label: 'Home', navigate: 'home' }, { label: 'Departments' }, { label: 'Marketing' }]
+    case 'deps-management': return [{ label: 'Home', navigate: 'home' }, { label: 'Departments' }, { label: 'Management' }]
     case 'config-theoretical': return [{ label: 'Home', navigate: 'home' }, { label: 'Configs' }, { label: 'Theoretical' }]
     case 'config-real': return [{ label: 'Home', navigate: 'home' }, { label: 'Configs' }, { label: 'Real' }]
-    case 'parts-active': return [{ label: 'Home', navigate: 'home' }, { label: 'Parts' }, { label: 'Active' }]
-    case 'parts-pending': return [{ label: 'Home', navigate: 'home' }, { label: 'Parts' }, { label: 'Pending Review' }]
-    case 'parts-retired': return [{ label: 'Home', navigate: 'home' }, { label: 'Parts' }, { label: 'Retired' }]
+    case 'parts-active': return [{ label: 'Home', navigate: 'home' }, { label: 'Parts' }, { label: 'BOM' }]
+    case 'parts-pending': return [{ label: 'Home', navigate: 'home' }, { label: 'Parts' }, { label: 'Storage' }]
+    case 'parts-retired': return [{ label: 'Home', navigate: 'home' }, { label: 'Parts' }, { label: 'Decommissioned' }]
     case 'history': return [{ label: 'Home', navigate: 'home' }, { label: 'History' }]
+    case 'sponsors-overview': return [{ label: 'Home', navigate: 'home' }, { label: 'Sponsors' }, { label: 'Overview' }]
+    case 'sponsors-roster': return [{ label: 'Home', navigate: 'home' }, { label: 'Sponsors' }, { label: 'Roster' }]
     default: return [{ label: 'Home' }]
   }
 }
@@ -64,7 +76,7 @@ function Breadcrumbs({ page, onNavigate }: { page: string; onNavigate: (p: strin
   const crumbs = pageToCrumbs(page)
 
   return (
-    <div className="breadcrumbs text-sm px-8 pt-6 pb-2">
+    <div className="breadcrumbs text-xs font-mono uppercase tracking-[0.14em] px-8 pt-5 pb-1 text-base-content/50">
       <ul>
         {crumbs.map((crumb, i) => (
           <li key={i}>
@@ -73,7 +85,7 @@ function Breadcrumbs({ page, onNavigate }: { page: string; onNavigate: (p: strin
                 {crumb.label}
               </button>
             ) : (
-              crumb.label
+              <span className="text-base-content/80">{crumb.label}</span>
             )}
           </li>
         ))}
@@ -82,41 +94,74 @@ function Breadcrumbs({ page, onNavigate }: { page: string; onNavigate: (p: strin
   )
 }
 
-function App() {
-  const [page, setPage] = useState(() => {
-    const savedPage = window.localStorage.getItem(PAGE_STORAGE_KEY)
-    return savedPage && isValidPage(savedPage) ? savedPage : 'home'
-  })
+function pageToHash(page: string): string {
+  return `#/${page}`
+}
 
+function hashToPage(hash: string): string {
+  const raw = hash.replace(/^#\/?/, '')
+  return isValidPage(raw) ? raw : 'home'
+}
+
+function App() {
+  const [page, setPage] = useState(() => hashToPage(window.location.hash))
+
+  // Keep the URL in sync on first load (e.g. fresh visit with empty hash).
   useEffect(() => {
-    window.localStorage.setItem(PAGE_STORAGE_KEY, page)
-  }, [page])
+    if (window.location.hash !== pageToHash(page)) {
+      window.history.replaceState({}, '', pageToHash(page))
+    }
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Back/forward: popstate fires when the user navigates history.
+  useEffect(() => {
+    const onPop = () => setPage(hashToPage(window.location.hash))
+    window.addEventListener('popstate', onPop)
+    return () => window.removeEventListener('popstate', onPop)
+  }, [])
+
+  function navigate(next: string) {
+    setPage(next)
+    // pushState does NOT fire popstate, so no double-update.
+    if (window.location.hash !== pageToHash(next)) {
+      window.history.pushState({}, '', pageToHash(next))
+    }
+  }
 
   return (
-    <div className="drawer lg:drawer-open bg-base-100 text-base-content">
+    <AuthProvider>
+      <AuthGate>
+      <div className="drawer lg:drawer-open bg-base-100 text-base-content">
       <input id="sidebar-drawer" type="checkbox" className="drawer-toggle" />
 
       <div className="drawer-content flex flex-col">
-        <Breadcrumbs page={page} onNavigate={setPage} />
+        <div className="hazard-stripes h-1 w-full shrink-0" aria-hidden />
+        <Breadcrumbs page={page} onNavigate={navigate} />
         <main key={page} className="flex-1 px-8 pb-8 text-left animate-fade-in">
-          {page === 'home' && <HomePage />}
+          {page === 'home' && <HomePage onNavigate={navigate} />}
           {page === 'car' && <CarPage />}
           {page === 'commits' && <CommitsPage />}
           {page === 'test-runs' && <TestRunsPage />}
           {page === 'timeline' && <TimelinePage />}
-          {page === 'about' && <AboutPage />}
+          {page === 'about' && <AboutPage onNavigate={navigate} />}
           {page === 'deps-cha6aero' && <ChassisAeroPage />}
           {page === 'deps-powtelec' && <PowTelecPage />}
           {page === 'deps-software' && <SoftwarePage />}
           {page === 'deps-dynamics' && <DynamicsPage />}
+          {page === 'deps-marketing' && <MarketingPage />}
+          {page === 'deps-management' && <ManagementPage />}
           {page.startsWith('config-') && <ConfigPage page={page} />}
-          {page.startsWith('parts-') && <PartsPage page={page} />}
+          {page.startsWith('parts-') && <PartsPage page={page} onNavigate={navigate} />}
           {page === 'history' && <HistoryPage />}
+          {page === 'sponsors-overview' && <SponsorsOverviewPage onNavigate={navigate} />}
+          {page === 'sponsors-roster' && <SponsorsRosterPage />}
         </main>
       </div>
 
-      <Sidebar page={page} onNavigate={setPage} />
-    </div>
+      <Sidebar page={page} onNavigate={navigate} />
+      </div>
+      </AuthGate>
+    </AuthProvider>
   )
 }
 

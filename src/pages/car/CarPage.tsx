@@ -1,73 +1,152 @@
-const carImageUrl = 'https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=1600&q=80'
+import { useEffect, useMemo, useState } from 'react'
+import { getParts, type Part } from '../../lib/parts'
+import { getSystemStatuses, type SystemStatus } from '../../lib/systemStatus'
+import SystemCompletionCard from '../../components/SystemCompletionCard'
 
-const partChanges = [
-  { zone: 'Front left', part: 'Knuckle', commit: 'a91f2c4', detail: 'Wheel mount face tightened for 2 mm alignment correction.', status: 'Approved' },
-  { zone: 'Front right', part: 'Damper top mount', commit: 'b54af17', detail: 'Edge loading reduced after latest bench validation.', status: 'Queued' },
-  { zone: 'Rear left', part: 'Battery cradle', commit: 'd74b902', detail: 'Cable clearance updated for the new rear pack layout.', status: 'In review' },
-  { zone: 'Rear right', part: 'Harness sleeve', commit: 'c28ea61', detail: 'Shielding route fix complete near rear bulkhead.', status: 'Approved' },
-  { zone: 'Center', part: 'Torque vectoring controller', commit: 'e31cb8a', detail: 'Yaw correction thresholds retuned for tire-pack shift.', status: 'Live' },
-]
-
-const buildChecks = [
-  { label: 'Suspension geometry', value: 92, tone: 'success' },
-  { label: 'Battery integration', value: 88, tone: 'info' },
-  { label: 'Telemetry health', value: 96, tone: 'success' },
-  { label: 'Cooling flow', value: 81, tone: 'warning' },
-]
-
-const changeFeed = [
-  { time: '09:42', title: 'Front-left knuckle', detail: 'Updated mount face in chassis CAD and linked to test plan.' },
-  { time: '08:15', title: 'Torque vectoring controller', detail: 'Tuned stability response for dry track configuration.' },
-  { time: '07:30', title: 'Rear battery cradle', detail: 'Routing change approved and ready for final fabrication.' },
-  { time: '06:05', title: 'Can bus harness sleeve', detail: 'Shielding and clip fix completed in the rear bay.' },
-]
+const carImageUrl = '/car.png'
 
 export default function CarPage() {
+  const [parts, setParts] = useState<Part[]>([])
+  const [statuses, setStatuses] = useState<Map<string, SystemStatus>>(new Map())
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    let cancelled = false
+    Promise.all([getParts(), getSystemStatuses()])
+      .then(([partDocs, statusMap]) => {
+        if (cancelled) return
+        setParts(partDocs)
+        setStatuses(statusMap)
+        setLoading(false)
+      })
+      .catch(err => {
+        if (cancelled) return
+        setError(err instanceof Error ? err.message : String(err))
+        setLoading(false)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  const overview = useMemo(() => {
+    const active = parts.filter(p => p.status === 'Active')
+    const decommissioned = parts.length - active.length
+    const units = active.reduce((acc, p) => acc + p.qty_per_car, 0)
+    const cost = active.reduce((acc, p) => acc + p.cost_eur_total, 0)
+    const costed = active.filter(p => p.cost_eur > 0).length
+    const madeCount = active.filter(p => p.makebuy === 'm').length
+    const buyCount = active.length - madeCount
+    const topCost = active
+      .map(part => ({ part, total: part.qty_per_car * part.cost_eur }))
+      .filter(entry => entry.total > 0)
+      .sort((a, b) => b.total - a.total)
+      .slice(0, 5)
+    // Derive the system list from the parts themselves — no hardcoded names.
+    const systemMap = new Map<string, string>()
+    for (const p of active) {
+      if (p.system_code && !systemMap.has(p.system_code)) {
+        systemMap.set(p.system_code, p.system || p.system_code)
+      }
+    }
+    const systems = [...systemMap.entries()]
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([code, label]) => ({ code, label }))
+    return {
+      active,
+      decommissioned,
+      units,
+      cost,
+      costedPct: active.length === 0 ? 0 : Math.round((costed / active.length) * 100),
+      madeCount,
+      buyCount,
+      topCost,
+      systems,
+    }
+  }, [parts])
+
+  if (loading) {
+    return (
+      <div className="max-w-full space-y-4">
+        <h1 className="text-3xl font-bold">Current Car</h1>
+        <div className="card bg-base-100 border border-base-300 rounded-box">
+          <div className="card-body">
+            <span className="loading loading-spinner loading-md" />
+            <p className="text-base-content/70">Loading car overview…</p>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  if (error) {
+    return (
+      <div className="max-w-full space-y-4">
+        <h1 className="text-3xl font-bold">Current Car</h1>
+        <div className="alert alert-error">
+          <span>Failed to load data: {error}</span>
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div className="max-w-full space-y-6">
       <div className="flex items-center gap-3">
         <h1 className="text-3xl font-bold">Current Car</h1>
         <div className="badge badge-outline badge-success">Live build</div>
+        {overview.decommissioned > 0 && (
+          <div className="badge badge-outline badge-neutral">{overview.decommissioned} decommissioned</div>
+        )}
       </div>
 
       <p className="max-w-2xl text-base-content/70">
-        A snapshot of the parts and system changes currently affecting the active car build.
+        Quick overview of the car's state: department-reported completion per system, plus BOM size and cost from Firestore.
       </p>
 
+      {/* Hero: image + headline stats */}
       <div className="card bg-base-100 border border-base-300 rounded-box overflow-hidden">
         <div className="card-body p-0">
-          <div className="grid gap-0 xl:grid-cols-[1.5fr_0.8fr]">
-            <div className="relative min-h-[420px] bg-gradient-to-br from-base-200 via-base-100 to-primary/5">
+          <div className="grid gap-0 xl:grid-cols-[1.5fr_1fr]">
+            <div className="relative min-h-[320px] corner-frame">
               <img
                 src={carImageUrl}
                 alt="Side profile of a coupe racing car"
-                className="h-full w-full object-cover object-center"
+                className="absolute inset-0 h-full w-full object-cover object-center"
               />
-
-              <div className="absolute inset-0 bg-gradient-to-r from-base-100/80 via-transparent to-base-100/25" />
+              <div className="absolute inset-0" />
+              <div className="absolute bottom-3 left-3 z-[2] bg-panel/85 backdrop-blur-sm px-2.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-base-100/90">
+                E-125 · €{overview.cost.toFixed(0)} est
+              </div>
             </div>
 
             <div className="p-6 lg:p-8">
-              <div className="flex items-center gap-2 mb-4">
-                <span className="text-xs font-mono uppercase tracking-[0.2em] text-base-content/50">Vehicle state</span>
-                <div className="badge badge-success badge-outline badge-sm">Running</div>
+              <div className="mb-4 flex items-center gap-2">
+                <span className="text-xs font-mono uppercase tracking-[0.2em] text-base-content/50">Build snapshot</span>
+                <div className="badge badge-success badge-outline badge-sm">Active</div>
               </div>
 
-              <div className="space-y-3">
-                <div className="stat bg-base-200/40 border border-base-300 rounded-box shadow-sm p-4">
-                  <div className="stat-title">Active changes</div>
-                  <div className="stat-value text-2xl">12</div>
-                  <div className="stat-desc">Across 4 departments</div>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="stat bg-base-200/40 border border-base-300 rounded-box p-4">
+                  <div className="stat-title">Part lines</div>
+                  <div className="stat-value text-2xl">{overview.active.length}</div>
+                  <div className="stat-desc">Unique BOM entries</div>
                 </div>
-                <div className="stat bg-base-200/40 border border-base-300 rounded-box shadow-sm p-4">
-                  <div className="stat-title">Open reviews</div>
-                  <div className="stat-value text-2xl">3</div>
-                  <div className="stat-desc">Waiting on sign-off</div>
+                <div className="stat bg-base-200/40 border border-base-300 rounded-box p-4">
+                  <div className="stat-title">Units on car</div>
+                  <div className="stat-value text-2xl">{overview.units}</div>
+                  <div className="stat-desc">Sum of quantities</div>
                 </div>
-                <div className="stat bg-base-200/40 border border-base-300 rounded-box shadow-sm p-4">
-                  <div className="stat-title">Latest commit</div>
-                  <div className="stat-value text-2xl">a91f2c4</div>
-                  <div className="stat-desc">Front-left knuckle</div>
+                <div className="stat bg-base-200/40 border border-base-300 rounded-box p-4">
+                  <div className="stat-title">Estimated cost</div>
+                  <div className="stat-value text-2xl">€{overview.cost.toFixed(0)}</div>
+                  <div className="stat-desc">Total BOM cost</div>
+                </div>
+                <div className="stat bg-base-200/40 border border-base-300 rounded-box p-4">
+                  <div className="stat-title">Costing progress</div>
+                  <div className="stat-value text-2xl">{overview.costedPct}%</div>
+                  <div className="stat-desc">Part lines with unit cost</div>
                 </div>
               </div>
             </div>
@@ -75,105 +154,77 @@ export default function CarPage() {
         </div>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-        {partChanges.map(change => (
-          <div key={change.commit} className="rounded-box border border-base-300 bg-base-200/40 p-4">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-[10px] font-mono uppercase tracking-[0.18em] text-base-content/50">{change.zone}</span>
-              <span className={
-                'badge badge-xs ' +
-                (change.status === 'Live' ? 'badge-success' :
-                  change.status === 'Approved' ? 'badge-info' :
-                  change.status === 'In review' ? 'badge-warning' : 'badge-neutral')
-              }>
-                {change.status}
-              </span>
-            </div>
-
-            <div className="mt-3 font-semibold">{change.part}</div>
-            <div className="mt-2 text-sm text-base-content/70">{change.detail}</div>
-            <div className="mt-3 font-mono text-[11px] text-base-content/50">{change.commit}</div>
-          </div>
-        ))}
-      </div>
-
-      <div className="grid gap-6 xl:grid-cols-[1.3fr_0.7fr]">
-        <div className="card bg-base-100 border border-base-300 rounded-box">
-          <div className="card-body">
-            <h2 className="card-title text-lg">Current commit stream</h2>
-
-            <div className="space-y-4 mt-4">
-              {partChanges.map(change => (
-                <div key={change.commit} className="rounded-box border border-base-300 bg-base-200/40 p-4">
-                  <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="font-semibold">{change.part}</span>
-                        <span className="badge badge-outline badge-xs">{change.zone}</span>
-                      </div>
-                      <p className="mt-2 text-sm text-base-content/70">{change.detail}</p>
-                    </div>
-
-                    <div className="text-right text-xs text-base-content/50">
-                      <div className="font-mono">{change.commit}</div>
-                    </div>
-                  </div>
-
-                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <span className="text-base-content/60">Latest commit for this zone</span>
-                    <span className={
-                      'badge ' +
-                      (change.status === 'Live' ? 'badge-success' :
-                        change.status === 'Approved' ? 'badge-info' :
-                        change.status === 'In review' ? 'badge-warning' : 'badge-neutral')
-                    }>
-                      {change.status}
-                    </span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
+      <div className="grid gap-6 xl:grid-cols-[1.4fr_0.6fr]">
+        {/* Department-reported completion */}
+        <SystemCompletionCard
+          systems={overview.systems}
+          statuses={statuses}
+          readOnly
+        />
 
         <div className="space-y-6">
+          {/* Make vs Buy */}
           <div className="card bg-base-100 border border-base-300 rounded-box">
             <div className="card-body">
-              <h2 className="card-title text-lg">Build health</h2>
+              <h2 className="card-title text-lg">Make vs buy</h2>
 
-              <div className="space-y-4 mt-4">
-                {buildChecks.map(check => (
-                  <div key={check.label}>
-                    <div className="mb-1 flex items-center justify-between text-sm">
-                      <span>{check.label}</span>
-                      <span className="font-mono text-base-content/60">{check.value}%</span>
-                    </div>
-                    <progress
-                      className={'progress progress-' + check.tone}
-                      value={check.value}
-                      max="100"
-                    />
+              {/* Labels above the bars */}
+              <div className="mt-3 flex items-end justify-between">
+                <div>
+                  <div className="eyebrow">Make</div>
+                  <div className="font-display text-2xl leading-none text-primary">
+                    {overview.madeCount}
                   </div>
-                ))}
+                </div>
+                <div className="text-right">
+                  <div className="eyebrow">Buy</div>
+                  <div className="font-display text-2xl leading-none text-base-content">
+                    {overview.buyCount}
+                  </div>
+                </div>
+              </div>
+
+              {/* Two bars fighting for the same track, coming from opposite edges */}
+              <div className="relative mt-2 h-4 overflow-hidden rounded-full bg-base-200">
+                <div
+                  className="absolute inset-y-0 left-0 bg-primary"
+                  style={{ width: `${overview.active.length === 0 ? 0 : (overview.madeCount / overview.active.length) * 100}%` }}
+                />
+                <div
+                  className="absolute inset-y-0 right-0 bg-base-300"
+                  style={{ width: `${overview.active.length === 0 ? 0 : (overview.buyCount / overview.active.length) * 100}%` }}
+                />
+                {/* collision line where the two meet */}
+                <div
+                  className="absolute inset-y-0 w-px bg-base-content/40"
+                  style={{ left: `${overview.active.length === 0 ? 0 : (overview.madeCount / overview.active.length) * 100}%` }}
+                />
               </div>
             </div>
           </div>
 
+          {/* Top cost drivers */}
           <div className="card bg-base-100 border border-base-300 rounded-box">
             <div className="card-body">
-              <h2 className="card-title text-lg">Recent updates</h2>
-
-              <ul className="timeline timeline-compact timeline-vertical mt-4">
-                {changeFeed.map(item => (
-                  <li key={item.time}>
-                    <div className="timeline-start font-mono text-xs text-base-content/50">{item.time}</div>
-                    <div className="timeline-middle" />
-                    <div className="timeline-end mb-4">
-                      <div className="font-semibold">{item.title}</div>
-                      <div className="text-sm text-base-content/70">{item.detail}</div>
+              <h2 className="card-title text-lg">Top cost drivers</h2>
+              <ul className="mt-3 space-y-2">
+                {overview.topCost.map(({ part, total }) => (
+                  <li key={part.id} className="flex items-center justify-between gap-3 text-sm">
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span className="badge badge-ghost badge-xs shrink-0">{part.system}</span>
+                        <span className="truncate font-medium">{part.displayName}</span>
+                      </div>
+                      <div className="font-mono text-[11px] text-base-content/50">
+                        {part.id} · {part.qty_per_car} × €{part.cost_eur.toFixed(2)}
+                      </div>
                     </div>
+                    <div className="font-mono whitespace-nowrap">€{total.toFixed(2)}</div>
                   </li>
                 ))}
+                {overview.topCost.length === 0 && (
+                  <li className="text-sm text-base-content/60">No costed parts yet.</li>
+                )}
               </ul>
             </div>
           </div>

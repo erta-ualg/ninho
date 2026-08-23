@@ -12,6 +12,9 @@ dist
 dist-ssr
 *.local
 
+# Environment (never commit real secrets)
+.env
+
 # Worktrees
 .worktrees
 

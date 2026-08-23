@@ -1,10 +1,13 @@
 import DepartmentPage from './DepartmentPage'
+import { DEPARTMENT_SYSTEM_CODES } from '../../lib/departments'
 
 export default function ChassisAeroPage() {
   return (
     <DepartmentPage
       title="Chassis / Aero"
       subtitle="Structural parts, suspension pickup points, body surfaces, and aero changes live here."
+      pageKey="deps-cha6aero"
+      systemCodes={DEPARTMENT_SYSTEM_CODES['deps-cha6aero']}
       stats={[
         { label: 'Open items', value: '18' },
         { label: 'Active parts', value: '42' },
