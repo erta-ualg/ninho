@@ -172,7 +172,7 @@ function Sidebar({ page, onNavigate }: { page: string; onNavigate: (p: string) =
               </button>
               <button
                 className="btn btn-ghost btn-xs text-base-100/70"
-                onClick={() => signOut().catch(() => {})}
+                onClick={() => signOut().catch(() => { })}
                 title="Sign out"
               >
                 <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

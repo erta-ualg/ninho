@@ -4,7 +4,7 @@ import { getSystemStatuses, type SystemStatus } from '../../lib/systemStatus'
 import SystemCompletionCard from '../../components/SystemCompletionCard'
 
 type HomePageProps = {
-  onNavigate: (page: string) => void
+	onNavigate: (page: string) => void
 }
 
 export default function HomePage({ onNavigate }: HomePageProps) {
@@ -206,12 +206,12 @@ const levels = ['bg-base-300', 'bg-primary/15', 'bg-primary/35', 'bg-primary/60'
 const departments = ['Suspension', 'Brakes', 'Powertrain', 'Electronics', 'Cooling', 'Bodywork']
 
 const commitData = [
-	[0,0,2,3,5,1,0,0,4,6,2,1,0,3,4,2,0,0,1,5,3,2,0,0,4,6,2,1,0,3],
-	[1,2,0,0,3,4,2,1,0,0,5,3,2,0,0,1,4,2,0,0,3,5,1,0,0,2,4,3,1,0],
-	[0,0,1,2,0,0,3,4,2,1,0,0,5,3,2,0,0,1,4,2,0,0,3,5,1,0,0,2,4,3],
-	[3,4,2,1,0,0,5,3,2,0,0,1,4,2,0,0,3,5,1,0,0,2,4,3,0,0,1,2,0,0],
-	[0,0,0,1,2,0,0,0,3,4,2,1,0,0,0,5,3,2,0,0,0,1,4,2,0,0,0,3,5,1],
-	[2,1,0,0,0,3,4,2,0,0,0,5,3,2,1,0,0,0,4,2,0,0,0,3,5,2,1,0,0,0],
+	[0, 0, 2, 3, 5, 1, 0, 0, 4, 6, 2, 1, 0, 3, 4, 2, 0, 0, 1, 5, 3, 2, 0, 0, 4, 6, 2, 1, 0, 3],
+	[1, 2, 0, 0, 3, 4, 2, 1, 0, 0, 5, 3, 2, 0, 0, 1, 4, 2, 0, 0, 3, 5, 1, 0, 0, 2, 4, 3, 1, 0],
+	[0, 0, 1, 2, 0, 0, 3, 4, 2, 1, 0, 0, 5, 3, 2, 0, 0, 1, 4, 2, 0, 0, 3, 5, 1, 0, 0, 2, 4, 3],
+	[3, 4, 2, 1, 0, 0, 5, 3, 2, 0, 0, 1, 4, 2, 0, 0, 3, 5, 1, 0, 0, 2, 4, 3, 0, 0, 1, 2, 0, 0],
+	[0, 0, 0, 1, 2, 0, 0, 0, 3, 4, 2, 1, 0, 0, 0, 5, 3, 2, 0, 0, 0, 1, 4, 2, 0, 0, 0, 3, 5, 1],
+	[2, 1, 0, 0, 0, 3, 4, 2, 0, 0, 0, 5, 3, 2, 1, 0, 0, 0, 4, 2, 0, 0, 0, 3, 5, 2, 1, 0, 0, 0],
 ]
 
 function cellLevel(count: number): number {

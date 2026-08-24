@@ -36,16 +36,16 @@ export default function SponsorFormModal({ sponsor, onClose, onSaved }: Props) {
   const [form, setForm] = useState<SponsorInput>(() =>
     sponsor
       ? {
-          name: sponsor.name,
-          tier: sponsor.tier,
-          status: sponsor.status,
-          industry: sponsor.industry,
-          contactName: sponsor.contactName,
-          contactEmail: sponsor.contactEmail,
-          contactPhone: sponsor.contactPhone,
-          committed: sponsor.committed,
-          received: sponsor.received,
-        }
+        name: sponsor.name,
+        tier: sponsor.tier,
+        status: sponsor.status,
+        industry: sponsor.industry,
+        contactName: sponsor.contactName,
+        contactEmail: sponsor.contactEmail,
+        contactPhone: sponsor.contactPhone,
+        committed: sponsor.committed,
+        received: sponsor.received,
+      }
       : { ...empty },
   )
   const [noteText, setNoteText] = useState('')
