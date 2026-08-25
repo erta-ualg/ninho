@@ -25,6 +25,7 @@ import ContentPage from "./pages/marketing/ContentPage";
 import EventsPage from "./pages/marketing/EventsPage";
 import ApplicationsPage from "./pages/marketing/ApplicationsPage";
 import MediaPage from "./pages/marketing/MediaPage";
+import AccessRequestsPage from "./pages/access-requests/AccessRequestsPage";
 import Sidebar from "./components/Sidebar";
 
 function isValidPage(page: string) {
@@ -54,6 +55,7 @@ function isValidPage(page: string) {
     "mkt-events",
     "mkt-applications",
     "mkt-media",
+    "access-requests",
   ].includes(page);
 }
 
@@ -188,6 +190,11 @@ function pageToCrumbs(page: string): { label: string; navigate?: string }[] {
         { label: "Marketing Tools" },
         { label: "Media" },
       ];
+    case "access-requests":
+      return [
+        { label: "Home", navigate: "home" },
+        { label: "Access Requests" },
+      ];
     default:
       return [{ label: "Home" }];
   }
@@ -310,6 +317,7 @@ function App() {
               {page === "mkt-events" && <EventsPage />}
               {page === "mkt-applications" && <ApplicationsPage />}
               {page === "mkt-media" && <MediaPage />}
+              {page === "access-requests" && <AccessRequestsPage />}
             </main>
           </div>
 

@@ -3,39 +3,39 @@ import {
   signInWithPopup,
   signOut as fbSignOut,
   type User,
-} from 'firebase/auth'
-import { doc, getDoc, serverTimestamp, setDoc } from 'firebase/firestore'
-import { auth, db } from './firebase'
-import { DEPARTMENT_SYSTEM_CODES } from './departments'
+} from "firebase/auth";
+import { doc, getDoc, serverTimestamp, setDoc } from "firebase/firestore";
+import { auth, db } from "./firebase";
+import { DEPARTMENT_SYSTEM_CODES } from "./departments";
 
 /** Canonical department keys stored in the `users` collection. */
 export type Department =
-  | 'dynamics'
-  | 'cha6aero'
-  | 'powtelec'
-  | 'software'
-  | 'teamleader'
-  | 'marketing'
-  | 'management'
+  | "dynamics"
+  | "cha6aero"
+  | "powtelec"
+  | "software"
+  | "teamleader"
+  | "marketing"
+  | "management";
 
 /** Map a stored department to the app's route key (page key). */
 export const DEPARTMENT_TO_PAGE: Record<Department, string> = {
-  dynamics: 'deps-dynamics',
-  cha6aero: 'deps-cha6aero',
-  powtelec: 'deps-powtelec',
-  software: 'deps-software',
-  teamleader: 'deps-software',
-  marketing: 'deps-marketing',
-  management: 'deps-management',
-}
+  dynamics: "deps-dynamics",
+  cha6aero: "deps-cha6aero",
+  powtelec: "deps-powtelec",
+  software: "deps-software",
+  teamleader: "deps-software",
+  marketing: "deps-marketing",
+  management: "deps-management",
+};
 
 export interface UserProfile {
-  uid: string
+  uid: string;
   /** users doc id = the user's lowercase email (so rules can resolve the department). */
-  docId: string
-  email: string
-  username: string
-  department: Department
+  docId: string;
+  email: string;
+  username: string;
+  department: Department;
 }
 
 /**
@@ -43,92 +43,108 @@ export interface UserProfile {
  * e.g. "Bruno", "MariaSofia", "EngineerX" — first char uppercase, then letters/digits.
  */
 export function isValidUsername(value: string): boolean {
-  return /^[A-Z][A-Za-z0-9]*$/.test(value)
+  return /^[A-Z][A-Za-z0-9]*$/.test(value);
 }
 
 /** Human-readable explanation of the username format. */
-export const USERNAME_RULES = 'No spaces. Pascal Case — each word starts with a capital letter (e.g. BrunoFernandes).'
+export const USERNAME_RULES =
+  "No spaces. Pascal Case — each word starts with a capital letter (e.g. BrunoFernandes).";
 
 export type AuthStatus =
-  | { state: 'loading' }
-  | { state: 'signed-out' }
-  | { state: 'authorized'; user: User; profile: UserProfile }
-  | { state: 'rejected'; user: User }
+  | { state: "loading" }
+  | { state: "signed-out" }
+  | { state: "authorized"; user: User; profile: UserProfile }
+  | { state: "rejected"; user: User };
 
 export async function loadProfile(user: User): Promise<UserProfile | null> {
-  const AUTH_LOG = '[auth]'
-  console.log(`${AUTH_LOG} loadProfile() called for uid=${user.uid} email=${user.email ?? '(none)'}`)
+  const AUTH_LOG = "[auth]";
+  console.log(
+    `${AUTH_LOG} loadProfile() called for uid=${user.uid} email=${user.email ?? "(none)"}`,
+  );
   try {
     // Users docs are keyed by the user's lowercase email, so rules can resolve
     // the department deterministically (rules cannot run collection queries).
-    const email = (user.email ?? '').trim().toLowerCase()
+    const email = (user.email ?? "").trim().toLowerCase();
     if (!email) {
-      console.log(`${AUTH_LOG} signed-in user has no email — cannot match. Rejecting.`)
-      return null
+      console.log(
+        `${AUTH_LOG} signed-in user has no email — cannot match. Rejecting.`,
+      );
+      return null;
     }
-    const snap = await getDoc(doc(db, 'users', email))
-    console.log(`${AUTH_LOG} users/${email} doc exists=${snap.exists()}`)
+    const snap = await getDoc(doc(db, "users", email));
+    console.log(`${AUTH_LOG} users/${email} doc exists=${snap.exists()}`);
     if (!snap.exists()) {
-      console.log(`${AUTH_LOG} no user doc found — user will be REJECTED`)
-      return null
+      console.log(`${AUTH_LOG} no user doc found — user will be REJECTED`);
+      return null;
     }
-    const data = snap.data() as Record<string, unknown>
-    console.log(`${AUTH_LOG} user doc data:`, JSON.stringify(data))
-    const department = data.department as Department
+    const data = snap.data() as Record<string, unknown>;
+    console.log(`${AUTH_LOG} user doc data:`, JSON.stringify(data));
+    const department = data.department as Department;
     if (!DEPARTMENT_TO_PAGE[department]) {
-      console.log(`${AUTH_LOG} INVALID or missing department "${String(department)}" — valid values are: ${Object.keys(DEPARTMENT_TO_PAGE).join(', ')}. Rejecting.`)
-      return null
+      console.log(
+        `${AUTH_LOG} INVALID or missing department "${String(department)}" — valid values are: ${Object.keys(DEPARTMENT_TO_PAGE).join(", ")}. Rejecting.`,
+      );
+      return null;
     }
     const profile: UserProfile = {
       uid: user.uid,
       docId: email,
-      email: user.email ?? '',
-      username: typeof data.username === 'string' ? data.username : '',
+      email: user.email ?? "",
+      username: typeof data.username === "string" ? data.username : "",
       department,
-    }
-    console.log(`${AUTH_LOG} profile loaded OK:`, JSON.stringify(profile))
-    return profile
+    };
+    console.log(`${AUTH_LOG} profile loaded OK:`, JSON.stringify(profile));
+    return profile;
   } catch (err) {
-    console.error(`${AUTH_LOG} loadProfile() threw:`, err)
-    return null
+    console.error(`${AUTH_LOG} loadProfile() threw:`, err);
+    return null;
   }
 }
 
 export async function signInWithGoogle(): Promise<void> {
-  const AUTH_LOG = '[auth]'
-  console.log(`${AUTH_LOG} signInWithGoogle() called — opening Google popup`)
+  const AUTH_LOG = "[auth]";
+  console.log(`${AUTH_LOG} signInWithGoogle() called — opening Google popup`);
   try {
-    const result = await signInWithPopup(auth, new GoogleAuthProvider())
-    console.log(`${AUTH_LOG} signInWithPopup resolved. user=${result.user.uid} (${result.user.email})`)
-    console.log(`${AUTH_LOG} providerId = ${result.providerId}, operationType = ${result.operationType}`)
+    const result = await signInWithPopup(auth, new GoogleAuthProvider());
+    console.log(
+      `${AUTH_LOG} signInWithPopup resolved. user=${result.user.uid} (${result.user.email})`,
+    );
+    console.log(
+      `${AUTH_LOG} providerId = ${result.providerId}, operationType = ${result.operationType}`,
+    );
   } catch (err) {
-    console.error(`${AUTH_LOG} signInWithGoogle() FAILED:`, err)
-    throw err
+    console.error(`${AUTH_LOG} signInWithGoogle() FAILED:`, err);
+    throw err;
   }
 }
 
 export async function signOut(): Promise<void> {
-  const AUTH_LOG = '[auth]'
-  console.log(`${AUTH_LOG} signOut() called`)
+  const AUTH_LOG = "[auth]";
+  console.log(`${AUTH_LOG} signOut() called`);
   try {
-    await fbSignOut(auth)
-    console.log(`${AUTH_LOG} signOut() completed`)
+    await fbSignOut(auth);
+    console.log(`${AUTH_LOG} signOut() completed`);
   } catch (err) {
-    console.error(`${AUTH_LOG} signOut() FAILED:`, err)
-    throw err
+    console.error(`${AUTH_LOG} signOut() FAILED:`, err);
+    throw err;
   }
 }
 
 /** Update the signed-in user's username in their users/{docId} document. */
-export async function updateUsername(docId: string, username: string): Promise<void> {
-  const AUTH_LOG = '[auth]'
-  console.log(`${AUTH_LOG} updateUsername(docId=${docId}, username=${username})`)
+export async function updateUsername(
+  docId: string,
+  username: string,
+): Promise<void> {
+  const AUTH_LOG = "[auth]";
+  console.log(
+    `${AUTH_LOG} updateUsername(docId=${docId}, username=${username})`,
+  );
   try {
-    await setDoc(doc(db, 'users', docId), { username }, { merge: true })
-    console.log(`${AUTH_LOG} users/${docId} username updated OK`)
+    await setDoc(doc(db, "users", docId), { username }, { merge: true });
+    console.log(`${AUTH_LOG} users/${docId} username updated OK`);
   } catch (err) {
-    console.error(`${AUTH_LOG} updateUsername() FAILED:`, err)
-    throw err
+    console.error(`${AUTH_LOG} updateUsername() FAILED:`, err);
+    throw err;
   }
 }
 
@@ -137,7 +153,7 @@ export async function updateUsername(docId: string, username: string): Promise<v
  * Software and Team Leader both do.
  */
 function hasAllAccess(department: Department): boolean {
-  return department === 'software' || department === 'teamleader'
+  return department === "software" || department === "teamleader";
 }
 
 /**
@@ -145,67 +161,86 @@ function hasAllAccess(department: Department): boolean {
  * All-access departments (Software, Team Leader) may write everything;
  * other departments only their owned codes.
  */
-export function canWriteSystem(department: Department, systemCode: string): boolean {
+export function canWriteSystem(
+  department: Department,
+  systemCode: string,
+): boolean {
   const allowed =
     hasAllAccess(department) ||
-    (DEPARTMENT_SYSTEM_CODES[DEPARTMENT_TO_PAGE[department]]?.includes(systemCode) ?? false)
+    (DEPARTMENT_SYSTEM_CODES[DEPARTMENT_TO_PAGE[department]]?.includes(
+      systemCode,
+    ) ??
+      false);
   console.log(
     `[auth:perm] canWriteSystem(department=${department}, systemCode=${systemCode}) → ${allowed}`,
-  )
-  return allowed
+  );
+  return allowed;
 }
 
 /** Whether the department may write software reports (all-access only). */
 export function canWriteSoftware(department: Department): boolean {
-  const allowed = hasAllAccess(department)
-  console.log(`[auth:perm] canWriteSoftware(department=${department}) → ${allowed}`)
-  return allowed
+  const allowed = hasAllAccess(department);
+  console.log(
+    `[auth:perm] canWriteSoftware(department=${department}) → ${allowed}`,
+  );
+  return allowed;
 }
 
 /** Whether the department may write system completion reports at all. */
 export function canWriteSystems(department: Department): boolean {
-  const owned = DEPARTMENT_SYSTEM_CODES[DEPARTMENT_TO_PAGE[department]]
-  const allowed = (owned?.length ?? 0) > 0 || hasAllAccess(department)
+  const owned = DEPARTMENT_SYSTEM_CODES[DEPARTMENT_TO_PAGE[department]];
+  const allowed = (owned?.length ?? 0) > 0 || hasAllAccess(department);
   console.log(
-    `[auth:perm] canWriteSystems(department=${department}) → ${allowed} (owned=[${(owned ?? []).join(', ')}])`,
-  )
-  return allowed
+    `[auth:perm] canWriteSystems(department=${department}) → ${allowed} (owned=[${(owned ?? []).join(", ")}])`,
+  );
+  return allowed;
 }
 
 /** Whether the department may edit the Marketing tools (Marketing + all-access). */
 export function canEditMarketing(department: Department): boolean {
-  const allowed = department === 'marketing' || hasAllAccess(department)
-  console.log(`[auth:perm] canEditMarketing(department=${department}) → ${allowed}`)
-  return allowed
+  const allowed = department === "marketing" || hasAllAccess(department);
+  console.log(
+    `[auth:perm] canEditMarketing(department=${department}) → ${allowed}`,
+  );
+  return allowed;
 }
 
 /** Generate a random 6-digit access code. */
 function generateCode(): string {
-  const code = String(Math.floor(100000 + Math.random() * 900000))
-  console.log(`[auth] generateCode() → ${code}`)
-  return code
+  const code = String(Math.floor(100000 + Math.random() * 900000));
+  console.log(`[auth] generateCode() → ${code}`);
+  return code;
 }
 
 /**
  * Record an access request for a rejected user so an admin can match
  * a caller's code to their email. Returns the 6-digit code to show them.
  */
-export async function submitAccessRequest(email: string, uid: string): Promise<string> {
-  const AUTH_LOG = '[auth]'
-  const code = generateCode()
-  const docId = `${Date.now()}`
-  console.log(`${AUTH_LOG} submitAccessRequest(email=${email}, uid=${uid}) — code=${code}, docId=access_requests/${docId}`)
+export async function submitAccessRequest(
+  email: string,
+  uid: string,
+  name = "",
+  photoURL = "",
+): Promise<string> {
+  const AUTH_LOG = "[auth]";
+  const code = generateCode();
+  const docId = `${Date.now()}`;
+  console.log(
+    `${AUTH_LOG} submitAccessRequest(email=${email}, uid=${uid}) — code=${code}, docId=access_requests/${docId}`,
+  );
   try {
-    await setDoc(doc(db, 'access_requests', docId), {
+    await setDoc(doc(db, "access_requests", docId), {
       code,
       email,
       uid,
+      name,
+      photoURL,
       createdAt: serverTimestamp(),
-    })
-    console.log(`${AUTH_LOG} access_requests/${docId} written OK`)
+    });
+    console.log(`${AUTH_LOG} access_requests/${docId} written OK`);
   } catch (err) {
-    console.error(`${AUTH_LOG} submitAccessRequest() write FAILED:`, err)
-    throw err
+    console.error(`${AUTH_LOG} submitAccessRequest() write FAILED:`, err);
+    throw err;
   }
-  return code
+  return code;
 }

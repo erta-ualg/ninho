@@ -55,16 +55,17 @@ service cloud.firestore {
     // ---------------------------------------------------------------
     match /users/{userId} {
       allow read: if isSignedIn();
-      allow write: if false;
+      allow create, update: if isSignedIn() && hasAllAccess(userDepartment());
+      allow delete: if false;
     }
 
     // ---------------------------------------------------------------
     // ACCESS REQUESTS (rejected users request access with a 6-digit code)
     // ---------------------------------------------------------------
     match /access_requests/{requestId} {
-      allow read: if isSignedIn();
+      allow read: if isSignedIn() && hasAllAccess(userDepartment());
       allow create: if isSignedIn();
-      allow update, delete: if false;
+      allow update, delete: if isSignedIn() && hasAllAccess(userDepartment());
     }
 
     // ---------------------------------------------------------------
