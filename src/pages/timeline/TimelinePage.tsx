@@ -1,114 +1,422 @@
-"use client"
+"use client";
 
-import { useMemo, useState } from "react"
-import { Gantt } from "@/components/ui/reui-gantt"
-import { GanttNav } from "@/components/ui/reui-gantt-utils/gantt-nav"
-import { GanttView } from "@/components/ui/reui-gantt-utils/gantt-view"
-import { addDays, startOfDay, startOfWeek } from "date-fns"
-import type { GanttEvent, GanttResource } from "@/components/ui/reui-gantt-utils/gantt-types"
+import { useEffect, useMemo, useState } from "react";
+import { addDays, startOfDay } from "date-fns";
+import { Gantt } from "@/components/ui/reui-gantt";
+import { GanttNav } from "@/components/ui/reui-gantt-utils/gantt-nav";
+import { GanttView } from "@/components/ui/reui-gantt-utils/gantt-view";
+import type {
+  GanttEvent,
+  GanttResource,
+} from "@/components/ui/reui-gantt-utils/gantt-types";
+import { getSoftwareReports, type SoftwareReport } from "@/lib/softwareReports";
+import { getSystemStatuses, type SystemStatus } from "@/lib/systemStatus";
+import { getTasks, type DepartmentTask } from "@/lib/tasks";
+import {
+  expandSystemReportAreas,
+  SOFTWARE_REPORT_AREAS,
+} from "@/lib/reportDefinitions";
 
-const DEPARTMENTS: GanttResource[] = [
-	{
-		id: "suspension",
-		title: "Suspension",
-		children: [
-			{ id: "sus-geometry", title: "Geometry setup" },
-			{ id: "sus-arms", title: "Control arms" },
-			{ id: "sus-dampers", title: "Damper calibration" },
-		],
-	},
-	{
-		id: "brakes",
-		title: "Brakes",
-		children: [
-			{ id: "brk-caliper", title: "Caliper redesign" },
-			{ id: "brk-pedal", title: "Pedal box" },
-		],
-	},
-	{
-		id: "powertrain",
-		title: "Powertrain",
-		children: [
-			{ id: "pt-inverter", title: "Inverter firmware" },
-			{ id: "pt-hv", title: "HV system" },
-		],
-	},
-	{
-		id: "electronics",
-		title: "Electronics",
-		children: [
-			{ id: "el-datalog", title: "Data logger" },
-			{ id: "el-dashboard", title: "Dashboard display" },
-		],
-	},
-	{
-		id: "cooling",
-		title: "Cooling",
-		children: [
-			{ id: "cl-radiator", title: "Radiator duct" },
-			{ id: "cl-pump", title: "Coolant pump" },
-		],
-	},
-	{
-		id: "bodywork",
-		title: "Bodywork",
-		children: [
-			{ id: "bw-sidepod", title: "Sidepod inlet" },
-			{ id: "bw-nose", title: "Nose cone" },
-		],
-	},
-]
+const REPORT_GROUPS = [
+  {
+    department: "deps-dynamics",
+    label: "Dynamics",
+    color: "var(--color-blue-500)",
+    areas: expandSystemReportAreas([
+      { code: "SU", label: "Suspension" },
+      { code: "ST", label: "Steering" },
+      { code: "BR", label: "Brakes" },
+      { code: "WT", label: "Wheels & tires" },
+    ]),
+  },
+  {
+    department: "deps-cha6aero",
+    label: "Chassis / Aero",
+    color: "var(--color-orange-500)",
+    areas: expandSystemReportAreas([
+      { code: "FR", label: "Frame" },
+      { code: "MS", label: "Mechanical systems" },
+    ]),
+  },
+  {
+    department: "deps-powtelec",
+    label: "PowT / Elec",
+    color: "var(--color-emerald-500)",
+    areas: expandSystemReportAreas([
+      { code: "ET", label: "Electronics" },
+      { code: "LV", label: "Low voltage" },
+      { code: "DT", label: "Data telemetry" },
+    ]),
+  },
+  {
+    department: "deps-software",
+    label: "Software",
+    color: "var(--color-violet-500)",
+    areas: SOFTWARE_REPORT_AREAS,
+  },
+] as const;
 
-function buildTimelineBars(anchor: Date): GanttEvent[] {
-	const week = startOfWeek(startOfDay(anchor), { weekStartsOn: 1 })
-	const day = (offset: number) => addDays(week, offset)
-	const bar = (id: string, title: string, rid: string, startOff: number, days: number, color: string, progress?: number): GanttEvent => ({
-		id, title, start: day(startOff), end: day(startOff + days), allDay: true, color, resourceId: rid, progress,
-	})
+const TASK_DEPARTMENTS = [
+  { key: "deps-cha6aero", label: "Chassis / Aero" },
+  { key: "deps-powtelec", label: "PowT / Elec" },
+  { key: "deps-software", label: "Software" },
+  { key: "deps-dynamics", label: "Dynamics" },
+  { key: "deps-marketing", label: "Marketing" },
+  { key: "deps-management", label: "Management" },
+] as const;
 
-	return [
-		bar("b1", "Geometry analysis", "sus-geometry", -14, 5, "var(--color-cyan-500)", 100),
-		bar("b2", "A-arm FEA", "sus-arms", -10, 7, "var(--color-sky-500)", 90),
-		bar("b3", "Damper tune v2", "sus-dampers", -4, 6, "var(--color-blue-500)", 40),
-		bar("b4", "Caliper v3 CAD", "brk-caliper", -8, 5, "var(--color-orange-500)", 85),
-		bar("b5", "Pedal box mount", "brk-pedal", -3, 4, "var(--color-amber-500)", 60),
-		bar("b6", "Inverter flash", "pt-inverter", -6, 3, "var(--color-red-500)", 100),
-		bar("b7", "HV precharge test", "pt-hv", -2, 4, "var(--color-rose-500)", 30),
-		bar("b8", "Logger integration", "el-datalog", -7, 5, "var(--color-violet-500)", 75),
-		bar("b9", "Dash PCB rev", "el-dashboard", -1, 5, "var(--color-purple-500)", 20),
-		bar("b10", "Radiator duct CFD", "cl-radiator", -5, 4, "var(--color-teal-500)", 80),
-		bar("b11", "Pump spec review", "cl-pump", 0, 3, "var(--color-emerald-500)", 10),
-		bar("b12", "Sidepod inlet v2", "bw-sidepod", -9, 6, "var(--color-lime-500)", 95),
-		bar("b13", "Nose cone mold", "bw-nose", -3, 5, "var(--color-green-500)", 50),
-	]
+type ProgressReport = {
+  id: string;
+  department: string;
+  departmentLabel: string;
+  areaLabel: string;
+  completion: number;
+  note: string;
+  reportedBy: string;
+  startDate: string;
+  endDate: string;
+  color: string;
+  resourceId: string;
+};
+
+type TimelineItem =
+  | {
+      id: string;
+      kind: "task";
+      department: string;
+      title: string;
+      owner: string;
+      startDate: string;
+      endDate: string;
+      completed: boolean;
+    }
+  | {
+      id: string;
+      kind: "report";
+      department: string;
+      title: string;
+      owner: string;
+      startDate: string;
+      endDate: string;
+      completion: number;
+      note: string;
+    };
+
+function reportResources(): GanttResource[] {
+  return [
+    ...REPORT_GROUPS,
+    {
+      department: "deps-marketing",
+      label: "Marketing",
+      color: "var(--color-pink-500)",
+      areas: [],
+    },
+    {
+      department: "deps-management",
+      label: "Management",
+      color: "var(--color-slate-500)",
+      areas: [],
+    },
+  ].map((group) => ({
+    id: group.department,
+    title: group.label,
+    children: group.areas.map((area) => ({
+      id: `${group.department}-${area.code}`,
+      title: area.label,
+    })),
+  }));
 }
 
-export default function TimelinePage() {
-	const bars = useMemo(() => buildTimelineBars(new Date()), [])
-	const [resources] = useState<GanttResource[]>(DEPARTMENTS)
+function parseDateKey(value: string, fallback: Date): Date {
+  const [year, month, day] = value.split("-").map(Number);
+  return year && month && day
+    ? new Date(year, month - 1, day)
+    : startOfDay(fallback);
+}
 
-	return (
-		<div className="max-w-full">
-			<div className="flex items-center gap-3 mb-6">
-				<h1 className="text-3xl font-bold">Timeline</h1>
-				<div className="badge badge-outline badge-info gap-1">
-					<span className="size-2 rounded-full bg-info animate-pulse" />
-					{bars.length} tasks
-				</div>
-			</div>
+function reportEvents(
+  reports: ProgressReport[],
+  tasks: DepartmentTask[],
+): GanttEvent[] {
+  const reportBars = reports.map((report) => {
+    const start = parseDateKey(report.startDate, new Date());
+    const end = parseDateKey(report.endDate, addDays(start, 1));
+    return {
+      id: report.id,
+      title: `${report.areaLabel} · ${report.completion}%`,
+      start,
+      end: end > start ? addDays(end, 1) : addDays(start, 1),
+      allDay: true,
+      color: report.color,
+      resourceId: report.resourceId,
+      progress: report.completion,
+    };
+  });
+  const taskBars = tasks.map((task) => {
+    const start = parseDateKey(task.startDate, task.createdAt);
+    const end = parseDateKey(task.endDate, addDays(start, 1));
+    return {
+      id: `task-${task.id}`,
+      title: task.title,
+      start,
+      end: end > start ? addDays(end, 1) : addDays(start, 1),
+      allDay: true,
+      color: "var(--color-sky-500)",
+      resourceId: task.department,
+      progress: task.completed ? 100 : 0,
+    };
+  });
+  return [...reportBars, ...taskBars];
+}
 
-			<div className="rounded-box border border-base-300 overflow-hidden bg-base-100">
-				<Gantt
-					defaultEvents={bars}
-					resources={resources}
-					defaultScale="month"
-					treePanel={{ width: 240 }}
-					className="h-[560px] w-full"
-				>
-					<GanttNav />
-					<GanttView />
-				</Gantt>
-			</div>
-		</div>
-	)
+export default function TimelinePage({
+  onNavigate,
+}: {
+  onNavigate: (page: string) => void;
+}) {
+  const [tasks, setTasks] = useState<DepartmentTask[]>([]);
+  const [reports, setReports] = useState<ProgressReport[]>([]);
+  const [loadingTasks, setLoadingTasks] = useState(true);
+  const [loadingReports, setLoadingReports] = useState(true);
+  const [taskError, setTaskError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    Promise.all(TASK_DEPARTMENTS.map((department) => getTasks(department.key)))
+      .then((groups) => {
+        if (!cancelled)
+          setTasks(
+            groups
+              .flat()
+              .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime()),
+          );
+      })
+      .catch((error) => {
+        if (!cancelled)
+          setTaskError(error instanceof Error ? error.message : String(error));
+      })
+      .finally(() => {
+        if (!cancelled) setLoadingTasks(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    Promise.all([getSystemStatuses(), getSoftwareReports()])
+      .then(([systemStatuses, softwareReports]) => {
+        if (cancelled) return;
+        const next: ProgressReport[] = [];
+        for (const group of REPORT_GROUPS) {
+          for (const area of group.areas) {
+            const report =
+              group.department === "deps-software"
+                ? (softwareReports.get(area.code) as SoftwareReport | undefined)
+                : (systemStatuses.get(area.code) as SystemStatus | undefined);
+            if (!report) continue;
+            next.push({
+              id: `report-${group.department}-${area.code}`,
+              department: group.department,
+              departmentLabel: group.label,
+              areaLabel: area.label,
+              completion: report.completion,
+              note: report.note,
+              reportedBy: report.reportedBy,
+              startDate: report.startDate,
+              endDate: report.endDate,
+              color: group.color,
+              resourceId: `${group.department}-${area.code}`,
+            });
+          }
+        }
+        setReports(next.sort((a, b) => b.startDate.localeCompare(a.startDate)));
+      })
+      .finally(() => {
+        if (!cancelled) setLoadingReports(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const resources = useMemo(reportResources, []);
+  const events = useMemo(() => reportEvents(reports, tasks), [reports, tasks]);
+  const items = useMemo<TimelineItem[]>(
+    () =>
+      [
+        ...tasks.map((task) => ({
+          id: `task-${task.id}`,
+          kind: "task" as const,
+          department: task.department,
+          title: task.title,
+          owner: task.createdBy,
+          startDate: task.startDate,
+          endDate: task.endDate,
+          completed: task.completed,
+        })),
+        ...reports.map((report) => ({
+          id: report.id,
+          kind: "report" as const,
+          department: report.department,
+          title: report.areaLabel,
+          owner: report.reportedBy,
+          startDate: report.startDate,
+          endDate: report.endDate,
+          completion: report.completion,
+          note: report.note,
+        })),
+      ].sort((a, b) => b.startDate.localeCompare(a.startDate)),
+    [reports, tasks],
+  );
+
+  return (
+    <div className="max-w-full">
+      <div className="mb-6 flex items-center gap-3">
+        <h1 className="text-3xl font-bold">Timeline</h1>
+        <div className="badge badge-outline badge-info gap-1">
+          <span className="size-2 animate-pulse rounded-full bg-info" />
+          {loadingReports ? "—" : `${reports.length} reports`}
+        </div>
+      </div>
+
+      <div className="overflow-hidden rounded-box border border-base-300 bg-base-100">
+        <Gantt
+          events={events}
+          resources={resources}
+          defaultScale="month"
+          treePanel={{ width: 240 }}
+          className="h-[560px] w-full"
+        >
+          <GanttNav />
+          <GanttView />
+        </Gantt>
+      </div>
+
+      <div className="card mt-6 rounded-box border border-base-300 bg-base-100">
+        <div className="card-body">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="card-title text-lg">Team activity</h2>
+            <span className="badge badge-ghost">
+              {loadingTasks || loadingReports
+                ? "—"
+                : `${items.filter((item) => item.kind === "task" && !item.completed).length} open tasks`}
+            </span>
+          </div>
+          <p className="text-sm text-base-content/60">
+            Department tasks and the latest progress reports in one place.
+          </p>
+          {taskError ? (
+            <div className="alert alert-error mt-3 py-2 text-sm">
+              <span>Failed to load tasks: {taskError}</span>
+            </div>
+          ) : loadingTasks || loadingReports ? (
+            <p className="mt-3 text-sm text-base-content/50">
+              Loading activity…
+            </p>
+          ) : items.length === 0 ? (
+            <p className="mt-3 text-sm text-base-content/50">
+              No tasks or progress reports yet.
+            </p>
+          ) : (
+            <div className="mt-3 overflow-x-auto">
+              <table className="table table-zebra table-sm">
+                <thead>
+                  <tr>
+                    <th>Type</th>
+                    <th>Department</th>
+                    <th>Item</th>
+                    <th>Owner</th>
+                    <th>Start</th>
+                    <th>End</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {items.map((item) => {
+                    const department = TASK_DEPARTMENTS.find(
+                      (entry) => entry.key === item.department,
+                    );
+                    return (
+                      <tr key={item.id}>
+                        <td>
+                          <span
+                            className={
+                              "badge badge-sm " +
+                              (item.kind === "report"
+                                ? "badge-info"
+                                : "badge-ghost")
+                            }
+                          >
+                            {item.kind === "report" ? "Report" : "Task"}
+                          </span>
+                        </td>
+                        <td>
+                          <button
+                            className="link link-primary"
+                            onClick={() => onNavigate(item.department)}
+                          >
+                            {department?.label ??
+                              (item.kind === "report"
+                                ? reports.find(
+                                    (report) =>
+                                      report.department === item.department,
+                                  )?.departmentLabel
+                                : item.department) ??
+                              item.department}
+                          </button>
+                        </td>
+                        <td>
+                          <div
+                            className={
+                              item.kind === "task" && item.completed
+                                ? "text-base-content/40 line-through"
+                                : "font-medium"
+                            }
+                          >
+                            {item.title}
+                          </div>
+                          {item.kind === "report" && item.note && (
+                            <div className="text-xs text-base-content/50">
+                              {item.note}
+                            </div>
+                          )}
+                        </td>
+                        <td>{item.owner || "—"}</td>
+                        <td className="whitespace-nowrap">
+                          {item.startDate || "—"}
+                        </td>
+                        <td className="whitespace-nowrap">
+                          {item.endDate || "—"}
+                        </td>
+                        <td>
+                          {item.kind === "report" ? (
+                            <span className="font-mono">
+                              {item.completion}%
+                            </span>
+                          ) : (
+                            <span
+                              className={
+                                "badge badge-sm " +
+                                (item.completed
+                                  ? "badge-success"
+                                  : "badge-warning")
+                              }
+                            >
+                              {item.completed ? "Completed" : "Open"}
+                            </span>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
 }

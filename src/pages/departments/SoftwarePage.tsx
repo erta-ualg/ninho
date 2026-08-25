@@ -1,90 +1,241 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { getScratchpad, saveScratchpad } from '../../lib/scratchpad'
-import { getSoftwareReports, SOFTWARE_AREAS, type SoftwareReport } from '../../lib/softwareReports'
-import { canWriteSoftware } from '../../lib/auth'
-import { useAuth } from '../../lib/authContext'
-import SoftwareReportsCard from '../../components/SoftwareReportsCard'
-import TasksCard from '../../components/TasksCard'
+import { useEffect, useMemo, useRef, useState } from "react";
+import { getScratchpad, saveScratchpad } from "../../lib/scratchpad";
+import {
+  getSoftwareReports,
+  SOFTWARE_AREAS,
+  type SoftwareReport,
+} from "../../lib/softwareReports";
+import { canWriteSoftware } from "../../lib/auth";
+import { useAuth } from "../../lib/authContext";
+import SoftwareReportsCard from "../../components/SoftwareReportsCard";
+import TasksCard from "../../components/TasksCard";
+import RepoFormModal from "../../components/RepoFormModal";
+import { getTestRuns, type TestRun } from "../../lib/testRuns";
+import { deleteRepo, getRepos, type Repo } from "../../lib/repos";
+import { getParts, type Part } from "../../lib/parts";
+import { SOFTWARE_REPORT_AREAS } from "../../lib/reportDefinitions";
 
-const PAGE_KEY = 'deps-software'
+const PAGE_KEY = "deps-software";
 
-export default function SoftwarePage() {
-  const auth = useAuth()
-  const canEdit = auth.state === 'authorized' && canWriteSoftware(auth.profile.department)
-  const username = auth.state === 'authorized' ? auth.profile.username : ''
-  const [scratchpad, setScratchpad] = useState('')
-  const [scratchpadLoaded, setScratchpadLoaded] = useState(false)
-  const [scratchpadState, setScratchpadState] = useState<'idle' | 'waiting' | 'saved'>('idle')
-  const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+const runStatusStyles: Record<string, string> = {
+  Completed: "badge-success",
+  "In Progress": "badge-info",
+  Failed: "badge-error",
+  Planned: "badge-ghost",
+};
 
-  const [reports, setReports] = useState<Map<string, SoftwareReport>>(new Map())
-  const [loadingReports, setLoadingReports] = useState(true)
+const repoStatusStyles: Record<string, string> = {
+  active: "badge-success",
+  maintained: "badge-info",
+  archived: "badge-ghost",
+};
+
+export default function SoftwarePage({
+  onNavigate,
+}: {
+  onNavigate: (page: string) => void;
+}) {
+  const auth = useAuth();
+  const canEdit =
+    auth.state === "authorized" && canWriteSoftware(auth.profile.department);
+  const username = auth.state === "authorized" ? auth.profile.username : "";
+  const [scratchpad, setScratchpad] = useState("");
+  const [scratchpadLoaded, setScratchpadLoaded] = useState(false);
+  const [scratchpadState, setScratchpadState] = useState<
+    "idle" | "waiting" | "saved"
+  >("idle");
+  const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const [reports, setReports] = useState<Map<string, SoftwareReport>>(
+    new Map(),
+  );
+  const [loadingReports, setLoadingReports] = useState(true);
+  const [recentRuns, setRecentRuns] = useState<TestRun[]>([]);
+  const [loadingRuns, setLoadingRuns] = useState(true);
+  const [repos, setRepos] = useState<Repo[]>([]);
+  const [loadingRepos, setLoadingRepos] = useState(true);
+  const [repoError, setRepoError] = useState<string | null>(null);
+  const [editingRepo, setEditingRepo] = useState<Repo | null>(null);
+  const [addingRepo, setAddingRepo] = useState(false);
+  const [parts, setParts] = useState<Part[]>([]);
+  const [loadingParts, setLoadingParts] = useState(true);
 
   useEffect(() => {
-    let cancelled = false
+    let cancelled = false;
     getScratchpad(PAGE_KEY)
-      .then(text => {
-        if (cancelled) return
-        setScratchpad(text)
-        setScratchpadLoaded(true)
+      .then((text) => {
+        if (cancelled) return;
+        setScratchpad(text);
+        setScratchpadLoaded(true);
       })
       .catch(() => {
-        if (cancelled) return
-        setScratchpadLoaded(true)
+        if (cancelled) return;
+        setScratchpadLoaded(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    getParts()
+      .then((list) => {
+        if (!cancelled) setParts(list);
       })
-    return () => { cancelled = true }
-  }, [])
+      .catch(() => undefined)
+      .finally(() => {
+        if (!cancelled) setLoadingParts(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    getTestRuns()
+      .then((runs) => {
+        if (!cancelled) setRecentRuns(runs.slice(0, 4));
+      })
+      .catch(() => undefined)
+      .finally(() => {
+        if (!cancelled) setLoadingRuns(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    getRepos()
+      .then((list) => {
+        if (!cancelled) setRepos(list);
+      })
+      .catch((err) => {
+        if (!cancelled)
+          setRepoError(err instanceof Error ? err.message : String(err));
+      })
+      .finally(() => {
+        if (!cancelled) setLoadingRepos(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   function handleScratchpadChange(value: string) {
-    setScratchpad(value)
-    if (!scratchpadLoaded) return
-    setScratchpadState('waiting')
-    if (saveTimer.current) clearTimeout(saveTimer.current)
+    setScratchpad(value);
+    if (!scratchpadLoaded) return;
+    setScratchpadState("waiting");
+    if (saveTimer.current) clearTimeout(saveTimer.current);
     saveTimer.current = setTimeout(async () => {
       try {
-        await saveScratchpad(PAGE_KEY, value)
-        setScratchpadState('saved')
+        await saveScratchpad(PAGE_KEY, value);
+        setScratchpadState("saved");
       } catch {
-        setScratchpadState('idle')
+        setScratchpadState("idle");
       }
-    }, 1200)
+    }, 1200);
   }
 
   useEffect(() => {
     return () => {
-      if (saveTimer.current) clearTimeout(saveTimer.current)
-    }
-  }, [])
+      if (saveTimer.current) clearTimeout(saveTimer.current);
+    };
+  }, []);
 
   useEffect(() => {
-    let cancelled = false
+    let cancelled = false;
     getSoftwareReports()
-      .then(map => {
-        if (cancelled) return
-        setReports(map)
-        setLoadingReports(false)
+      .then((map) => {
+        if (cancelled) return;
+        setReports(map);
+        setLoadingReports(false);
       })
       .catch(() => {
-        if (cancelled) return
-        setLoadingReports(false)
-      })
-    return () => { cancelled = true }
-  }, [])
+        if (cancelled) return;
+        setLoadingReports(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const avgCompletion = useMemo(() => {
-    const vals = SOFTWARE_AREAS.map(a => reports.get(a.code)).filter(Boolean) as SoftwareReport[]
-    if (vals.length === 0) return null
-    return Math.round(vals.reduce((acc, r) => acc + r.completion, 0) / vals.length)
-  }, [reports])
+    const vals = SOFTWARE_REPORT_AREAS.map((a) => reports.get(a.code)).filter(
+      Boolean,
+    ) as SoftwareReport[];
+    if (vals.length === 0) return null;
+    return Math.round(
+      vals.reduce((acc, r) => acc + r.completion, 0) / vals.length,
+    );
+  }, [reports]);
 
-  const reportedCount = SOFTWARE_AREAS.filter(a => reports.has(a.code)).length
+  const reportedCount = SOFTWARE_REPORT_AREAS.filter((a) =>
+    reports.has(a.code),
+  ).length;
+
+  const electronicsParts = useMemo(
+    () =>
+      parts.filter(
+        (part) =>
+          part.status === "Active" &&
+          ["ET", "LV", "DT"].includes(part.system_code),
+      ),
+    [parts],
+  );
+  const electronicsSummary = useMemo(() => {
+    const costed = electronicsParts.filter((part) => part.cost_eur > 0).length;
+    const made = electronicsParts.filter((part) => part.makebuy === "m").length;
+    return {
+      totalCost: electronicsParts.reduce(
+        (total, part) => total + (part.cost_eur_total || 0),
+        0,
+      ),
+      costedPercent:
+        electronicsParts.length === 0
+          ? 0
+          : Math.round((costed / electronicsParts.length) * 100),
+      made,
+      buy: electronicsParts.length - made,
+      keyParts: [...electronicsParts]
+        .sort((a, b) => (b.cost_eur_total || 0) - (a.cost_eur_total || 0))
+        .slice(0, 5),
+    };
+  }, [electronicsParts]);
+
+  async function reloadRepos() {
+    try {
+      setRepos(await getRepos());
+      setEditingRepo(null);
+      setAddingRepo(false);
+      setRepoError(null);
+    } catch (err) {
+      setRepoError(err instanceof Error ? err.message : String(err));
+    }
+  }
+
+  async function removeRepo(repo: Repo) {
+    if (!window.confirm(`Delete ${repo.name}?`)) return;
+    try {
+      await deleteRepo(repo.id);
+      await reloadRepos();
+    } catch (err) {
+      setRepoError(err instanceof Error ? err.message : String(err));
+    }
+  }
 
   return (
     <div className="max-w-full space-y-6">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <h1 className="text-3xl font-semibold">Software & IT</h1>
         <div className="badge badge-outline badge-info">Department</div>
-        <span className="text-sm text-base-content/60">Dashboards, data tools, telemetry pipelines, and automation work sit in this lane.</span>
+        <span className="text-sm text-base-content/60">
+          Dashboards, data tools, telemetry pipelines, and automation work sit
+          in this lane.
+        </span>
       </div>
 
       <div className="grid gap-6 xl:grid-cols-[1fr_360px]">
@@ -94,22 +245,36 @@ export default function SoftwarePage() {
             <div className="card-body">
               <div className="flex items-center gap-2">
                 <span className="eyebrow">Overview</span>
-                <div className="badge badge-success badge-outline badge-sm">Live</div>
+                <div className="badge badge-success badge-outline badge-sm">
+                  Live
+                </div>
               </div>
               <div className="mt-3 stats shadow">
                 <div className="stat">
                   <div className="stat-title">Tracks</div>
                   <div className="stat-value">{SOFTWARE_AREAS.length}</div>
-                  <div className="stat-desc">Electronics / Telemetry / Software</div>
+                  <div className="stat-desc">
+                    Electronics / Telemetry / Software
+                  </div>
                 </div>
                 <div className="stat">
                   <div className="stat-title">Reported</div>
-                  <div className="stat-value">{loadingReports ? '—' : reportedCount}</div>
-                  <div className="stat-desc">of {SOFTWARE_AREAS.length} tracks</div>
+                  <div className="stat-value">
+                    {loadingReports ? "—" : reportedCount}
+                  </div>
+                  <div className="stat-desc">
+                    of {SOFTWARE_REPORT_AREAS.length} reports
+                  </div>
                 </div>
                 <div className="stat">
                   <div className="stat-title">Avg completion</div>
-                  <div className="stat-value text-primary">{loadingReports ? '—' : avgCompletion != null ? `${avgCompletion}%` : '—'}</div>
+                  <div className="stat-value text-primary">
+                    {loadingReports
+                      ? "—"
+                      : avgCompletion != null
+                        ? `${avgCompletion}%`
+                        : "—"}
+                  </div>
                   <div className="stat-desc">Across reported tracks</div>
                 </div>
               </div>
@@ -127,9 +292,238 @@ export default function SoftwarePage() {
             <SoftwareReportsCard
               reports={reports}
               readOnly={!canEdit}
-              onSaved={(code, next) => setReports(prev => new Map(prev).set(code, next))}
+              areas={SOFTWARE_REPORT_AREAS}
+              onSaved={(code, next) =>
+                setReports((prev) => new Map(prev).set(code, next))
+              }
             />
           )}
+
+          <div className="card rounded-box border border-base-300 bg-base-100">
+            <div className="card-body">
+              <div className="flex items-center justify-between gap-3">
+                <h2 className="card-title text-lg">Recent test runs</h2>
+                <button
+                  className="btn btn-ghost btn-xs"
+                  onClick={() => onNavigate("test-runs")}
+                >
+                  View all
+                </button>
+              </div>
+              {loadingRuns ? (
+                <p className="mt-3 text-sm text-base-content/60">
+                  Loading test runs…
+                </p>
+              ) : recentRuns.length === 0 ? (
+                <p className="mt-3 text-sm text-base-content/60">
+                  No test runs yet.
+                </p>
+              ) : (
+                <div className="mt-3 overflow-x-auto">
+                  <table className="table table-zebra table-sm">
+                    <thead>
+                      <tr>
+                        <th>Date</th>
+                        <th>Track</th>
+                        <th>Driver</th>
+                        <th>Config</th>
+                        <th>Status</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {recentRuns.map((run) => (
+                        <tr
+                          key={run.id}
+                          className="cursor-pointer"
+                          onClick={() => onNavigate(`run/${run.id}`)}
+                        >
+                          <td className="whitespace-nowrap">
+                            {run.date || "—"}
+                            {run.time && (
+                              <span className="ml-1 text-xs text-base-content/50">
+                                {run.time}
+                              </span>
+                            )}
+                          </td>
+                          <td className="font-medium">{run.track || "—"}</td>
+                          <td>{run.driver || "—"}</td>
+                          <td>{run.config || "—"}</td>
+                          <td>
+                            <span
+                              className={
+                                "badge badge-sm " +
+                                (runStatusStyles[run.status] ?? "badge-ghost")
+                              }
+                            >
+                              {run.status}
+                            </span>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className="card rounded-box border border-base-300 bg-base-100">
+            <div className="card-body">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h2 className="card-title text-lg">Repositories</h2>
+                {canEdit && (
+                  <button
+                    className="btn btn-primary btn-sm"
+                    onClick={() => setAddingRepo(true)}
+                  >
+                    Add repository
+                  </button>
+                )}
+              </div>
+              {repoError && (
+                <div className="alert alert-error mt-3 py-2 text-sm">
+                  <span>{repoError}</span>
+                </div>
+              )}
+              {loadingRepos ? (
+                <p className="mt-3 text-sm text-base-content/60">
+                  Loading repositories…
+                </p>
+              ) : repos.length === 0 ? (
+                <p className="mt-3 text-sm text-base-content/60">
+                  No repositories tracked yet.
+                </p>
+              ) : (
+                <div className="mt-3 space-y-2">
+                  {repos.map((repo) => (
+                    <div
+                      className="flex flex-wrap items-center justify-between gap-3 rounded-box border border-base-300 bg-base-200/40 p-3"
+                      key={repo.id}
+                    >
+                      <div className="min-w-0">
+                        <a
+                          className="link link-primary font-medium"
+                          href={repo.url}
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          {repo.name}
+                        </a>
+                        <p className="text-sm text-base-content/60">
+                          {repo.description || "No description"}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <span
+                          className={
+                            "badge badge-sm " +
+                            (repoStatusStyles[repo.status] ?? "badge-ghost")
+                          }
+                        >
+                          {repo.status}
+                        </span>
+                        {canEdit && (
+                          <>
+                            <button
+                              className="btn btn-ghost btn-xs"
+                              onClick={() => setEditingRepo(repo)}
+                            >
+                              Edit
+                            </button>
+                            <button
+                              className="btn btn-ghost btn-xs text-error"
+                              onClick={() => void removeRepo(repo)}
+                            >
+                              Delete
+                            </button>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className="card rounded-box border border-base-300 bg-base-100">
+            <div className="card-body">
+              <div className="flex items-center justify-between gap-3">
+                <h2 className="card-title text-lg">
+                  Electronics &amp; hardware
+                </h2>
+                <span className="badge badge-ghost">ET · LV · DT</span>
+              </div>
+              {loadingParts ? (
+                <p className="mt-3 text-sm text-base-content/60">
+                  Loading electronics parts…
+                </p>
+              ) : electronicsParts.length === 0 ? (
+                <p className="mt-3 text-sm text-base-content/60">
+                  No electronics parts found.
+                </p>
+              ) : (
+                <>
+                  <div className="mt-3 stats stats-vertical shadow sm:stats-horizontal">
+                    <div className="stat">
+                      <div className="stat-title">Parts</div>
+                      <div className="stat-value">
+                        {electronicsParts.length}
+                      </div>
+                      <div className="stat-desc">Active hardware lines</div>
+                    </div>
+                    <div className="stat">
+                      <div className="stat-title">Est. cost</div>
+                      <div className="stat-value">
+                        €{electronicsSummary.totalCost.toFixed(0)}
+                      </div>
+                      <div className="stat-desc">Per-car total</div>
+                    </div>
+                    <div className="stat">
+                      <div className="stat-title">Costed</div>
+                      <div className="stat-value">
+                        {electronicsSummary.costedPercent}%
+                      </div>
+                      <div className="stat-desc">Lines with unit cost</div>
+                    </div>
+                    <div className="stat">
+                      <div className="stat-title">Make / Buy</div>
+                      <div className="stat-value">
+                        {electronicsSummary.made} / {electronicsSummary.buy}
+                      </div>
+                      <div className="stat-desc">In-house vs purchased</div>
+                    </div>
+                  </div>
+                  <div className="mt-4 overflow-x-auto">
+                    <table className="table table-zebra table-sm">
+                      <thead>
+                        <tr>
+                          <th>Key component</th>
+                          <th>System</th>
+                          <th className="text-right">Qty</th>
+                          <th className="text-right">Unit cost</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {electronicsSummary.keyParts.map((part) => (
+                          <tr key={part.id}>
+                            <td className="font-medium">{part.displayName}</td>
+                            <td>{part.system || part.system_code}</td>
+                            <td className="text-right font-mono">
+                              {part.qty_per_car}
+                            </td>
+                            <td className="text-right font-mono">
+                              €{part.cost_eur.toFixed(2)}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </>
+              )}
+            </div>
+          </div>
         </div>
 
         {/* Side column */}
@@ -139,20 +533,28 @@ export default function SoftwarePage() {
               <div className="flex items-center justify-between gap-3 mb-2">
                 <span className="eyebrow">Scratchpad</span>
                 <span className="text-[11px] font-mono text-base-content/40">
-                  {scratchpadState === 'waiting' ? 'Waiting…' : scratchpadState === 'saved' ? 'Saved' : 'Auto-saves'}
+                  {scratchpadState === "waiting"
+                    ? "Waiting…"
+                    : scratchpadState === "saved"
+                      ? "Saved"
+                      : "Auto-saves"}
                 </span>
               </div>
               <textarea
                 className="textarea h-28 w-full resize-none"
                 placeholder="Capture notes, decisions, and follow-ups..."
                 value={scratchpad}
-                onChange={e => handleScratchpadChange(e.target.value)}
+                onChange={(e) => handleScratchpadChange(e.target.value)}
               />
               <div className="label">Shared with the team</div>
             </div>
           </div>
 
-          <TasksCard department={PAGE_KEY} canManage={canEdit} username={username} />
+          <TasksCard
+            department={PAGE_KEY}
+            canManage={canEdit}
+            username={username}
+          />
 
           <div className="card bg-base-100 border border-base-300 rounded-box">
             <div className="card-body">
@@ -166,6 +568,16 @@ export default function SoftwarePage() {
           </div>
         </div>
       </div>
+      {(addingRepo || editingRepo) && (
+        <RepoFormModal
+          repo={editingRepo}
+          onClose={() => {
+            setAddingRepo(false);
+            setEditingRepo(null);
+          }}
+          onSaved={() => void reloadRepos()}
+        />
+      )}
     </div>
-  )
+  );
 }

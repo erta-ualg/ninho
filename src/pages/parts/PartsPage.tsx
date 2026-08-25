@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { getParts, type Part } from "../../lib/parts";
 import PartFormModal from "../../components/PartFormModal";
 
@@ -37,6 +37,9 @@ export default function PartsPage({ page, onNavigate }: PartsPageProps) {
   const [error, setError] = useState<string | null>(null);
   const [editing, setEditing] = useState<Part | null>(null);
   const [adding, setAdding] = useState(false);
+  const [search, setSearch] = useState("");
+  const [systemFilter, setSystemFilter] = useState("all");
+  const [makeBuyFilter, setMakeBuyFilter] = useState("all");
 
   async function reload() {
     setParts(await getParts());
@@ -80,7 +83,33 @@ export default function PartsPage({ page, onNavigate }: PartsPageProps) {
       : active.key === "parts-pending"
         ? storage
         : decommissioned;
-  const visibleTotal = visible.reduce(
+  const systemOptions = useMemo(
+    () =>
+      [...new Set(visible.map((part) => part.system).filter(Boolean))].sort(),
+    [visible],
+  );
+  const filtered = useMemo(() => {
+    const query = search.trim().toLowerCase();
+    return visible.filter((part) => {
+      const matchesSearch =
+        !query ||
+        [
+          part.id,
+          part.displayName,
+          part.system,
+          part.system_code,
+          part.supplier,
+          part.material,
+          part.fsg_part_no,
+        ].some((value) => value.toLowerCase().includes(query));
+      const matchesSystem =
+        systemFilter === "all" || part.system === systemFilter;
+      const matchesMakeBuy =
+        makeBuyFilter === "all" || part.makebuy === makeBuyFilter;
+      return matchesSearch && matchesSystem && matchesMakeBuy;
+    });
+  }, [makeBuyFilter, search, systemFilter, visible]);
+  const visibleTotal = filtered.reduce(
     (total, part) => total + part.cost_eur_total,
     0,
   );
@@ -148,12 +177,74 @@ export default function PartsPage({ page, onNavigate }: PartsPageProps) {
         </span>
       </div>
 
+      <div className="flex flex-wrap items-end gap-3">
+        <label className="form-control w-full max-w-sm">
+          <span className="label pb-1 text-xs uppercase tracking-[0.08em]">
+            Search parts
+          </span>
+          <input
+            type="search"
+            className="input input-bordered input-sm"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder="ID, name, system, supplier…"
+          />
+        </label>
+        <label className="form-control w-full max-w-xs">
+          <span className="label pb-1 text-xs uppercase tracking-[0.08em]">
+            System
+          </span>
+          <select
+            className="select select-bordered select-sm"
+            value={systemFilter}
+            onChange={(event) => setSystemFilter(event.target.value)}
+          >
+            <option value="all">All systems</option>
+            {systemOptions.map((system) => (
+              <option key={system} value={system}>
+                {system}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="form-control w-full max-w-xs">
+          <span className="label pb-1 text-xs uppercase tracking-[0.08em]">
+            Make / Buy
+          </span>
+          <select
+            className="select select-bordered select-sm"
+            value={makeBuyFilter}
+            onChange={(event) => setMakeBuyFilter(event.target.value)}
+          >
+            <option value="all">Make and Buy</option>
+            <option value="m">Make</option>
+            <option value="b">Buy</option>
+          </select>
+        </label>
+        {(search || systemFilter !== "all" || makeBuyFilter !== "all") && (
+          <button
+            className="btn btn-ghost btn-sm"
+            onClick={() => {
+              setSearch("");
+              setSystemFilter("all");
+              setMakeBuyFilter("all");
+            }}
+          >
+            Clear filters
+          </button>
+        )}
+      </div>
+
       <p className="max-w-2xl text-base-content/70">{active.blurb}</p>
 
-      {visible.length === 0 ? (
+      {filtered.length === 0 ? (
         <div className="card bg-base-100 border border-base-300 rounded-box">
           <div className="card-body">
-            <p className="text-base-content/60">No parts in this category.</p>
+            <p className="text-base-content/60">
+              {visible.length === 0
+                ? "No parts in this category."
+                : "No parts match the current filters."}
+            </p>
             {active.key === "parts-retired" && (
               <p className="text-sm text-base-content/50">
                 To decommission a part, change its <code>status</code> field in
@@ -181,7 +272,7 @@ export default function PartsPage({ page, onNavigate }: PartsPageProps) {
                 </tr>
               </thead>
               <tbody>
-                {visible.map((part) => (
+                {filtered.map((part) => (
                   <tr key={part.id}>
                     <td className="font-mono text-xs text-base-content/60">
                       {part.id}

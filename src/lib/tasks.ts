@@ -1,66 +1,108 @@
-import { addDoc, collection, deleteDoc, doc, getDocs, serverTimestamp, setDoc } from 'firebase/firestore'
-import { db } from './firebase'
+import {
+  addDoc,
+  collection,
+  deleteDoc,
+  doc,
+  getDocs,
+  serverTimestamp,
+  setDoc,
+} from "firebase/firestore";
+import { db } from "./firebase";
 
 export interface DepartmentTask {
-  id: string
+  id: string;
   /** Department page key this task belongs to, e.g. 'deps-dynamics'. */
-  department: string
-  title: string
-  completed: boolean
-  createdBy: string
-  createdAt: Date
-  completedAt: Date | null
+  department: string;
+  title: string;
+  startDate: string;
+  endDate: string;
+  completed: boolean;
+  createdBy: string;
+  createdAt: Date;
+  completedAt: Date | null;
 }
 
-const COLLECTION = 'tasks'
+const COLLECTION = "tasks";
 
 function toDate(value: unknown): Date {
-  if (value instanceof Date) return value
-  if (value && typeof value === 'object' && 'toDate' in value && typeof (value as { toDate?: unknown }).toDate === 'function') {
-    return (value as { toDate: () => Date }).toDate()
+  if (value instanceof Date) return value;
+  if (
+    value &&
+    typeof value === "object" &&
+    "toDate" in value &&
+    typeof (value as { toDate?: unknown }).toDate === "function"
+  ) {
+    return (value as { toDate: () => Date }).toDate();
   }
-  return new Date(0)
+  return new Date(0);
 }
 
-function mapDoc(d: { id: string; data: () => Record<string, unknown> }): DepartmentTask {
-  const data = d.data() as Record<string, unknown>
+function mapDoc(d: {
+  id: string;
+  data: () => Record<string, unknown>;
+}): DepartmentTask {
+  const data = d.data() as Record<string, unknown>;
+  const createdAt = toDate(data.createdAt);
+  const fallbackStart = dateKey(createdAt);
+  const fallbackEnd = dateKey(new Date(createdAt.getTime() + 86_400_000));
   return {
     id: d.id,
-    department: typeof data.department === 'string' ? data.department : '',
-    title: typeof data.title === 'string' ? data.title : '',
+    department: typeof data.department === "string" ? data.department : "",
+    title: typeof data.title === "string" ? data.title : "",
+    startDate:
+      typeof data.startDate === "string" ? data.startDate : fallbackStart,
+    endDate: typeof data.endDate === "string" ? data.endDate : fallbackEnd,
     completed: Boolean(data.completed),
-    createdBy: typeof data.createdBy === 'string' ? data.createdBy : '',
-    createdAt: toDate(data.createdAt),
+    createdBy: typeof data.createdBy === "string" ? data.createdBy : "",
+    createdAt,
     completedAt: data.completedAt ? toDate(data.completedAt) : null,
-  }
+  };
+}
+
+function dateKey(date: Date): string {
+  if (date.getTime() === 0) return "";
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${date.getFullYear()}-${month}-${day}`;
 }
 
 /** Fetch all tasks for a department page key, newest first. */
 export async function getTasks(department: string): Promise<DepartmentTask[]> {
-  const snap = await getDocs(collection(db, COLLECTION))
+  const snap = await getDocs(collection(db, COLLECTION));
   return snap.docs
     .map(mapDoc)
-    .filter(t => t.department === department)
-    .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
+    .filter((t) => t.department === department)
+    .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
 }
 
-export async function addTask(department: string, title: string, createdBy: string): Promise<void> {
+export async function addTask(
+  department: string,
+  title: string,
+  createdBy: string,
+  startDate: string,
+  endDate: string,
+): Promise<void> {
   await addDoc(collection(db, COLLECTION), {
     department,
     title,
+    startDate,
+    endDate,
     completed: false,
     createdBy,
     createdAt: serverTimestamp(),
     completedAt: null,
-  })
+  });
 }
 
 export async function deleteTask(id: string): Promise<void> {
-  await deleteDoc(doc(db, COLLECTION, id))
+  await deleteDoc(doc(db, COLLECTION, id));
 }
 
 /** Set a task's completed state; records completedAt when completing. */
-export async function setTaskCompleted(id: string, completed: boolean): Promise<void> {
+export async function setTaskCompleted(
+  id: string,
+  completed: boolean,
+): Promise<void> {
   await setDoc(
     doc(db, COLLECTION, id),
     {
@@ -68,5 +110,5 @@ export async function setTaskCompleted(id: string, completed: boolean): Promise<
       completedAt: completed ? serverTimestamp() : null,
     },
     { merge: true },
-  )
+  );
 }

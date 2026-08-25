@@ -1,101 +1,144 @@
-import { useState } from 'react'
-import { saveSystemStatus, type SystemStatus } from '../lib/systemStatus'
-import { useAuth } from '../lib/authContext'
+import { useState } from "react";
+import { saveSystemStatus, type SystemStatus } from "../lib/systemStatus";
+import { useAuth } from "../lib/authContext";
 
 type SystemCompletionCardProps = {
-  systems: { code: string; label: string }[]
-  statuses: Map<string, SystemStatus>
+  systems: { code: string; label: string }[];
+  statuses: Map<string, SystemStatus>;
   /** Called after a successful write with the optimistic local status. */
-  onSaved?: (code: string, status: SystemStatus) => void
+  onSaved?: (code: string, status: SystemStatus) => void;
   /** Hides all report/edit controls — overview-only display. */
-  readOnly?: boolean
-}
+  readOnly?: boolean;
+};
 
 function timeAgo(date: Date): string {
-  if (date.getTime() === 0) return 'never'
-  const days = Math.floor((Date.now() - date.getTime()) / 86_400_000)
-  if (days <= 0) return 'today'
-  if (days === 1) return 'yesterday'
-  if (days < 30) return `${days}d ago`
-  return `${Math.floor(days / 30)}mo ago`
+  if (date.getTime() === 0) return "never";
+  const days = Math.floor((Date.now() - date.getTime()) / 86_400_000);
+  if (days <= 0) return "today";
+  if (days === 1) return "yesterday";
+  if (days < 30) return `${days}d ago`;
+  return `${Math.floor(days / 30)}mo ago`;
 }
 
 function toneFor(completion: number): string {
-  if (completion >= 80) return 'progress-success'
-  if (completion >= 30) return 'progress-warning'
-  return 'progress-error'
+  if (completion >= 80) return "progress-success";
+  if (completion >= 30) return "progress-warning";
+  return "progress-error";
 }
 
-export default function SystemCompletionCard({ systems, statuses, onSaved, readOnly = false }: SystemCompletionCardProps) {
-  const auth = useAuth()
-  const username = auth.state === 'authorized' ? auth.profile.username : ''
-  const [editing, setEditing] = useState<{ code: string; label: string } | null>(null)
-  const [completion, setCompletion] = useState(0)
-  const [note, setNote] = useState('')
-  const [saving, setSaving] = useState(false)
-  const [saveError, setSaveError] = useState<string | null>(null)
+function defaultDateRange() {
+  const start = new Date();
+  const end = new Date(start.getTime() + 86_400_000);
+  return {
+    start: start.toISOString().slice(0, 10),
+    end: end.toISOString().slice(0, 10),
+  };
+}
+
+export default function SystemCompletionCard({
+  systems,
+  statuses,
+  onSaved,
+  readOnly = false,
+}: SystemCompletionCardProps) {
+  const auth = useAuth();
+  const username = auth.state === "authorized" ? auth.profile.username : "";
+  const [editing, setEditing] = useState<{
+    code: string;
+    label: string;
+  } | null>(null);
+  const [completion, setCompletion] = useState(0);
+  const [note, setNote] = useState("");
+  const [startDate, setStartDate] = useState("");
+  const [endDate, setEndDate] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   function openEditor(code: string, label: string) {
-    const existing = statuses.get(code)
-    setEditing({ code, label })
-    setCompletion(existing?.completion ?? 0)
-    setNote(existing?.note ?? '')
-    setSaveError(null)
+    const existing = statuses.get(code);
+    setEditing({ code, label });
+    setCompletion(existing?.completion ?? 0);
+    setNote(existing?.note ?? "");
+    const fallback = defaultDateRange();
+    setStartDate(existing?.startDate || fallback.start);
+    setEndDate(existing?.endDate || fallback.end);
+    setSaveError(null);
   }
 
   function closeEditor() {
-    if (saving) return
-    setEditing(null)
+    if (saving) return;
+    setEditing(null);
   }
 
   async function submit() {
-    if (!editing || username === '' || saving) return
-    setSaving(true)
-    setSaveError(null)
+    if (
+      !editing ||
+      username === "" ||
+      saving ||
+      !startDate ||
+      !endDate ||
+      endDate < startDate
+    )
+      return;
+    setSaving(true);
+    setSaveError(null);
     try {
       await saveSystemStatus({
         code: editing.code,
         completion,
         note,
         reportedBy: username,
-      })
+        startDate,
+        endDate,
+      });
       onSaved?.(editing.code, {
         code: editing.code,
         completion,
         note: note.trim(),
         reportedBy: username,
+        startDate,
+        endDate,
         updatedAt: new Date(),
-      })
-      setEditing(null)
+      });
+      setEditing(null);
     } catch (err) {
-      setSaveError(err instanceof Error ? err.message : String(err))
+      setSaveError(err instanceof Error ? err.message : String(err));
     } finally {
-      setSaving(false)
+      setSaving(false);
     }
   }
 
-  const reportedCount = systems.filter(s => statuses.has(s.code)).length
-  const canSubmit = username !== '' && Number.isFinite(completion)
+  const reportedCount = systems.filter((s) => statuses.has(s.code)).length;
+  const canSubmit =
+    username !== "" &&
+    Number.isFinite(completion) &&
+    startDate !== "" &&
+    endDate !== "" &&
+    endDate >= startDate;
 
   return (
     <div className="card bg-base-100 border border-base-300 rounded-box">
       <div className="card-body">
         <div className="flex items-center justify-between gap-3 flex-wrap">
           <h2 className="card-title text-lg">System completion</h2>
-          <span className="badge badge-ghost">{reportedCount}/{systems.length} reported</span>
+          <span className="badge badge-ghost">
+            {reportedCount}/{systems.length} reported
+          </span>
         </div>
         <p className="text-sm text-base-content/60">
-          Each department reports how complete its system is. Stored per system in the{' '}
-          <code>system_status</code> collection.
+          Each department reports how complete its system is. Stored per system
+          in the <code>system_status</code> collection.
         </p>
 
         {systems.length === 0 && (
-          <p className="mt-4 text-sm text-base-content/60">No systems to report on.</p>
+          <p className="mt-4 text-sm text-base-content/60">
+            No systems to report on.
+          </p>
         )}
 
         <div className="space-y-5 mt-4">
-          {systems.map(system => {
-            const status = statuses.get(system.code)
+          {systems.map((system) => {
+            const status = statuses.get(system.code);
 
             return (
               <div key={system.code}>
@@ -104,14 +147,28 @@ export default function SystemCompletionCard({ systems, statuses, onSaved, readO
                   <div className="flex items-center gap-2">
                     {status ? (
                       <>
-                        <span className="font-mono text-lg leading-none">{status.completion}%</span>
+                        <span className="font-mono text-lg leading-none">
+                          {status.completion}%
+                        </span>
                         {!readOnly && (
                           <button
                             className="btn btn-ghost btn-xs"
-                            onClick={() => openEditor(system.code, system.label)}
+                            onClick={() =>
+                              openEditor(system.code, system.label)
+                            }
                             aria-label={`Edit ${system.label} report`}
                           >
-                            <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                            <svg
+                              xmlns="http://www.w3.org/2000/svg"
+                              width="12"
+                              height="12"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="2"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                            >
                               <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
                               <path d="m15 5 4 4" />
                             </svg>
@@ -134,24 +191,31 @@ export default function SystemCompletionCard({ systems, statuses, onSaved, readO
                 {status ? (
                   <>
                     <progress
-                      className={'progress mt-1 ' + toneFor(status.completion)}
+                      className={"progress mt-1 " + toneFor(status.completion)}
                       value={status.completion}
                       max={100}
                     />
                     {(status.note || status.reportedBy) && (
                       <div className="mt-1 text-xs text-base-content/60">
-                        {status.note && <span className="italic">“{status.note}”</span>}
+                        {status.note && (
+                          <span className="italic">“{status.note}”</span>
+                        )}
                         {status.note && status.reportedBy && <span> — </span>}
                         {status.reportedBy && <span>{status.reportedBy}</span>}
-                        <span className="text-base-content/40"> · {timeAgo(status.updatedAt)}</span>
+                        <span className="text-base-content/40">
+                          {" "}
+                          · {timeAgo(status.updatedAt)}
+                        </span>
                       </div>
                     )}
                   </>
                 ) : (
-                  <div className="mt-1 text-xs text-base-content/40">No report yet</div>
+                  <div className="mt-1 text-xs text-base-content/40">
+                    No report yet
+                  </div>
                 )}
               </div>
-            )
+            );
           })}
         </div>
       </div>
@@ -160,7 +224,9 @@ export default function SystemCompletionCard({ systems, statuses, onSaved, readO
       {editing && (
         <div className="modal modal-open">
           <div className="modal-box">
-            <h3 className="font-bold text-lg">Report completion — {editing.label}</h3>
+            <h3 className="font-bold text-lg">
+              Report completion — {editing.label}
+            </h3>
             <p className="py-1 text-sm text-base-content/60">
               Writes to <code>system_status/{editing.code}</code>.
             </p>
@@ -174,7 +240,7 @@ export default function SystemCompletionCard({ systems, statuses, onSaved, readO
                     min={0}
                     max={100}
                     value={completion}
-                    onChange={e => setCompletion(Number(e.target.value))}
+                    onChange={(e) => setCompletion(Number(e.target.value))}
                     className="range range-primary range-sm grow"
                   />
                   <input
@@ -182,18 +248,45 @@ export default function SystemCompletionCard({ systems, statuses, onSaved, readO
                     min={0}
                     max={100}
                     value={completion}
-                    onChange={e => setCompletion(Math.min(100, Math.max(0, Number(e.target.value))))}
+                    onChange={(e) =>
+                      setCompletion(
+                        Math.min(100, Math.max(0, Number(e.target.value))),
+                      )
+                    }
                     className="input input-bordered input-sm w-20 font-mono"
                   />
                 </div>
               </div>
 
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="label text-sm pb-1">Planned start</label>
+                  <input
+                    type="date"
+                    value={startDate}
+                    onChange={(e) => setStartDate(e.target.value)}
+                    className="input input-bordered input-sm w-full"
+                  />
+                </div>
+                <div>
+                  <label className="label text-sm pb-1">Planned end</label>
+                  <input
+                    type="date"
+                    value={endDate}
+                    onChange={(e) => setEndDate(e.target.value)}
+                    className="input input-bordered input-sm w-full"
+                  />
+                </div>
+              </div>
+
               <div>
-                <label className="label text-sm pb-1">Note <span className="text-base-content/40">(optional)</span></label>
+                <label className="label text-sm pb-1">
+                  Note <span className="text-base-content/40">(optional)</span>
+                </label>
                 <input
                   type="text"
                   value={note}
-                  onChange={e => setNote(e.target.value)}
+                  onChange={(e) => setNote(e.target.value)}
                   placeholder="What's the state of things?"
                   className="input input-bordered input-sm w-full"
                 />
@@ -212,11 +305,21 @@ export default function SystemCompletionCard({ systems, statuses, onSaved, readO
             </div>
 
             <div className="modal-action">
-              <button className="btn btn-ghost" onClick={closeEditor} disabled={saving}>
+              <button
+                className="btn btn-ghost"
+                onClick={closeEditor}
+                disabled={saving}
+              >
                 Cancel
               </button>
-              <button className="btn btn-primary" onClick={submit} disabled={!canSubmit || saving}>
-                {saving && <span className="loading loading-spinner loading-xs" />}
+              <button
+                className="btn btn-primary"
+                onClick={submit}
+                disabled={!canSubmit || saving}
+              >
+                {saving && (
+                  <span className="loading loading-spinner loading-xs" />
+                )}
                 Save report
               </button>
             </div>
@@ -225,5 +328,5 @@ export default function SystemCompletionCard({ systems, statuses, onSaved, readO
         </div>
       )}
     </div>
-  )
+  );
 }

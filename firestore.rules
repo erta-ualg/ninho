@@ -25,10 +25,11 @@ service cloud.firestore {
       return dept == 'software' || dept == 'teamleader';
     }
     function deptWritesSystem(dept, code) {
+      let baseCode = code.split('__')[0];
       return hasAllAccess(dept)
-        || (dept == 'dynamics'  && code in ['SU','ST','BR','WT'])
-        || (dept == 'cha6aero'  && code in ['FR','MS'])
-        || (dept == 'powtelec'  && code in ['ET','LV','DT']);
+        || (dept == 'dynamics'  && baseCode in ['SU','ST','BR','WT'])
+        || (dept == 'cha6aero'  && baseCode in ['FR','MS'])
+        || (dept == 'powtelec'  && baseCode in ['ET','LV','DT']);
     }
 
     // Whether the department may write software reports (all-access only).
@@ -78,6 +79,12 @@ service cloud.firestore {
     // SOFTWARE PROJECT REPORTS (Software-only writes)
     // ---------------------------------------------------------------
     match /software_status/{track} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn() && deptWritesSoftware(userDepartment());
+    }
+
+    // SOFTWARE REPOSITORIES (readable by signed-in; Software-only writes)
+    match /repos/{id} {
       allow read: if isSignedIn();
       allow write: if isSignedIn() && deptWritesSoftware(userDepartment());
     }
