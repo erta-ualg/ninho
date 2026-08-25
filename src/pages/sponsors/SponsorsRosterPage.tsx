@@ -1,46 +1,47 @@
-import { useEffect, useMemo, useState } from 'react'
-import { getSponsors, type Sponsor } from '../../lib/sponsors'
-import SponsorFormModal from '../../components/SponsorFormModal'
-import { TierBadge, StatusBadge } from '../../components/sponsorBadges'
+import { useEffect, useMemo, useState } from "react";
+import { getSponsors, type Sponsor } from "../../lib/sponsors";
+import SponsorFormModal from "../../components/SponsorFormModal";
+import { TierBadge, StatusBadge } from "../../components/sponsorBadges";
 
 export default function SponsorsRosterPage() {
-  const [sponsors, setSponsors] = useState<Sponsor[]>([])
-  const [loading, setLoading] = useState(true)
-  const [query, setQuery] = useState('')
-  const [editing, setEditing] = useState<Sponsor | null>(null)
-  const [adding, setAdding] = useState(false)
+  const [sponsors, setSponsors] = useState<Sponsor[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [query, setQuery] = useState("");
+  const [editing, setEditing] = useState<Sponsor | null>(null);
+  const [adding, setAdding] = useState(false);
 
   useEffect(() => {
-    let cancelled = false
+    let cancelled = false;
     getSponsors()
-      .then(list => {
-        if (cancelled) return
-        setSponsors(list)
-        setLoading(false)
+      .then((list) => {
+        if (cancelled) return;
+        setSponsors(list);
+        setLoading(false);
       })
       .catch(() => {
-        if (cancelled) return
-        setLoading(false)
-      })
+        if (cancelled) return;
+        setLoading(false);
+      });
     return () => {
-      cancelled = true
-    }
-  }, [])
+      cancelled = true;
+    };
+  }, []);
 
   const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase()
-    if (!q) return sponsors
-    return sponsors.filter(s =>
-      s.name.toLowerCase().includes(q) ||
-      s.industry.toLowerCase().includes(q) ||
-      s.contactName.toLowerCase().includes(q),
-    )
-  }, [sponsors, query])
+    const q = query.trim().toLowerCase();
+    if (!q) return sponsors;
+    return sponsors.filter(
+      (s) =>
+        s.name.toLowerCase().includes(q) ||
+        s.industry.toLowerCase().includes(q) ||
+        s.contactName.toLowerCase().includes(q),
+    );
+  }, [sponsors, query]);
 
   async function reload() {
-    setSponsors(await getSponsors())
-    setEditing(null)
-    setAdding(false)
+    setSponsors(await getSponsors());
+    setEditing(null);
+    setAdding(false);
   }
 
   return (
@@ -50,7 +51,12 @@ export default function SponsorsRosterPage() {
           <div className="hazard-stripes h-6 w-10 shrink-0" aria-hidden />
           <h1 className="text-3xl font-semibold">Sponsor roster</h1>
         </div>
-        <button className="btn btn-primary btn-sm" onClick={() => setAdding(true)}>Add sponsor</button>
+        <button
+          className="btn btn-primary btn-sm"
+          onClick={() => setAdding(true)}
+        >
+          Add sponsor
+        </button>
       </div>
 
       <div className="card bg-base-100 border border-base-300 rounded-box overflow-hidden">
@@ -60,7 +66,7 @@ export default function SponsorsRosterPage() {
             <input
               type="text"
               value={query}
-              onChange={e => setQuery(e.target.value)}
+              onChange={(e) => setQuery(e.target.value)}
               placeholder="Search name, industry, contact…"
               className="input input-bordered input-sm w-full max-w-xs"
             />
@@ -75,6 +81,8 @@ export default function SponsorsRosterPage() {
                   <th>Status</th>
                   <th>Industry</th>
                   <th>Contact</th>
+                  <th>Contribution</th>
+                  <th>Partnership</th>
                   <th className="text-right">Committed</th>
                   <th className="text-right">Received</th>
                   <th></th>
@@ -82,21 +90,60 @@ export default function SponsorsRosterPage() {
               </thead>
               <tbody>
                 {loading ? (
-                  <tr><td colSpan={8} className="text-center text-base-content/50">Loading…</td></tr>
+                  <tr>
+                    <td
+                      colSpan={10}
+                      className="text-center text-base-content/50"
+                    >
+                      Loading…
+                    </td>
+                  </tr>
                 ) : filtered.length === 0 ? (
-                  <tr><td colSpan={8} className="text-center text-base-content/50">No sponsors found.</td></tr>
+                  <tr>
+                    <td
+                      colSpan={10}
+                      className="text-center text-base-content/50"
+                    >
+                      No sponsors found.
+                    </td>
+                  </tr>
                 ) : (
-                  filtered.map(s => (
+                  filtered.map((s) => (
                     <tr key={s.id}>
                       <td className="font-medium">{s.name}</td>
-                      <td><TierBadge tier={s.tier} /></td>
-                      <td><StatusBadge status={s.status} /></td>
-                      <td className="text-sm text-base-content/60">{s.industry || '—'}</td>
-                      <td className="text-sm text-base-content/60">{s.contactName || s.contactEmail || '—'}</td>
-                      <td className="text-right font-mono">€{s.committed.toFixed(0)}</td>
-                      <td className="text-right font-mono">€{s.received.toFixed(0)}</td>
                       <td>
-                        <button className="btn btn-ghost btn-xs" onClick={() => setEditing(s)}>Edit</button>
+                        <TierBadge tier={s.tier} />
+                      </td>
+                      <td>
+                        <StatusBadge status={s.status} />
+                      </td>
+                      <td className="text-sm text-base-content/60">
+                        {s.industry || "—"}
+                      </td>
+                      <td className="text-sm text-base-content/60">
+                        {s.contactName || s.contactEmail || "—"}
+                      </td>
+                      <td className="max-w-[240px] text-sm text-base-content/60">
+                        {s.contribution || "—"}
+                      </td>
+                      <td className="whitespace-nowrap text-sm text-base-content/60">
+                        {s.partnershipStart || s.partnershipEnd
+                          ? `${s.partnershipStart || "—"} → ${s.partnershipEnd || "ongoing"}`
+                          : "—"}
+                      </td>
+                      <td className="text-right font-mono">
+                        €{s.committed.toFixed(0)}
+                      </td>
+                      <td className="text-right font-mono">
+                        €{s.received.toFixed(0)}
+                      </td>
+                      <td>
+                        <button
+                          className="btn btn-ghost btn-xs"
+                          onClick={() => setEditing(s)}
+                        >
+                          Edit
+                        </button>
                       </td>
                     </tr>
                   ))
@@ -110,10 +157,13 @@ export default function SponsorsRosterPage() {
       {(editing || adding) && (
         <SponsorFormModal
           sponsor={editing}
-          onClose={() => { setEditing(null); setAdding(false) }}
+          onClose={() => {
+            setEditing(null);
+            setAdding(false);
+          }}
           onSaved={reload}
         />
       )}
     </div>
-  )
+  );
 }

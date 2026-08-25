@@ -3,8 +3,9 @@ import type { SponsorTier, SponsorStatus } from '../lib/sponsors'
 const TIER_TONE: Record<SponsorTier, string> = {
   platinum: 'badge-neutral',
   gold: 'badge-warning',
-  silver: 'badge-ghost',
-  bronze: 'badge-ghost',
+  silver: 'tier-silver',
+  bronze: 'tier-bronze',
+  partner: 'badge-primary',
   'in-kind': 'badge-info',
   lead: 'badge-outline',
 }

@@ -179,6 +179,19 @@
 	);
 }
 
+/* Sponsor tiers use material colors rather than the generic theme palette. */
+.tier-bronze {
+	background-color: #cd7f32;
+	border-color: #a86220;
+	color: #321807;
+}
+
+.tier-silver {
+	background-color: #b7c0c8;
+	border-color: #89959f;
+	color: #1f2933;
+}
+
 /* Drawing-sheet registration corners */
 .corner-frame {
 	position: relative;
