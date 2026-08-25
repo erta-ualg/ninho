@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { getParts, type Part } from '../../lib/parts'
+import PartFormModal from '../../components/PartFormModal'
 
 type PartsPageProps = {
   page: string
@@ -32,6 +33,14 @@ export default function PartsPage({ page, onNavigate }: PartsPageProps) {
   const [parts, setParts] = useState<Part[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [editing, setEditing] = useState<Part | null>(null)
+  const [adding, setAdding] = useState(false)
+
+  async function reload() {
+    setParts(await getParts())
+    setEditing(null)
+    setAdding(false)
+  }
 
   useEffect(() => {
     let cancelled = false
@@ -95,9 +104,14 @@ export default function PartsPage({ page, onNavigate }: PartsPageProps) {
 
   return (
     <div className="max-w-full space-y-6">
-      <div className="flex items-center gap-3">
-        <h1 className="text-3xl font-bold">Parts</h1>
-        <div className="badge badge-outline badge-warning">{parts.length} total</div>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <div className="flex items-center gap-3">
+          <h1 className="text-3xl font-bold">Parts</h1>
+          <div className="badge badge-outline badge-warning">{parts.length} total</div>
+        </div>
+        <button className="btn btn-primary btn-sm" onClick={() => setAdding(true)}>
+          Add part
+        </button>
       </div>
 
       <div role="tablist" className="tabs tabs-box">
@@ -142,6 +156,7 @@ export default function PartsPage({ page, onNavigate }: PartsPageProps) {
                   <th className="text-right">Qty / car</th>
                   <th className="text-right">Unit cost</th>
                   <th>Make / Buy</th>
+                  <th></th>
                 </tr>
               </thead>
               <tbody>
@@ -166,12 +181,29 @@ export default function PartsPage({ page, onNavigate }: PartsPageProps) {
                         {part.makebuy === 'm' ? 'Make' : 'Buy'}
                       </span>
                     </td>
+                    <td>
+                      <button className="btn btn-ghost btn-xs" onClick={() => setEditing(part)}>
+                        Edit
+                      </button>
+                    </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
         </div>
+      )}
+
+      {(editing || adding) && (
+        <PartFormModal
+          part={editing}
+          existingIds={parts.map(p => p.id)}
+          onClose={() => {
+            setEditing(null)
+            setAdding(false)
+          }}
+          onSaved={reload}
+        />
       )}
     </div>
   )

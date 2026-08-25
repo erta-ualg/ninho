@@ -1,9 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { getParts, type Part } from '../../lib/parts'
 import { getSystemStatuses, type SystemStatus } from '../../lib/systemStatus'
-import { DEPARTMENT_TO_PAGE } from '../../lib/auth'
 import { useAuth } from '../../lib/authContext'
-import { DEPARTMENT_LABELS, DEPARTMENT_SYSTEM_CODES } from '../../lib/departments'
+import { DEPARTMENT_LABELS, DEPARTMENT_SYSTEM_CODES, departmentDisplay } from '../../lib/departments'
 
 type Props = {
   onNavigate: (page: string) => void
@@ -79,7 +78,7 @@ export default function AboutPage({ onNavigate }: Props) {
           {me && (
             <div className="mt-2 text-sm text-base-content/60">
               Signed in as <span className="font-mono">{me.username}</span> ·{' '}
-              {DEPARTMENT_LABELS[DEPARTMENT_TO_PAGE[me.department]] ?? me.department}
+              {departmentDisplay(me.department)}
             </div>
           )}
         </div>

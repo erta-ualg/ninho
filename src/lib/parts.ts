@@ -1,4 +1,4 @@
-import { collection, getDocs, query, orderBy } from 'firebase/firestore'
+import { collection, deleteDoc, doc, getDocs, orderBy, query, serverTimestamp, setDoc } from 'firebase/firestore'
 import { db } from './firebase'
 
 export interface Part {
@@ -42,4 +42,103 @@ export async function getParts(): Promise<Part[]> {
     id: d.id,
     ...(d.data() as Omit<Part, 'id'>),
   }))
+}
+
+/**
+ * The editable fields for a part, as shown in the add/edit form.
+ * `cost_eur_total` is derived (qty × unit) and not edited directly.
+ */
+export type PartInput = {
+  displayName: string
+  system: string
+  system_code: string
+  supplier: string
+  material: string
+  cost_eur: number
+  weight_g: number
+  status: string
+  qty_per_car: number
+  qty_spares: number
+  assembly: string
+  sub_assembly: string
+  comments: string
+  fsg_part_no: string
+  serial_number: string
+  rationale: string
+  cad_url: string
+  datasheet_url: string
+  makebuy: string
+  processes: string[]
+  fasteners: string[]
+  certifications: string[]
+}
+
+/** Generate a sensible part id for a new part, e.g. FS26-SUS-001. */
+export function nextPartId(systemCode: string, existingIds: string[]): string {
+  const code = systemCode.trim().toUpperCase() || 'GEN'
+  const nums = existingIds
+    .filter(id => new RegExp(`^FS26-${code}-\\d+$`).test(id))
+    .map(id => parseInt(id.split('-')[2], 10))
+    .filter(n => Number.isFinite(n))
+  const next = (nums.length ? Math.max(...nums) : 0) + 1
+  return `FS26-${code}-${String(next).padStart(3, '0')}`
+}
+
+/** Create a new part. `id` is the document id (e.g. FS26-SUS-001). */
+export async function addPart(id: string, input: PartInput): Promise<void> {
+  await setDoc(doc(db, 'parts', id), {
+    id,
+    ...normalizePartInput(input),
+    weMade: input.makebuy === 'm',
+    cost_eur_total: input.qty_per_car * input.cost_eur,
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  })
+}
+
+/** Update an existing part's editable fields. */
+export async function updatePart(id: string, input: PartInput): Promise<void> {
+  await setDoc(
+    doc(db, 'parts', id),
+    {
+      ...normalizePartInput(input),
+      weMade: input.makebuy === 'm',
+      cost_eur_total: input.qty_per_car * input.cost_eur,
+      updatedAt: serverTimestamp(),
+    },
+    { merge: true },
+  )
+}
+
+/** Delete a part. */
+export async function deletePart(id: string): Promise<void> {
+  await deleteDoc(doc(db, 'parts', id))
+}
+
+/** Coerce the editable input to safe primitive values (no undefined). */
+function normalizePartInput(input: PartInput): Record<string, unknown> {
+  return {
+    displayName: input.displayName.trim(),
+    system: input.system.trim(),
+    system_code: input.system_code.trim().toUpperCase(),
+    supplier: input.supplier.trim(),
+    material: input.material.trim(),
+    cost_eur: Number(input.cost_eur) || 0,
+    weight_g: Number(input.weight_g) || 0,
+    status: input.status.trim(),
+    qty_per_car: Number(input.qty_per_car) || 0,
+    qty_spares: Number(input.qty_spares) || 0,
+    assembly: input.assembly.trim(),
+    sub_assembly: input.sub_assembly.trim(),
+    comments: input.comments.trim(),
+    fsg_part_no: input.fsg_part_no.trim(),
+    serial_number: input.serial_number.trim(),
+    rationale: input.rationale.trim(),
+    cad_url: input.cad_url.trim(),
+    datasheet_url: input.datasheet_url.trim(),
+    makebuy: input.makebuy === 'm' ? 'm' : 'b',
+    processes: Array.isArray(input.processes) ? input.processes : [],
+    fasteners: Array.isArray(input.fasteners) ? input.fasteners : [],
+    certifications: Array.isArray(input.certifications) ? input.certifications : [],
+  }
 }

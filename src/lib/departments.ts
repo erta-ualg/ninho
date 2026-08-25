@@ -22,3 +22,22 @@ export const DEPARTMENT_LABELS: Record<string, string> = {
   'deps-marketing': 'Marketing',
   'deps-management': 'Management',
 }
+
+/**
+ * Display name for a department, keyed by the stored department value.
+ * `teamleader` maps to the Software page internally but is shown as "Team Leader".
+ */
+export const DEPARTMENT_DISPLAY: Record<string, string> = {
+  dynamics: 'Dynamics',
+  cha6aero: 'Chassis / Aero',
+  powtelec: 'PowT / Elec',
+  software: 'Software',
+  teamleader: 'Team Leader',
+  marketing: 'Marketing',
+  management: 'Management',
+}
+
+/** Human display name for a department value (falls back to the raw value). */
+export function departmentDisplay(department: string): string {
+  return DEPARTMENT_DISPLAY[department] ?? department
+}

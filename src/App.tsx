@@ -5,6 +5,7 @@ import AuthGate from './components/AuthGate'
 import HomePage from './pages/home/HomePage'
 import CommitsPage from './pages/commits/CommitsPage'
 import TestRunsPage from './pages/test-runs/TestRunsPage'
+import RunDetailPage from './pages/runs/RunDetailPage'
 import TimelinePage from './pages/timeline/TimelinePage'
 import AboutPage from './pages/about/AboutPage'
 import ChassisAeroPage from './pages/departments/ChassisAeroPage'
@@ -19,6 +20,11 @@ import HistoryPage from './pages/history/HistoryPage'
 import CarPage from './pages/car/CarPage'
 import SponsorsOverviewPage from './pages/sponsors/SponsorsOverviewPage'
 import SponsorsRosterPage from './pages/sponsors/SponsorsRosterPage'
+import OutreachPage from './pages/marketing/OutreachPage'
+import ContentPage from './pages/marketing/ContentPage'
+import EventsPage from './pages/marketing/EventsPage'
+import ApplicationsPage from './pages/marketing/ApplicationsPage'
+import MediaPage from './pages/marketing/MediaPage'
 import Sidebar from './components/Sidebar'
 
 function isValidPage(page: string) {
@@ -43,10 +49,22 @@ function isValidPage(page: string) {
     'history',
     'sponsors-overview',
     'sponsors-roster',
+    'mkt-outreach',
+    'mkt-content',
+    'mkt-events',
+    'mkt-applications',
+    'mkt-media',
   ].includes(page)
 }
 
 function pageToCrumbs(page: string): { label: string; navigate?: string }[] {
+  if (page.startsWith('run/')) {
+    return [
+      { label: 'Home', navigate: 'home' },
+      { label: 'Test Runs', navigate: 'test-runs' },
+      { label: 'Run' },
+    ]
+  }
   switch (page) {
     case 'home': return [{ label: 'Home' }]
     case 'car': return [{ label: 'Home', navigate: 'home' }, { label: 'Car' }]
@@ -68,6 +86,11 @@ function pageToCrumbs(page: string): { label: string; navigate?: string }[] {
     case 'history': return [{ label: 'Home', navigate: 'home' }, { label: 'History' }]
     case 'sponsors-overview': return [{ label: 'Home', navigate: 'home' }, { label: 'Sponsors' }, { label: 'Overview' }]
     case 'sponsors-roster': return [{ label: 'Home', navigate: 'home' }, { label: 'Sponsors' }, { label: 'Roster' }]
+    case 'mkt-outreach': return [{ label: 'Home', navigate: 'home' }, { label: 'Marketing Tools' }, { label: 'Outreach' }]
+    case 'mkt-content': return [{ label: 'Home', navigate: 'home' }, { label: 'Marketing Tools' }, { label: 'Content' }]
+    case 'mkt-events': return [{ label: 'Home', navigate: 'home' }, { label: 'Marketing Tools' }, { label: 'Events' }]
+    case 'mkt-applications': return [{ label: 'Home', navigate: 'home' }, { label: 'Marketing Tools' }, { label: 'Applications' }]
+    case 'mkt-media': return [{ label: 'Home', navigate: 'home' }, { label: 'Marketing Tools' }, { label: 'Media' }]
     default: return [{ label: 'Home' }]
   }
 }
@@ -100,7 +123,9 @@ function pageToHash(page: string): string {
 
 function hashToPage(hash: string): string {
   const raw = hash.replace(/^#\/?/, '')
-  return isValidPage(raw) ? raw : 'home'
+  if (isValidPage(raw)) return raw
+  if (raw.startsWith('run/')) return raw
+  return 'home'
 }
 
 function App() {
@@ -131,35 +156,41 @@ function App() {
   return (
     <AuthProvider>
       <AuthGate>
-      <div className="drawer lg:drawer-open bg-base-100 text-base-content">
-      <input id="sidebar-drawer" type="checkbox" className="drawer-toggle" />
+        <div className="drawer lg:drawer-open bg-base-100 text-base-content">
+          <input id="sidebar-drawer" type="checkbox" className="drawer-toggle" />
 
-      <div className="drawer-content flex flex-col">
-        <div className="hazard-stripes h-1 w-full shrink-0" aria-hidden />
-        <Breadcrumbs page={page} onNavigate={navigate} />
-        <main key={page} className="flex-1 px-8 pb-8 text-left animate-fade-in">
-          {page === 'home' && <HomePage onNavigate={navigate} />}
-          {page === 'car' && <CarPage />}
-          {page === 'commits' && <CommitsPage />}
-          {page === 'test-runs' && <TestRunsPage />}
-          {page === 'timeline' && <TimelinePage />}
-          {page === 'about' && <AboutPage onNavigate={navigate} />}
-          {page === 'deps-cha6aero' && <ChassisAeroPage />}
-          {page === 'deps-powtelec' && <PowTelecPage />}
-          {page === 'deps-software' && <SoftwarePage />}
-          {page === 'deps-dynamics' && <DynamicsPage />}
-          {page === 'deps-marketing' && <MarketingPage />}
-          {page === 'deps-management' && <ManagementPage />}
-          {page.startsWith('config-') && <ConfigPage page={page} />}
-          {page.startsWith('parts-') && <PartsPage page={page} onNavigate={navigate} />}
-          {page === 'history' && <HistoryPage />}
-          {page === 'sponsors-overview' && <SponsorsOverviewPage onNavigate={navigate} />}
-          {page === 'sponsors-roster' && <SponsorsRosterPage />}
-        </main>
-      </div>
+          <div className="drawer-content flex flex-col">
+            <div className="hazard-stripes h-1 w-full shrink-0" aria-hidden />
+            <Breadcrumbs page={page} onNavigate={navigate} />
+            <main key={page} className="flex-1 px-8 pb-8 text-left animate-fade-in">
+              {page === 'home' && <HomePage onNavigate={navigate} />}
+              {page === 'car' && <CarPage />}
+              {page === 'commits' && <CommitsPage />}
+              {page === 'test-runs' && <TestRunsPage onNavigate={navigate} />}
+              {page.startsWith('run/') && <RunDetailPage runId={page.slice(4)} onNavigate={navigate} />}
+              {page === 'timeline' && <TimelinePage />}
+              {page === 'about' && <AboutPage onNavigate={navigate} />}
+              {page === 'deps-cha6aero' && <ChassisAeroPage />}
+              {page === 'deps-powtelec' && <PowTelecPage />}
+              {page === 'deps-software' && <SoftwarePage />}
+              {page === 'deps-dynamics' && <DynamicsPage />}
+          {page === 'deps-marketing' && <MarketingPage onNavigate={navigate} />}
+              {page === 'deps-management' && <ManagementPage />}
+              {page.startsWith('config-') && <ConfigPage page={page} />}
+              {page.startsWith('parts-') && <PartsPage page={page} onNavigate={navigate} />}
+              {page === 'history' && <HistoryPage />}
+              {page === 'sponsors-overview' && <SponsorsOverviewPage onNavigate={navigate} />}
+              {page === 'sponsors-roster' && <SponsorsRosterPage />}
+              {page === 'mkt-outreach' && <OutreachPage />}
+              {page === 'mkt-content' && <ContentPage />}
+              {page === 'mkt-events' && <EventsPage />}
+              {page === 'mkt-applications' && <ApplicationsPage />}
+              {page === 'mkt-media' && <MediaPage />}
+            </main>
+          </div>
 
-      <Sidebar page={page} onNavigate={navigate} />
-      </div>
+          <Sidebar page={page} onNavigate={navigate} />
+        </div>
       </AuthGate>
     </AuthProvider>
   )

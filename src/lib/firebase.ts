@@ -7,7 +7,6 @@ const firebaseConfig = {
   apiKey: "AIzaSyAoCLnfWfN7rpEbuHOiq-pByVrHV1h1UXs",
   authDomain: "meganinho-fc826.firebaseapp.com",
   projectId: "meganinho-fc826",
-  storageBucket: "meganinho-fc826.firebasestorage.app",
   messagingSenderId: "286122629194",
   appId: "1:286122629194:web:fbba84b19e48d703be6eb3"
 }

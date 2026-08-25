@@ -28,9 +28,11 @@ export default function DepartmentPage({ title, subtitle, stats, highlights, pag
     systemCodes != null &&
     systemCodes.length > 0 &&
     (DEPARTMENT_TO_PAGE[myDepartment] === pageKey || systemCodes.every(code => canWriteSystem(myDepartment, code)))
-  // A user manages tasks on this page if it's their own department, or they're Software.
+  // A user manages tasks on this page if it's their own department, or they have all-access
+  // (Software / Team Leader).
   const canManageTasks =
-    myDepartment !== null && (myDepartment === 'software' || DEPARTMENT_TO_PAGE[myDepartment] === pageKey)
+    myDepartment !== null &&
+    (myDepartment === 'software' || myDepartment === 'teamleader' || DEPARTMENT_TO_PAGE[myDepartment] === pageKey)
   const username = auth.state === 'authorized' ? auth.profile.username : ''
   const [scratchpad, setScratchpad] = useState('')
   const [scratchpadLoaded, setScratchpadLoaded] = useState(false)

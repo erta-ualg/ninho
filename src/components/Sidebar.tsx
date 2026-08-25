@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import { useAuth } from '../lib/authContext'
-import { signOut, DEPARTMENT_TO_PAGE, type Department } from '../lib/auth'
-import { DEPARTMENT_LABELS } from '../lib/departments'
+import { signOut, type Department } from '../lib/auth'
+import { departmentDisplay } from '../lib/departments'
 import UserSettingsModal from './UserSettingsModal'
 
 function departmentLabel(department: Department): string {
-  return DEPARTMENT_LABELS[DEPARTMENT_TO_PAGE[department]] ?? department
+  return departmentDisplay(department)
 }
 
 function Sidebar({ page, onNavigate }: { page: string; onNavigate: (p: string) => void }) {
@@ -74,7 +74,7 @@ function Sidebar({ page, onNavigate }: { page: string; onNavigate: (p: string) =
             </button>
           </li>
 
-          <li className={'rounded-box ' + (page === 'test-runs' ? 'menu-active' : '')}>
+          <li className={'rounded-box ' + (page === 'test-runs' || page.startsWith('run/') ? 'menu-active' : '')}>
             <button className="transition-all duration-200" onClick={() => onNavigate('test-runs')}>
               <TestRunIcon /> Test Runs
             </button>
@@ -138,6 +138,31 @@ function Sidebar({ page, onNavigate }: { page: string; onNavigate: (p: string) =
                 </li>
                 <li className={'rounded-box ' + (page === 'sponsors-roster' ? 'menu-active' : '')}>
                   <button className="transition-all duration-200" onClick={() => onNavigate('sponsors-roster')}>Roster</button>
+                </li>
+              </ul>
+            </details>
+          </li>
+
+          <li className="rounded-box">
+            <details open={page.startsWith('mkt-')}>
+              <summary className="transition-all duration-200">
+                <HandshakeIcon /> Marketing Tools
+              </summary>
+              <ul>
+                <li className={'rounded-box ' + (page === 'mkt-outreach' ? 'menu-active' : '')}>
+                  <button className="transition-all duration-200" onClick={() => onNavigate('mkt-outreach')}>Outreach</button>
+                </li>
+                <li className={'rounded-box ' + (page === 'mkt-content' ? 'menu-active' : '')}>
+                  <button className="transition-all duration-200" onClick={() => onNavigate('mkt-content')}>Content</button>
+                </li>
+                <li className={'rounded-box ' + (page === 'mkt-events' ? 'menu-active' : '')}>
+                  <button className="transition-all duration-200" onClick={() => onNavigate('mkt-events')}>Events</button>
+                </li>
+                <li className={'rounded-box ' + (page === 'mkt-applications' ? 'menu-active' : '')}>
+                  <button className="transition-all duration-200" onClick={() => onNavigate('mkt-applications')}>Applications</button>
+                </li>
+                <li className={'rounded-box ' + (page === 'mkt-media' ? 'menu-active' : '')}>
+                  <button className="transition-all duration-200" onClick={() => onNavigate('mkt-media')}>Media</button>
                 </li>
               </ul>
             </details>

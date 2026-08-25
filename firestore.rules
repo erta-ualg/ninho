@@ -19,25 +19,34 @@ service cloud.firestore {
     }
 
     // Whether a department may write a given system code.
-    // Software may write everything; other departments only their owned codes.
+    // All-access departments (Software, Team Leader) may write everything;
+    // other departments only their owned codes.
+    function hasAllAccess(dept) {
+      return dept == 'software' || dept == 'teamleader';
+    }
     function deptWritesSystem(dept, code) {
-      return dept == 'software'
+      return hasAllAccess(dept)
         || (dept == 'dynamics'  && code in ['SU','ST','BR','WT'])
         || (dept == 'cha6aero'  && code in ['FR','MS'])
         || (dept == 'powtelec'  && code in ['ET','LV','DT']);
     }
 
-    // Whether the department may write software reports (Software only).
+    // Whether the department may write software reports (all-access only).
     function deptWritesSoftware(dept) {
-      return dept == 'software';
+      return hasAllAccess(dept);
+    }
+
+    // Whether the department may edit the Marketing tools (Marketing + all-access).
+    function deptEditsMarketing(dept) {
+      return dept == 'marketing' || hasAllAccess(dept);
     }
 
     // ---------------------------------------------------------------
-    // PARTS (read-only catalog; writes stay behind the Admin SDK import)
+    // PARTS (any authorized user can add / edit / delete parts)
     // ---------------------------------------------------------------
     match /parts/{partId} {
       allow read: if isSignedIn();
-      allow write: if false;
+      allow write: if isSignedIn();
     }
 
     // ---------------------------------------------------------------
@@ -95,6 +104,38 @@ service cloud.firestore {
     match /tasks/{taskId} {
       allow read: if isSignedIn();
       allow create, update, delete: if isSignedIn();
+    }
+
+    // TEST RUNS (any authorized user can add / edit / delete)
+    // ---------------------------------------------------------------
+    match /test_runs/{runId} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn();
+    }
+
+    // ---------------------------------------------------------------
+    // MARKETING TOOLS (readable by all signed-in; writable by Marketing
+    // and all-access departments only)
+    // ---------------------------------------------------------------
+    match /outreach/{id} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn() && deptEditsMarketing(userDepartment());
+    }
+    match /content/{id} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn() && deptEditsMarketing(userDepartment());
+    }
+    match /events/{id} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn() && deptEditsMarketing(userDepartment());
+    }
+    match /applications/{id} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn() && deptEditsMarketing(userDepartment());
+    }
+    match /media_assets/{id} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn() && deptEditsMarketing(userDepartment());
     }
 
   }
