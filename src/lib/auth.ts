@@ -205,9 +205,11 @@ export function canEditMarketing(department: Department): boolean {
   return allowed;
 }
 
-/** Generate a random 6-digit access code. */
+/** Generate a random 6-digit access code using a CSPRNG (never Math.random). */
 function generateCode(): string {
-  const code = String(Math.floor(100000 + Math.random() * 900000));
+  const code = String(
+    100000 + crypto.getRandomValues(new Uint32Array(1))[0]! % 900000,
+  );
   console.log(`[auth] generateCode() → ${code}`);
   return code;
 }
