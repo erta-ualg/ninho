@@ -71,10 +71,15 @@ service cloud.firestore {
 
     // ---------------------------------------------------------------
     // ACCESS REQUESTS (rejected users request access with a 6-digit code)
+    // Creates are denied when a users document already exists for the
+    // request email, so authorized members cannot queue a duplicate request
+    // to get their department overwritten at approval time.
     // ---------------------------------------------------------------
     match /access_requests/{requestId} {
       allow read: if isSignedIn() && hasAllAccess(userDepartment());
-      allow create: if isSignedIn();
+      allow create: if isSignedIn()
+        && request.resource.data.email is string
+        && !exists(/databases/$(database)/documents/users/$(request.resource.data.email.lower()));
       allow update, delete: if isSignedIn() && hasAllAccess(userDepartment());
     }
 
