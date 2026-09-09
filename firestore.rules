@@ -18,6 +18,14 @@ service cloud.firestore {
       return doc.exists ? doc.data.department : null;
     }
 
+    // Team roster membership: the signer has a users document (any department).
+    // Google sign-in itself is open, so team-data collections must require this
+    // instead of bare isSignedIn(). Rejected users keep only the flows they
+    // need: users reads (profile lookup) and access_requests creates.
+    function isTeamMember() {
+      return isSignedIn() && userDepartment() != null;
+    }
+
     // Whether a department may write a given system code.
     // All-access departments (Software, Team Leader) may write everything;
     // other departments only their owned codes.
@@ -43,18 +51,20 @@ service cloud.firestore {
     }
 
     // ---------------------------------------------------------------
-    // PARTS (any authorized user can add / edit / delete parts)
+    // PARTS (team members only — roster-gated reads and writes)
     // ---------------------------------------------------------------
     match /parts/{partId} {
-      allow read: if isSignedIn();
-      allow write: if isSignedIn();
+      allow read: if isTeamMember();
+      allow write: if isTeamMember();
     }
 
     // ---------------------------------------------------------------
-    // USERS (readable by signed-in; console-managed, no client writes)
+    // USERS (own-doc reads for login lookup; roster listing for members only;
+    // creates/updates restricted to all-access; no deletes)
     // ---------------------------------------------------------------
     match /users/{userId} {
-      allow read: if isSignedIn();
+      allow get: if isSignedIn() && userId == (request.auth.token.email ?? '').lower();
+      allow list: if isTeamMember();
       allow create, update: if isSignedIn() && hasAllAccess(userDepartment());
       allow delete: if false;
     }
@@ -72,7 +82,7 @@ service cloud.firestore {
     // SYSTEM COMPLETION REPORTS (department-scoped writes)
     // ---------------------------------------------------------------
     match /system_status/{code} {
-      allow read: if isSignedIn();
+      allow read: if isTeamMember();
       allow write: if isSignedIn() && deptWritesSystem(userDepartment(), code);
     }
 
@@ -80,45 +90,45 @@ service cloud.firestore {
     // SOFTWARE PROJECT REPORTS (Software-only writes)
     // ---------------------------------------------------------------
     match /software_status/{track} {
-      allow read: if isSignedIn();
+      allow read: if isTeamMember();
       allow write: if isSignedIn() && deptWritesSoftware(userDepartment());
     }
 
-    // SOFTWARE REPOSITORIES (readable by signed-in; Software-only writes)
+    // SOFTWARE REPOSITORIES (readable by team members; Software-only writes)
     match /repos/{id} {
-      allow read: if isSignedIn();
+      allow read: if isTeamMember();
       allow write: if isSignedIn() && deptWritesSoftware(userDepartment());
     }
 
     // ---------------------------------------------------------------
-    // SCRATCHPADS (any authorized user can read/write any page's notes)
+    // SCRATCHPADS (team members only — roster-gated reads and writes)
     // ---------------------------------------------------------------
     match /scratchpads/{page} {
-      allow read: if isSignedIn();
-      allow write: if isSignedIn();
+      allow read: if isTeamMember();
+      allow write: if isTeamMember();
     }
 
     // ---------------------------------------------------------------
-    // SPONSORS (any authorized user manages sponsors + notes)
+    // SPONSORS (team members only — roster-gated reads and writes)
     // ---------------------------------------------------------------
     match /sponsors/{sponsorId} {
-      allow read: if isSignedIn();
-      allow write: if isSignedIn();
+      allow read: if isTeamMember();
+      allow write: if isTeamMember();
     }
 
     // ---------------------------------------------------------------
-    // DEPARTMENT TASKS (any authorized user can create/complete/delete)
+    // DEPARTMENT TASKS (team members only — roster-gated reads and writes)
     // ---------------------------------------------------------------
     match /tasks/{taskId} {
-      allow read: if isSignedIn();
-      allow create, update, delete: if isSignedIn();
+      allow read: if isTeamMember();
+      allow create, update, delete: if isTeamMember();
     }
 
-    // TEST RUNS (any authorized user can add / edit / delete)
+    // TEST RUNS (team members only — roster-gated reads and writes)
     // ---------------------------------------------------------------
     match /test_runs/{runId} {
-      allow read: if isSignedIn();
-      allow write: if isSignedIn();
+      allow read: if isTeamMember();
+      allow write: if isTeamMember();
     }
 
     // ---------------------------------------------------------------
@@ -126,23 +136,23 @@ service cloud.firestore {
     // and all-access departments only)
     // ---------------------------------------------------------------
     match /outreach/{id} {
-      allow read: if isSignedIn();
+      allow read: if isTeamMember();
       allow write: if isSignedIn() && deptEditsMarketing(userDepartment());
     }
     match /content/{id} {
-      allow read: if isSignedIn();
+      allow read: if isTeamMember();
       allow write: if isSignedIn() && deptEditsMarketing(userDepartment());
     }
     match /events/{id} {
-      allow read: if isSignedIn();
+      allow read: if isTeamMember();
       allow write: if isSignedIn() && deptEditsMarketing(userDepartment());
     }
     match /applications/{id} {
-      allow read: if isSignedIn();
+      allow read: if isTeamMember();
       allow write: if isSignedIn() && deptEditsMarketing(userDepartment());
     }
     match /media_assets/{id} {
-      allow read: if isSignedIn();
+      allow read: if isTeamMember();
       allow write: if isSignedIn() && deptEditsMarketing(userDepartment());
     }
 
