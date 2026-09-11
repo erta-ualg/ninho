@@ -36,6 +36,8 @@ function statusBadgeClass(status: FieldStatus): string {
       return 'badge-neutral'
     case 'todo':
       return 'badge-ghost'
+    default:
+      return 'badge-ghost'
   }
 }
 
