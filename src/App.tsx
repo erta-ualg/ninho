@@ -26,6 +26,7 @@ import EventsPage from "./pages/marketing/EventsPage";
 import ApplicationsPage from "./pages/marketing/ApplicationsPage";
 import MediaPage from "./pages/marketing/MediaPage";
 import AccessRequestsPage from "./pages/access-requests/AccessRequestsPage";
+import ChatPage from "./pages/chat/ChatPage";
 import Sidebar from "./components/Sidebar";
 
 function isValidPage(page: string) {
@@ -196,6 +197,12 @@ function pageToCrumbs(page: string): { label: string; navigate?: string }[] {
         { label: "Access Requests" },
       ];
     default:
+      if (page.startsWith("chat/")) {
+        return [
+          { label: "Home", navigate: "home" },
+          { label: "Support Chat" },
+        ];
+      }
       return [{ label: "Home" }];
   }
 }
@@ -239,6 +246,7 @@ function hashToPage(hash: string): string {
   const raw = hash.replace(/^#\/?/, "");
   if (isValidPage(raw)) return raw;
   if (raw.startsWith("run/")) return raw;
+  if (raw.startsWith("chat/")) return raw;
   return "home";
 }
 
@@ -318,6 +326,9 @@ function App() {
               {page === "mkt-applications" && <ApplicationsPage />}
               {page === "mkt-media" && <MediaPage />}
               {page === "access-requests" && <AccessRequestsPage />}
+              {page.startsWith("chat/") && (
+                <ChatPage topic={page.slice(5)} onNavigate={navigate} />
+              )}
             </main>
           </div>
 
