@@ -12,10 +12,15 @@ service cloud.firestore {
     // Department of the signed-in user, read from their users doc.
     // Users docs MUST be keyed by the user's lowercase email so rules can
     // resolve the department deterministically (rules cannot run queries).
+    // Existence is checked with exists() before reading the data: calling
+    // get() on a user path and reading a property off it (or checking .exists)
+    // yields an evaluation error that denies the whole request when the doc is
+    // missing, and the get() target is a token-derived path constant that is
+    // read once and cached for the request regardless of collection size.
     function userDepartment() {
-      let email = (request.auth.token.email ?? '').lower();
-      let doc = get(/databases/$(database)/documents/users/$(email));
-      return doc.exists ? doc.data.department : null;
+      let email = (request.auth.token.email == null ? '' : request.auth.token.email).lower();
+      let userPath = /databases/$(database)/documents/users/$(email);
+      return exists(userPath) ? get(userPath).data.department : null;
     }
 
     // Team roster membership: the signer has a users document (any department).
@@ -45,6 +50,18 @@ service cloud.firestore {
       return hasAllAccess(dept);
     }
 
+    // Whether a photoURL may be stored on access_requests. Access requests carry
+    // the applicant's Google avatar (an https URL on Google's avatar CDN hosts),
+    // but they are created by arbitrary signed-in users. Without an allowlist an
+    // attacker could store a data:/javascript: URI or an off-host SVG that the
+    // admin's browser later fetches. Rules cannot parse URLs, so the check is a
+    // host-prefix regex rather than a scheme/host validation.
+    function validPhotoUrl(url) {
+      return url is string
+        && (url.matches('^https://lh3\\.googleusercontent\\.com/.*')
+            || url.matches('^https://ssl\\.gstatic\\.com/.*'));
+    }
+
     // Whether the department may edit the Marketing tools (Marketing + all-access).
     function deptEditsMarketing(dept) {
       return dept == 'marketing' || hasAllAccess(dept);
@@ -63,7 +80,7 @@ service cloud.firestore {
     // creates/updates restricted to all-access; no deletes)
     // ---------------------------------------------------------------
     match /users/{userId} {
-      allow get: if isSignedIn() && userId == (request.auth.token.email ?? '').lower();
+      allow get: if isSignedIn() && userId == (request.auth.token.email == null ? '' : request.auth.token.email).lower();
       allow list: if isTeamMember();
       allow create, update: if isSignedIn() && hasAllAccess(userDepartment());
       allow delete: if false;
@@ -79,6 +96,7 @@ service cloud.firestore {
       allow read: if isSignedIn() && hasAllAccess(userDepartment());
       allow create: if isSignedIn()
         && request.resource.data.email is string
+        && validPhotoUrl(request.resource.data.photoURL)
         && !exists(/databases/$(database)/documents/users/$(request.resource.data.email.lower()));
       allow update, delete: if isSignedIn() && hasAllAccess(userDepartment());
     }

@@ -3,6 +3,7 @@ import {
   approveAccessRequest,
   deleteAccessRequest,
   getAccessRequests,
+  safePhotoUrl,
   type AccessRequest,
 } from "../../lib/accessRequests";
 import { isValidUsername, type Department } from "../../lib/auth";
@@ -119,17 +120,21 @@ export default function AccessRequestsPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {requests.map((request) => (
-                    <tr key={request.id}>
-                      <td>
-                        <div className="flex items-center gap-3">
-                          {request.photoURL ? (
-                            <img
-                              src={request.photoURL}
-                              alt=""
-                              className="size-9 rounded-full object-cover"
-                            />
-                          ) : (
+                  {requests.map((request) => {
+                    const photo = safePhotoUrl(request.photoURL);
+                    return (
+                      <tr key={request.id}>
+                        <td>
+                          <div className="flex items-center gap-3">
+                            {photo ? (
+                              <img
+                                src={photo}
+                                alt=""
+                                referrerPolicy="no-referrer"
+                                loading="lazy"
+                                className="size-9 rounded-full object-cover"
+                              />
+                            ) : (
                             <div className="grid size-9 place-items-center rounded-full bg-primary/15 font-medium">
                               {(request.name || request.email)
                                 .slice(0, 1)
@@ -163,7 +168,8 @@ export default function AccessRequestsPage() {
                         </button>
                       </td>
                     </tr>
-                  ))}
+                    );
+                  })}
                 </tbody>
               </table>
             </div>

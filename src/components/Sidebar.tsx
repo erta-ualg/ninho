@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useAuth } from "../lib/authContext";
 import { signOut, type Department } from "../lib/auth";
+import { safePhotoUrl } from "../lib/accessRequests";
 import { departmentDisplay } from "../lib/departments";
 import UserSettingsModal from "./UserSettingsModal";
 
@@ -437,17 +438,22 @@ function Sidebar({
                 onClick={() => setSettingsOpen(true)}
                 title="Open settings"
               >
-                {photoURL ? (
-                  <img
-                    src={photoURL}
-                    alt=""
-                    className="size-8 shrink-0 rounded-full object-cover"
-                  />
-                ) : (
-                  <div className="grid size-8 shrink-0 place-items-center rounded-full bg-primary/20 font-display text-base-100">
-                    {displayName.slice(0, 1).toUpperCase()}
-                  </div>
-                )}
+                {(() => {
+                  const photo = safePhotoUrl(photoURL ?? "");
+                  return photo ? (
+                    <img
+                      src={photo}
+                      alt=""
+                      referrerPolicy="no-referrer"
+                      loading="lazy"
+                      className="size-8 shrink-0 rounded-full object-cover"
+                    />
+                  ) : (
+                    <div className="grid size-8 shrink-0 place-items-center rounded-full bg-primary/20 font-display text-base-100">
+                      {displayName.slice(0, 1).toUpperCase()}
+                    </div>
+                  );
+                })()}
                 <div className="min-w-0">
                   <div className="truncate text-sm font-medium text-base-100">
                     {displayName}

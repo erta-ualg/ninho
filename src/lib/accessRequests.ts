@@ -21,6 +21,24 @@ export interface AccessRequest {
 
 const COLLECTION = "access_requests";
 
+const AVATAR_HOST_SUFFIXES = ["googleusercontent.com", "gstatic.com"];
+
+export function safePhotoUrl(url: string): string | null {
+  try {
+    const parsed = new URL(url);
+    if (parsed.protocol !== "https:" || parsed.username || parsed.password) {
+      return null;
+    }
+    return AVATAR_HOST_SUFFIXES.some((suffix) =>
+      parsed.hostname.endsWith(suffix) && parsed.hostname.length > suffix.length,
+    )
+      ? url
+      : null;
+  } catch {
+    return null;
+  }
+}
+
 function toDate(value: unknown): Date {
   if (value instanceof Date) return value;
   if (
