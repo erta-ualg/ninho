@@ -244,6 +244,17 @@ function Sidebar({
             </details>
           </li>
 
+          <li
+            className={"rounded-box " + (page === "tvsd" ? "menu-active" : "")}
+          >
+            <button
+              className="transition-all duration-200"
+              onClick={() => onNavigate("tvsd")}
+            >
+              <DocumentIcon /> TVSD
+            </button>
+          </li>
+
           <li className="rounded-box">
             <details open={page.startsWith("parts-")}>
               <summary className="transition-all duration-200">
@@ -589,6 +600,26 @@ function TimelineIcon() {
       <circle cx="7" cy="12" r="1.5" fill="currentColor" stroke="none" />
       <circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none" />
       <circle cx="17" cy="12" r="1.5" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
+function DocumentIcon() {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      strokeLinejoin="round"
+      strokeLinecap="round"
+      strokeWidth="2"
+      fill="none"
+      stroke="currentColor"
+      className="size-4"
+    >
+      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+      <path d="M14 2v6h6" />
+      <line x1="16" y1="13" x2="8" y2="13" />
+      <line x1="16" y1="17" x2="8" y2="17" />
     </svg>
   );
 }

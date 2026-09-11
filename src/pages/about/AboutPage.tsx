@@ -17,6 +17,7 @@ const HUBS = [
   { page: 'test-runs', label: 'Test Runs', detail: 'Session results' },
   { page: 'timeline', label: 'Timeline', detail: 'Project chronology' },
   { page: 'config-compare', label: 'Configs', detail: 'Theoretical vs Real comparison' },
+  { page: 'tvsd', label: 'TVSD', detail: 'Submission document & readiness' },
 ]
 
 export default function AboutPage({ onNavigate }: Props) {

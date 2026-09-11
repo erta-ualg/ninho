@@ -16,6 +16,7 @@ import MarketingPage from "./pages/departments/MarketingPage";
 import ManagementPage from "./pages/departments/ManagementPage";
 import ConfigPage from "./pages/configs/ConfigPage";
 import ComparePage from "./pages/configs/ComparePage";
+import TvsdPage from "./pages/tvsd/TvsdPage";
 import PartsPage from "./pages/parts/PartsPage";
 import HistoryPage from "./pages/history/HistoryPage";
 import CarPage from "./pages/car/CarPage";
@@ -47,6 +48,7 @@ function isValidPage(page: string) {
     "config-theoretical",
     "config-real",
     "config-compare",
+    "tvsd",
     "parts-active",
     "parts-pending",
     "parts-retired",
@@ -137,6 +139,8 @@ function pageToCrumbs(page: string): { label: string; navigate?: string }[] {
         { label: "Configs" },
         { label: "Compare" },
       ];
+    case "tvsd":
+      return [{ label: "Home", navigate: "home" }, { label: "TVSD" }];
     case "parts-active":
       return [
         { label: "Home", navigate: "home" },
@@ -327,6 +331,7 @@ function App() {
               {page === "config-theoretical" && <ConfigPage page={page} />}
               {page === "config-real" && <ConfigPage page={page} />}
               {page === "config-compare" && <ComparePage />}
+              {page === "tvsd" && <TvsdPage />}
               {page.startsWith("parts-") && (
                 <PartsPage page={page} onNavigate={navigate} />
               )}
