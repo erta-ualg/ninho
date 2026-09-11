@@ -2,6 +2,7 @@ import {
   collection,
   deleteDoc,
   doc,
+  getDoc,
   getDocs,
   serverTimestamp,
   setDoc,
@@ -37,6 +38,18 @@ export function safePhotoUrl(url: string): string | null {
   } catch {
     return null;
   }
+}
+
+export async function isUserApproved(
+  email: string,
+): Promise<{ approved: boolean; department?: Department }> {
+  const snapshot = await getDoc(doc(db, "users", email.trim().toLowerCase()));
+  if (!snapshot.exists()) return { approved: false };
+  const data = snapshot.data();
+  return {
+    approved: true,
+    department: data.department as Department | undefined,
+  };
 }
 
 function toDate(value: unknown): Date {
@@ -80,10 +93,17 @@ export async function approveAccessRequest(
   username: string,
   department: Department,
 ): Promise<void> {
+  const email = request.email.trim().toLowerCase();
+  const status = await isUserApproved(email);
+  if (status.approved) {
+    throw new Error(
+      `A user with email ${email} already exists with department ${status.department ?? "unknown"}. Discard this request.`,
+    );
+  }
   await setDoc(
-    doc(db, "users", request.email.trim().toLowerCase()),
+    doc(db, "users", email),
     {
-      email: request.email.trim().toLowerCase(),
+      email,
       username: username.trim(),
       department,
       photoURL: request.photoURL,

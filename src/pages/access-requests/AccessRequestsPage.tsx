@@ -3,6 +3,7 @@ import {
   approveAccessRequest,
   deleteAccessRequest,
   getAccessRequests,
+  isUserApproved,
   safePhotoUrl,
   type AccessRequest,
 } from "../../lib/accessRequests";
@@ -25,6 +26,7 @@ export default function AccessRequestsPage() {
   const [requests, setRequests] = useState<AccessRequest[]>([]);
   const [loading, setLoading] = useState(true);
   const [selected, setSelected] = useState<AccessRequest | null>(null);
+  const [existingUser, setExistingUser] = useState<{ department: string } | null>(null);
   const [username, setUsername] = useState("");
   const [department, setDepartment] = useState<Department>("dynamics");
   const [busy, setBusy] = useState(false);
@@ -47,6 +49,12 @@ export default function AccessRequestsPage() {
     setUsername("");
     setDepartment("dynamics");
     setError(null);
+    setExistingUser(null);
+    void isUserApproved(request.email).then((status) => {
+      if (status.approved) {
+        setExistingUser({ department: status.department ?? "unknown" });
+      }
+    });
   }
 
   async function approve() {
@@ -183,6 +191,15 @@ export default function AccessRequestsPage() {
             <p className="mt-2 text-sm text-base-content/60">
               {selected.name || "Applicant"} · {selected.email}
             </p>
+            {existingUser && (
+              <div className="alert alert-warning py-2 text-sm mt-3">
+                <span>
+                  This email is already assigned to department{" "}
+                  <strong>{existingUser.department}</strong>. Approval will
+                  overwrite this record. Discard the request instead.
+                </span>
+              </div>
+            )}
             <div className="space-y-4 py-4">
               <div>
                 <label className="label pb-1 text-sm">Team username *</label>
@@ -227,7 +244,7 @@ export default function AccessRequestsPage() {
               <button
                 className="btn btn-primary"
                 onClick={() => void approve()}
-                disabled={!isValidUsername(username) || busy}
+                disabled={!isValidUsername(username) || busy || existingUser !== null}
               >
                 {busy && (
                   <span className="loading loading-spinner loading-xs" />
