@@ -15,6 +15,7 @@ import DynamicsPage from "./pages/departments/DynamicsPage";
 import MarketingPage from "./pages/departments/MarketingPage";
 import ManagementPage from "./pages/departments/ManagementPage";
 import ConfigPage from "./pages/configs/ConfigPage";
+import ComparePage from "./pages/configs/ComparePage";
 import PartsPage from "./pages/parts/PartsPage";
 import HistoryPage from "./pages/history/HistoryPage";
 import CarPage from "./pages/car/CarPage";
@@ -45,6 +46,7 @@ function isValidPage(page: string) {
     "deps-management",
     "config-theoretical",
     "config-real",
+    "config-compare",
     "parts-active",
     "parts-pending",
     "parts-retired",
@@ -128,6 +130,12 @@ function pageToCrumbs(page: string): { label: string; navigate?: string }[] {
         { label: "Home", navigate: "home" },
         { label: "Configs" },
         { label: "Real" },
+      ];
+    case "config-compare":
+      return [
+        { label: "Home", navigate: "home" },
+        { label: "Configs" },
+        { label: "Compare" },
       ];
     case "parts-active":
       return [
@@ -316,7 +324,9 @@ function App() {
                 <MarketingPage onNavigate={navigate} />
               )}
               {page === "deps-management" && <ManagementPage />}
-              {page.startsWith("config-") && <ConfigPage page={page} />}
+              {page === "config-theoretical" && <ConfigPage page={page} />}
+              {page === "config-real" && <ConfigPage page={page} />}
+              {page === "config-compare" && <ComparePage />}
               {page.startsWith("parts-") && (
                 <PartsPage page={page} onNavigate={navigate} />
               )}

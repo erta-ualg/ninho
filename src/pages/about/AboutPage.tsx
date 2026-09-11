@@ -16,7 +16,7 @@ const HUBS = [
   { page: 'commits', label: 'Commits', detail: 'Engineering history' },
   { page: 'test-runs', label: 'Test Runs', detail: 'Session results' },
   { page: 'timeline', label: 'Timeline', detail: 'Project chronology' },
-  { page: 'config-real', label: 'Configs', detail: 'Theoretical vs Real' },
+  { page: 'config-compare', label: 'Configs', detail: 'Theoretical vs Real comparison' },
 ]
 
 export default function AboutPage({ onNavigate }: Props) {

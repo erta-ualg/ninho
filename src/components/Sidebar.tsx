@@ -227,6 +227,19 @@ function Sidebar({
                     Real
                   </button>
                 </li>
+                <li
+                  className={
+                    "rounded-box " +
+                    (page === "config-compare" ? "menu-active" : "")
+                  }
+                >
+                  <button
+                    className="transition-all duration-200"
+                    onClick={() => onNavigate("config-compare")}
+                  >
+                    Compare
+                  </button>
+                </li>
               </ul>
             </details>
           </li>
