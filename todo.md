@@ -1,8 +1,6 @@
 # TODO
 
-1. XSS on the photoURL in access_requests documents, actor can create documents with public firebase key to make authed admin render malicious svg payloads that execute code on render. possible privilege escalation.
-
-2. user-error prone privilege escalation attack on access_request by crafting request with email belonging to the target user. faulty admin can mistakingly alter a user's depertment. low severity (admin and team leader are considered trusted and not huge problem of changing department) 
+2. user-error prone privilege escalation attack on access_request by crafting request with email belonging to the target user. faulty admin can mistakingly alter a user's department. low severity (admin and team leader are considered trusted and not huge problem of changing department)
 
 3. privilege escalation in users collection write rule. any software or team leader can alter colleague's status without any approval trail.
 

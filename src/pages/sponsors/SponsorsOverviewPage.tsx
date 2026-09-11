@@ -2,10 +2,15 @@ import { useEffect, useMemo, useState } from 'react'
 import { getSponsors, type Sponsor } from '../../lib/sponsors'
 import SponsorFormModal from '../../components/SponsorFormModal'
 import { TierBadge, StatusBadge } from '../../components/sponsorBadges'
+import { canEditMarketing } from '../../lib/auth'
+import { useAuth } from '../../lib/authContext'
 
 type Props = { onNavigate: (page: string) => void }
 
 export default function SponsorsOverviewPage({ onNavigate }: Props) {
+  const auth = useAuth()
+  const editable =
+    auth.state === 'authorized' && canEditMarketing(auth.profile.department)
   const [sponsors, setSponsors] = useState<Sponsor[]>([])
   const [loading, setLoading] = useState(true)
   const [editing, setEditing] = useState<Sponsor | null>(null)
@@ -54,9 +59,11 @@ export default function SponsorsOverviewPage({ onNavigate }: Props) {
           <div className="hazard-stripes h-6 w-10 shrink-0" aria-hidden />
           <h1 className="text-3xl font-semibold">Sponsors</h1>
         </div>
-        <button className="btn btn-primary btn-sm" onClick={() => setAdding(true)}>
-          Add sponsor
-        </button>
+        {editable && (
+          <button className="btn btn-primary btn-sm" onClick={() => setAdding(true)}>
+            Add sponsor
+          </button>
+        )}
       </div>
 
       <div className="card bg-base-100 border border-base-300 rounded-box">
@@ -108,7 +115,7 @@ export default function SponsorsOverviewPage({ onNavigate }: Props) {
                   <li key={s.id}>
                     <button
                       className="flex w-full items-center justify-between gap-3 rounded-box border border-base-300 bg-base-200/40 p-3 text-left transition-colors hover:bg-base-200"
-                      onClick={() => setEditing(s)}
+                      onClick={() => editable && setEditing(s)}
                     >
                       <div className="min-w-0">
                         <div className="truncate text-sm font-medium">{s.name}</div>
@@ -137,7 +144,9 @@ export default function SponsorsOverviewPage({ onNavigate }: Props) {
               </button>
             </div>
             <p className="mt-4 text-xs text-base-content/50">
-              Click any sponsor card to view details, edit info, or add notes.
+              {editable
+                ? 'Click any sponsor card to view details, edit info, or add notes.'
+                : 'Sponsor details are view-only outside Marketing and Software.'}
             </p>
           </div>
         </div>

@@ -132,11 +132,11 @@ service cloud.firestore {
     }
 
     // ---------------------------------------------------------------
-    // SPONSORS (team members only — roster-gated reads and writes)
+    // SPONSORS (roster-gated reads; Marketing + all-access writes)
     // ---------------------------------------------------------------
     match /sponsors/{sponsorId} {
       allow read: if isTeamMember();
-      allow write: if isTeamMember();
+      allow write: if isSignedIn() && deptEditsMarketing(userDepartment());
     }
 
     // ---------------------------------------------------------------

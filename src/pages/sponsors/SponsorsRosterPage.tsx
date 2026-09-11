@@ -2,8 +2,13 @@ import { useEffect, useMemo, useState } from "react";
 import { getSponsors, type Sponsor } from "../../lib/sponsors";
 import SponsorFormModal from "../../components/SponsorFormModal";
 import { TierBadge, StatusBadge } from "../../components/sponsorBadges";
+import { canEditMarketing } from "../../lib/auth";
+import { useAuth } from "../../lib/authContext";
 
 export default function SponsorsRosterPage() {
+  const auth = useAuth();
+  const editable =
+    auth.state === "authorized" && canEditMarketing(auth.profile.department);
   const [sponsors, setSponsors] = useState<Sponsor[]>([]);
   const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState("");
@@ -51,12 +56,14 @@ export default function SponsorsRosterPage() {
           <div className="hazard-stripes h-6 w-10 shrink-0" aria-hidden />
           <h1 className="text-3xl font-semibold">Sponsor roster</h1>
         </div>
-        <button
-          className="btn btn-primary btn-sm"
-          onClick={() => setAdding(true)}
-        >
-          Add sponsor
-        </button>
+        {editable && (
+          <button
+            className="btn btn-primary btn-sm"
+            onClick={() => setAdding(true)}
+          >
+            Add sponsor
+          </button>
+        )}
       </div>
 
       <div className="card bg-base-100 border border-base-300 rounded-box overflow-hidden">
@@ -138,12 +145,14 @@ export default function SponsorsRosterPage() {
                         €{s.received.toFixed(0)}
                       </td>
                       <td>
-                        <button
-                          className="btn btn-ghost btn-xs"
-                          onClick={() => setEditing(s)}
-                        >
-                          Edit
-                        </button>
+                        {editable && (
+                          <button
+                            className="btn btn-ghost btn-xs"
+                            onClick={() => setEditing(s)}
+                          >
+                            Edit
+                          </button>
+                        )}
                       </td>
                     </tr>
                   ))
