@@ -5,10 +5,10 @@ export const FEEDBACK_TOPIC = "meganinho-feedback";
 
 const NTFY_PUBLISH_URL = `${NTFY_BASE}/${FEEDBACK_TOPIC}`;
 
-const FEEDBACK_EMOJI: Record<string, string> = {
-  error: "\u274C",
-  problem: "\u26A0\uFE0F",
-  feature: "\uD83D\uDCA1",
+const FEEDBACK_TAG: Record<string, string> = {
+  error: "x",
+  problem: "warning",
+  feature: "bulb",
 };
 
 const FEEDBACK_LABEL: Record<string, string> = {
@@ -46,7 +46,7 @@ export async function sendFeedback(input: {
     method: "POST",
     headers: {
       Title: `Meganinho feedback: ${FEEDBACK_LABEL[type] ?? type}`,
-      Tags: FEEDBACK_EMOJI[type] ?? "meganinho",
+      Tags: FEEDBACK_TAG[type] ?? "meganinho",
     },
     body,
   });
