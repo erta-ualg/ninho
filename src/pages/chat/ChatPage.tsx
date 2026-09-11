@@ -55,10 +55,16 @@ export default function ChatPage({ topic, onNavigate }: Props) {
         (typeof data.time === "number" ? data.time : Date.now() / 1000) * 1000,
       );
 
-      if (name === profile?.username) {
-        // Echo of a message sent from this tab — replace the pending
-        // optimistic entry with the server id instead of appending a copy.
-        setMessages((prev) => {
+      setMessages((prev) => {
+        const id = String(data.id ?? Date.now());
+        // Deduplicate: ntfy lacks protocol-level id:, so every EventSource
+        // reconnect replays since=1h and re-delivers all messages.
+        const idExists = prev.some((m) => m.id === id);
+        if (idExists) return prev;
+
+        if (name === profile?.username) {
+          // Echo of a message sent from this tab — replace the pending
+          // optimistic entry with the server id instead of appending a copy.
           const pending = prev.findIndex(
             (m) =>
               m.id.startsWith(PENDING_PREFIX) &&
@@ -66,25 +72,20 @@ export default function ChatPage({ topic, onNavigate }: Props) {
               m.text === text &&
               Date.now() - m.at.getTime() < PENDING_WINDOW_MS,
           );
-          if (pending === -1) {
-            return [
-              ...prev,
-              { id: String(data.id ?? Date.now()), name, text, at, mine: true },
-            ];
+          if (pending !== -1) {
+            const next = [...prev];
+            next[pending] = {
+              ...next[pending]!,
+              id,
+            };
+            return next;
           }
-          const next = [...prev];
-          next[pending] = {
-            ...next[pending]!,
-            id: String(data.id ?? next[pending]!.id),
-          };
-          return next;
-        });
-      } else {
-        setMessages((prev) => [
+        }
+        return [
           ...prev,
-          { id: String(data.id ?? Date.now()), name, text, at, mine: false },
-        ]);
-      }
+          { id, name, text, at, mine: name === profile?.username },
+        ];
+      });
     });
 
     es.addEventListener("error", () => setConnected(false));
@@ -103,16 +104,24 @@ export default function ChatPage({ topic, onNavigate }: Props) {
         sender: { name: profile.username },
         message: text,
       });
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: `${PENDING_PREFIX}${Date.now()}`,
-          name: profile.username,
-          text,
-          at: new Date(),
-          mine: true,
-        },
-      ]);
+      setMessages((prev) => {
+        // If the echo already added a real entry (e.g. echo arrived
+        // before this microtask committed), skip the optimistic bubble.
+        const exists = prev.some(
+          (m) => m.mine && m.text === text,
+        );
+        if (exists) return prev;
+        return [
+          ...prev,
+          {
+            id: `${PENDING_PREFIX}${Date.now()}`,
+            name: profile.username,
+            text,
+            at: new Date(),
+            mine: true,
+          },
+        ];
+      });
       setInput("");
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));

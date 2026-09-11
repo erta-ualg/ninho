@@ -128,11 +128,15 @@ export default function FeedbackModal({ open, onClose }: Props) {
         <div className="modal-action">
           {!sent && (
             <>
-              <button className="btn btn-ghost" onClick={handleClose} disabled={busy}>
+<button
+                className="btn btn-ghost"
+                onClick={handleClose}
+                disabled={busy}
+              >
                 Cancel
               </button>
               <button
-                className="btn btn-secondary btn-sm"
+                className="btn btn-outline btn-primary"
                 onClick={handleStartChat}
                 disabled={busy}
               >
