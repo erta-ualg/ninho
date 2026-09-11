@@ -4,6 +4,7 @@ import { signOut, type Department } from "../lib/auth";
 import { safePhotoUrl } from "../lib/accessRequests";
 import { departmentDisplay } from "../lib/departments";
 import UserSettingsModal from "./UserSettingsModal";
+import FeedbackModal from "./FeedbackModal";
 
 function departmentLabel(department: Department): string {
   return departmentDisplay(department);
@@ -20,6 +21,7 @@ function Sidebar({
   const profile = auth.state === "authorized" ? auth.profile : null;
   const photoURL = auth.state === "authorized" ? auth.user.photoURL : null;
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
   const displayName = profile?.username ?? "";
 
   return (
@@ -428,6 +430,27 @@ function Sidebar({
                 </button>
               </li>
             )}
+          <li className="rounded-box">
+            <button
+              className="transition-all duration-200 text-error"
+              onClick={() => setFeedbackOpen(true)}
+              title="Send feedback or start a support chat"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="size-4"
+              >
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+              </svg>
+              Feedback
+            </button>
+          </li>
         </ul>
 
         {profile && (
@@ -491,6 +514,10 @@ function Sidebar({
         <UserSettingsModal
           open={settingsOpen}
           onClose={() => setSettingsOpen(false)}
+        />
+        <FeedbackModal
+          open={feedbackOpen}
+          onClose={() => setFeedbackOpen(false)}
         />
       </div>
     </div>
