@@ -740,6 +740,7 @@ function beginGesture<TData>(config: BeginGestureConfig<TData>) {
     finished = true
     activeGestureCancels.delete(cancel)
     if (autoScrollRaf) cancelAnimationFrame(autoScrollRaf)
+    if (moveRaf) cancelAnimationFrame(moveRaf)
     try {
       origin.releasePointerCapture(pointerId)
     } catch {
@@ -780,6 +781,19 @@ function beginGesture<TData>(config: BeginGestureConfig<TData>) {
   // be delivered; treat it as a cancel so the gesture cannot get stuck
   const onWindowBlur = () => cancel()
 
+  // The proposal recompute (day/timezone math), overlay positioning and the
+  // shared-store `setDrag` (which every row's selector re-evaluates) are all
+  // coalesced to one pass per animation frame - raw pointermove can fire far
+  // more often than the display refreshes, and doing this work on every one
+  // of those events is pure waste between frames.
+  let moveRaf = 0
+  const flushMove = () => {
+    moveRaf = 0
+    applyProposal(lastPointer)
+    positionOverlay(lastPointer)
+    positionResizeOverlay(lastPointer)
+    scheduleAutoScroll()
+  }
   const onPointerMove = (e: PointerEvent) => {
     if (e.pointerId !== pointerId) return
     lastPointer = e
@@ -793,10 +807,7 @@ function beginGesture<TData>(config: BeginGestureConfig<TData>) {
       if (distance < activationDistance) return
       activate()
     }
-    applyProposal(e)
-    positionOverlay(e)
-    positionResizeOverlay(e)
-    scheduleAutoScroll()
+    if (!moveRaf) moveRaf = requestAnimationFrame(flushMove)
   }
 
   const onPointerUp = (e: PointerEvent) => {

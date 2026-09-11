@@ -75,6 +75,14 @@ export async function getTasks(department: string): Promise<DepartmentTask[]> {
     .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
 }
 
+/** Fetch every task across all departments, newest first. */
+export async function getAllTasks(): Promise<DepartmentTask[]> {
+  const snap = await getDocs(collection(db, COLLECTION));
+  return snap.docs
+    .map(mapDoc)
+    .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+}
+
 export async function addTask(
   department: string,
   title: string,

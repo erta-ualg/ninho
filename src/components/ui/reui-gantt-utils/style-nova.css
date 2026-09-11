@@ -519,12 +519,13 @@
   background-color: color-mix(in oklab, var(--color-base-200) 45%, var(--color-base-100));
 }
 
-/* Zoom control: compact raised chip anchored over the timeline. */
+/* Zoom control: compact raised chip anchored over the timeline. Solid
+   background (no backdrop-filter) - it sits over live-scrolling content, and
+   blurring what is behind it forces a GPU recomposite every scroll frame. */
 [data-slot="gantt-zoom"] {
   background-color: color-mix(in oklab, var(--color-base-200) 70%, var(--color-base-100));
   border-radius: var(--radius-lg);
   box-shadow: 0 8px 24px -8px rgb(0 0 0 / 0.5);
-  backdrop-filter: blur(8px);
 }
 
 /* Scrollbar thumb: keep the base hairline tone, warm up on hover. */

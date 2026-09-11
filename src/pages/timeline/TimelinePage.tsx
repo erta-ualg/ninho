@@ -11,7 +11,7 @@ import type {
 } from "@/components/ui/reui-gantt-utils/gantt-types";
 import { getSoftwareReports, type SoftwareReport } from "@/lib/softwareReports";
 import { getSystemStatuses, type SystemStatus } from "@/lib/systemStatus";
-import { getTasks, type DepartmentTask } from "@/lib/tasks";
+import { getAllTasks, type DepartmentTask } from "@/lib/tasks";
 import {
   expandSystemReportAreas,
   SOFTWARE_REPORT_AREAS,
@@ -182,14 +182,9 @@ export default function TimelinePage({
 
   useEffect(() => {
     let cancelled = false;
-    Promise.all(TASK_DEPARTMENTS.map((department) => getTasks(department.key)))
-      .then((groups) => {
-        if (!cancelled)
-          setTasks(
-            groups
-              .flat()
-              .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime()),
-          );
+    getAllTasks()
+      .then((allTasks) => {
+        if (!cancelled) setTasks(allTasks);
       })
       .catch((error) => {
         if (!cancelled)

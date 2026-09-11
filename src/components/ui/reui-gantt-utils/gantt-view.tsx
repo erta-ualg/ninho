@@ -1122,17 +1122,34 @@ function GanttView({
       // would duplicate the timeline's), so vertical wheel intent forwards to
       // the timeline, which mirrors back through the link above. Horizontal
       // wheel intent stays native for the tree's own columns.
+      // preventDefault() must stay synchronous (it cannot be deferred to a
+      // frame), but the scrollTop WRITE is coalesced to one per animation
+      // frame: high-frequency wheel/trackpad input can fire many events per
+      // frame, and writing scrollTop on every single one forces a synchronous
+      // layout each tick (a "forced reflow").
+      let pendingDy = 0
+      let raf = 0
+      const flush = () => {
+        raf = 0
+        if (pendingDy === 0) return
+        timelineViewport.scrollTop += pendingDy
+        pendingDy = 0
+      }
       const onWheel = (e: WheelEvent) => {
         // ctrl/cmd (and trackpad pinch, which sets ctrlKey) is the zoom
         // gesture; scrolling as well would move the rows out from under it
         if (e.ctrlKey || e.metaKey) return
         if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return
         const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY
-        timelineViewport.scrollTop += dy
         e.preventDefault()
+        pendingDy += dy
+        if (!raf) raf = requestAnimationFrame(flush)
       }
       treeViewport.addEventListener("wheel", onWheel, { passive: false })
-      unforward = () => treeViewport.removeEventListener("wheel", onWheel)
+      unforward = () => {
+        treeViewport.removeEventListener("wheel", onWheel)
+        if (raf) cancelAnimationFrame(raf)
+      }
     } else {
       // Custom scrollbars: both panes are real vertical scrollers. The links
       // above mirror on the scroll event, which fires only AFTER the source
@@ -1144,6 +1161,21 @@ function GanttView({
       // keyboard, touch and programmatic scrolls; touch has no wheel events,
       // so flick-scrolling syncs through the (frame-lagged) link - accepted,
       // pointer drags are the gantt's primary touch interaction.
+      // As above: preventDefault() stays synchronous, but the scrollTop
+      // writes to BOTH viewports are coalesced to one pair per animation
+      // frame instead of one pair per wheel event, to avoid forcing a
+      // synchronous layout on every tick. `pendingTop` tracks the
+      // not-yet-flushed target so consecutive events in the same frame keep
+      // accumulating off each other rather than off the stale DOM value.
+      let pendingTop: number | null = null
+      let raf = 0
+      const flush = () => {
+        raf = 0
+        if (pendingTop === null) return
+        timelineViewport.scrollTop = pendingTop
+        treeViewport.scrollTop = pendingTop
+        pendingTop = null
+      }
       const onWheel = (e: WheelEvent) => {
         // ctrl/cmd (and trackpad pinch, which sets ctrlKey) is the zoom
         // gesture; scrolling as well would move the rows out from under it
@@ -1158,19 +1190,18 @@ function GanttView({
             : e.deltaMode === 2
               ? timelineViewport.clientHeight
               : 1
-        const next = Math.max(
-          0,
-          Math.min(max, timelineViewport.scrollTop + e.deltaY * unit)
-        )
+        const base = pendingTop ?? timelineViewport.scrollTop
+        const next = Math.max(0, Math.min(max, base + e.deltaY * unit))
         e.preventDefault()
-        timelineViewport.scrollTop = next
-        treeViewport.scrollTop = next
+        pendingTop = next
+        if (!raf) raf = requestAnimationFrame(flush)
       }
       treeViewport.addEventListener("wheel", onWheel, { passive: false })
       timelineViewport.addEventListener("wheel", onWheel, { passive: false })
       unforward = () => {
         treeViewport.removeEventListener("wheel", onWheel)
         timelineViewport.removeEventListener("wheel", onWheel)
+        if (raf) cancelAnimationFrame(raf)
       }
     }
     return () => {
@@ -1640,6 +1671,18 @@ function GanttView({
     const startX = e.clientX
     const startLeft = viewport.scrollLeft
     let active = false
+    // Coalesced to one scrollLeft write per animation frame, same reasoning
+    // as the wheel handler above: raw pointermove can fire far more often
+    // than the display refreshes, and a synchronous scrollLeft write on every
+    // one of those events forces a layout each tick for no visual benefit.
+    let pendingLeft: number | null = null
+    let raf = 0
+    const flush = () => {
+      raf = 0
+      if (pendingLeft === null) return
+      viewport.scrollLeft = pendingLeft
+      pendingLeft = null
+    }
     const onMove = (ev: PointerEvent) => {
       if (ev.pointerId !== pointerId) return
       const dx = ev.clientX - startX
@@ -1647,19 +1690,21 @@ function GanttView({
       if (!active) {
         markGestureEnd()
         setIsPanning(true)
+        document.body.style.cursor = "grabbing"
+        document.body.style.userSelect = "none"
       }
       active = true
       // panning is a user scroll: keep the infinite-scroll gate open
       lastUserScrollRef.current = performance.now()
-      document.body.style.cursor = "grabbing"
-      document.body.style.userSelect = "none"
-      viewport.scrollLeft = startLeft - dx
+      pendingLeft = startLeft - dx
+      if (!raf) raf = requestAnimationFrame(flush)
     }
     const finish = (ev?: PointerEvent) => {
       if (ev && ev.pointerId !== pointerId) return
       window.removeEventListener("pointermove", onMove)
       window.removeEventListener("pointerup", finish)
       window.removeEventListener("pointercancel", finish)
+      if (raf) cancelAnimationFrame(raf)
       document.body.style.cursor = ""
       document.body.style.userSelect = ""
       if (active) setIsPanning(false)
@@ -1920,9 +1965,11 @@ function GanttView({
         <div className="flex h-8 border-b">
           <div className="flex h-full min-w-0 flex-1">
             <div
-              className="flex h-full shrink-0 items-center"
+              // grows to fill whatever the splitter leaves over, instead of
+              // sitting at a fixed width with a trailing spacer eating the rest
+              className="flex h-full min-w-0 flex-1 items-center"
               style={{
-                width: treeConfig.nameColumnWidth,
+                minWidth: treeConfig.nameColumnWidth,
                 paddingInlineStart: namePaddingStart,
               }}
             >
@@ -1946,7 +1993,6 @@ function GanttView({
                 <span className="truncate">{column.title ?? column.id}</span>
               </div>
             ))}
-            <div className="min-w-0 flex-1" />
           </div>
           {viewConfig.columnsMenu && (
             <div
@@ -2520,7 +2566,7 @@ function GanttView({
           {viewConfig.offscreenIndicators && (
             <GanttOffscreenChips
               paneRef={timelinePaneRef}
-              occurrences={occurrences}
+              rowBars={rowBars}
               locale={settings.locale}
               refreshKey={`${scale}:${rangeKey}:${zoom}:${rows.length}:${clampedTreeWidth}:${viewConfig.scrollbars}`}
             />
@@ -2719,12 +2765,14 @@ const GanttTreeRow = memo(function GanttTreeRow({
           data-slot="gantt-tree-cell"
           className={cn(
             // ps-3 keeps the row toggles off the left edge (kept in sync with
-            // namePaddingStart above so headers stay aligned with row titles)
-            "flex shrink-0 ps-3 pe-3",
+            // namePaddingStart above so headers stay aligned with row titles).
+            // flex-1: grows to fill whatever the splitter leaves over, instead
+            // of sitting at a fixed width with a trailing spacer eating the rest
+            "flex min-w-0 flex-1 ps-3 pe-3",
             alignStart ? "items-start" : "items-center",
             row.isGroup && "font-medium"
           )}
-          style={{ width: nameWidth }}
+          style={{ minWidth: nameWidth }}
         >
           {/* exactly the band the first schedule occupies: same height, both
             top-anchored, so the label and that schedule share a centerline */}
@@ -2840,7 +2888,6 @@ const GanttTreeRow = memo(function GanttTreeRow({
             </div>
           </div>
         ))}
-        <div className="min-w-0 flex-1" />
       </div>
     </div>
   )
@@ -3111,11 +3158,6 @@ const GanttTimelineRow = memo(function GanttTimelineRow({
       data-gantt-resource={row.resource.id}
       data-gantt-row-id={row.resource.id}
       data-gantt-row-static={!schedulable || undefined}
-      data-gantt-bar-min={bars?.extent?.from}
-      data-gantt-bar-max={bars?.extent?.to}
-      data-gantt-bar-color={bars?.extent?.color}
-      data-gantt-bar-label={bars?.extent?.label}
-      data-gantt-bar-start-ms={bars?.extent?.startMs}
       data-drop-target={dragTarget ?? undefined}
       data-selected={selected || undefined}
       className={cn(
@@ -3627,17 +3669,20 @@ function sameChips(a: OffscreenChip[], b: OffscreenChip[]): boolean {
 
 /**
  * Edge chips for rows whose bars sit entirely outside the visible timeline;
- * clicking scrolls the bar back into view. Reads geometry straight from the
- * DOM (row data attributes), so scrolling never re-renders the grid.
+ * clicking scrolls the bar back into view. Horizontal off-screen state comes
+ * from `rowBars`' already-computed extents (track fractions, no DOM read) -
+ * only rows that actually qualify pay for a `getBoundingClientRect()`, to
+ * find their vertical position. Scanning + measuring every row on every
+ * scroll frame used to force a synchronous reflow each tick.
  */
 function GanttOffscreenChips({
   paneRef,
-  occurrences,
+  rowBars,
   locale,
   refreshKey,
 }: {
   paneRef: RefObject<HTMLDivElement | null>
-  occurrences: GanttOccurrence[]
+  rowBars: Map<string, TimelineRowBars>
   locale?: Locale
   refreshKey: string
 }) {
@@ -3664,41 +3709,47 @@ function GanttOffscreenChips({
       // the floating zoom control shares the right edge (higher z); end chips
       // whose row center falls in its band shift left so they stay clickable
       const zoomEl = pane.querySelector<HTMLElement>("[data-slot=gantt-zoom]")
-      const zoom = zoomEl
+      const zoomRect = zoomEl?.getBoundingClientRect()
+      const zoom = zoomRect
         ? {
-            top: zoomEl.getBoundingClientRect().top - paneRect.top - 8,
-            bottom: zoomEl.getBoundingClientRect().bottom - paneRect.top + 8,
-            inset: paneRect.right - zoomEl.getBoundingClientRect().left + 8,
+            top: zoomRect.top - paneRect.top - 8,
+            bottom: zoomRect.bottom - paneRect.top + 8,
+            inset: paneRect.right - zoomRect.left + 8,
           }
         : null
       const next: OffscreenChip[] = []
-      for (const rowEl of viewport.querySelectorAll<HTMLElement>(
-        "[data-gantt-row]"
-      )) {
-        const from = parseFloat(rowEl.dataset.ganttBarMin ?? "")
-        const to = parseFloat(rowEl.dataset.ganttBarMax ?? "")
-        if (Number.isNaN(from) || Number.isNaN(to)) continue
+      for (const [id, bars] of rowBars) {
+        const extent = bars.extent
+        if (!extent) continue
+        const startPx = extent.from * trackW
+        const endPx = extent.to * trackW
+        const offStart = endPx <= visibleStart + 2
+        const offEnd = startPx >= visibleEnd - 2
+        if (!offStart && !offEnd) continue
+        // Only rows that cleared the (cheap, in-memory) horizontal check pay
+        // for a DOM read, to place the chip at the row's live vertical center.
+        const rowEl = viewport.querySelector<HTMLElement>(
+          `[data-gantt-row-id="${CSS.escape(id)}"]`
+        )
+        if (!rowEl) continue
         const rect = rowEl.getBoundingClientRect()
         const top = rect.top - paneRect.top + rect.height / 2
         if (top < headerBottom + 10 || top > paneRect.height - 16) continue
-        const startPx = from * trackW
-        const endPx = to * trackW
-        const startMs = parseFloat(rowEl.dataset.ganttBarStartMs ?? "")
         const base = {
-          id: rowEl.dataset.ganttRowId ?? "",
+          id,
           top: Math.round(top),
-          color: rowEl.dataset.ganttBarColor,
-          label: rowEl.dataset.ganttBarLabel ?? "",
-          startMs: Number.isNaN(startMs) ? null : startMs,
+          color: extent.color,
+          label: extent.label,
+          startMs: Number.isNaN(extent.startMs) ? null : extent.startMs,
         }
-        if (endPx <= visibleStart + 2) {
+        if (offStart) {
           next.push({
             ...base,
             side: "start",
             target: startPx - 24,
             insetEnd: 14,
           })
-        } else if (startPx >= visibleEnd - 2) {
+        } else {
           const overlapsZoom = zoom && top >= zoom.top && top <= zoom.bottom
           next.push({
             ...base,
@@ -3722,7 +3773,7 @@ function GanttOffscreenChips({
       observer.disconnect()
       if (raf) cancelAnimationFrame(raf)
     }
-  }, [paneRef, occurrences, refreshKey])
+  }, [paneRef, rowBars, refreshKey])
 
   if (chips.length === 0) return null
 

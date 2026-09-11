@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { startTransition, useEffect, useState } from "react";
 import "./App.css";
 import { AuthProvider } from "./lib/authContext";
 import AuthGate from "./components/AuthGate";
@@ -268,7 +268,12 @@ function App() {
   }, []);
 
   function navigate(next: string) {
-    setPage(next);
+    // Non-urgent: some pages (e.g. Timeline) mount a heavy tree on first
+    // visit, and marking the switch as a transition lets React yield instead
+    // of blocking the click's own input handler for the whole commit.
+    startTransition(() => {
+      setPage(next);
+    });
     // pushState does NOT fire popstate, so no double-update.
     if (window.location.hash !== pageToHash(next)) {
       window.history.pushState({}, "", pageToHash(next));
