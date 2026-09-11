@@ -163,6 +163,14 @@ service cloud.firestore {
     }
 
     // ---------------------------------------------------------------
+    // TVSD (team members only — roster-gated reads and writes)
+    // ---------------------------------------------------------------
+    match /tvsd/{docId} {
+      allow read: if isTeamMember();
+      allow write: if isTeamMember();
+    }
+
+    // ---------------------------------------------------------------
     // MARKETING TOOLS (readable by all signed-in; writable by Marketing
     // and all-access departments only)
     // ---------------------------------------------------------------
