@@ -64,11 +64,12 @@ export default function ConfigPage({ page }: ConfigPageProps) {
     return match.slice(0, 60)
   }, [parts, partsQuery])
 
-  const load = useCallback(() => {
+  const load = useCallback((isCancelled?: () => boolean) => {
     setLoading(true)
     setError(null)
     Promise.all([getBothConfigs(), getParts(), getLatestCommit(ownName)])
       .then(([both, partList, commit]) => {
+        if (isCancelled?.()) return
         setConfig(both[slug])
         setOther(both[slug === 'real' ? 'theoretical' : 'real'])
         setParts(partList)
@@ -76,13 +77,18 @@ export default function ConfigPage({ page }: ConfigPageProps) {
         setLoading(false)
       })
       .catch(err => {
+        if (isCancelled?.()) return
         setError(err instanceof Error ? err.message : String(err))
         setLoading(false)
       })
   }, [slug, ownName])
 
   useEffect(() => {
-    load()
+    let cancelled = false
+    load(() => cancelled)
+    return () => {
+      cancelled = true
+    }
   }, [load])
 
   const partById = useMemo(() => new Map(parts.map(p => [p.id, p])), [parts])
@@ -137,7 +143,11 @@ export default function ConfigPage({ page }: ConfigPageProps) {
   }
 
   async function save() {
-    if (!config || !username) return
+    if (!config) return
+    if (!username) {
+      setError('You must have a username set in your profile before saving.')
+      return
+    }
     setSaving(true)
     setError(null)
     try {
