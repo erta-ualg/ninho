@@ -530,10 +530,11 @@ Run from repo root:
 
 Run from repo root:
 ```bash
-npx husky --version
+npm ls husky
 git config core.hooksPath
 ```
-Expected: `git config core.hooksPath` prints `.husky/_` (husky 9 installed) or the hook file is present at `.husky/pre-commit` with the `npx lint-staged` line.
+NOTE: do NOT run `npx husky --version` — husky 9 treats any non-`init` argument as an install directory and will reset `core.hooksPath` (silently disabling the hook). Use `npm ls husky` for the version instead.
+Expected: `npm ls husky` shows husky 9.x; `git config core.hooksPath` prints `.husky/_` (husky 9 installed) or the hook file is present at `.husky/pre-commit` with the `npx lint-staged` line.
 
 - [ ] **Step 3: Full diff review**
 
