@@ -37,6 +37,11 @@ in Firestore, and `localhost` must be an authorized domain for Google sign-in. S
 `npm run build` is `tsc -b` (type-check) then `vite build`. `npm run lint` is `oxlint`.
 There is **no test runner** in this project — verify behavior in the dev server.
 
+> **Errors vs warnings:** oxlint treats style-level issues (e.g. unused variables,
+> missing hook deps) as *warnings* — they do not fail the hook or CI. Both gates block
+> lint **errors** only. Keep the diff warning-free anyway: reviewers check for new
+> warnings during review.
+
 ## Where things are
 
 - **`src/lib/`** — the data layer (talks to Firestore). One file per domain.
