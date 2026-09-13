@@ -19,9 +19,20 @@ Meganinho is a Vite + React app for tracking the ERTA engineering workflow. It p
 
 ## Local Setup
 
-1. Install dependencies.
-2. Run `npm run dev`.
+Requires Node 24 (see `.nvmrc`).
+
+1. `npm ci` — install exact locked dependencies.
+2. `npm run dev` — start the dev server.
 3. Open the local URL printed by Vite.
+
+> You'll need a Firestore `users` document for your email and `localhost` in the
+> Google sign-in authorized domains to get past the login wall. See the wiki.
+
+## Contributing
+
+New to the team? Read [**CONTRIBUTING.md**](CONTRIBUTING.md) for setup, the branch/PR
+workflow, and the checks every change must pass. The full technical docs live in the
+[**wiki**](https://github.com/brnfrnds/meganinho.wiki).
 
 ## Deployment
 
