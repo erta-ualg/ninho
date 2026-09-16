@@ -29,6 +29,7 @@ import ApplicationsPage from "./pages/marketing/ApplicationsPage";
 import MediaPage from "./pages/marketing/MediaPage";
 import AccessRequestsPage from "./pages/access-requests/AccessRequestsPage";
 import UsersRosterPage from "./pages/team/UsersRosterPage";
+import WhiteboardPage from "./pages/team/WhiteboardPage";
 import ChatPage from "./pages/chat/ChatPage";
 import Sidebar from "./components/Sidebar";
 
@@ -63,6 +64,7 @@ function isValidPage(page: string) {
     "mkt-media",
     "access-requests",
     "users-roster",
+    "whiteboard",
   ].includes(page);
 }
 
@@ -216,6 +218,12 @@ function pageToCrumbs(page: string): { label: string; navigate?: string }[] {
         { label: "Team" },
         { label: "Users" },
       ];
+    case "whiteboard":
+      return [
+        { label: "Home", navigate: "home" },
+        { label: "Team" },
+        { label: "Whiteboard" },
+      ];
     default:
       if (page.startsWith("chat/")) {
         return [
@@ -355,6 +363,7 @@ function App() {
               {page === "mkt-media" && <MediaPage />}
               {page === "access-requests" && <AccessRequestsPage />}
               {page === "users-roster" && <UsersRosterPage />}
+              {page === "whiteboard" && <WhiteboardPage />}
               {page.startsWith("chat/") && (
                 <ChatPage topic={page.slice(5)} onNavigate={navigate} />
               )}
