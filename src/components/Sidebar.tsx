@@ -154,7 +154,7 @@ function Sidebar({
           </li>
 
           <li className="rounded-box">
-            <details open={page === "users-roster"}>
+            <details open={page === "users-roster" || page === "whiteboard"}>
               <summary className="transition-all duration-200">
                 <UsersIcon /> Team
               </summary>
@@ -170,6 +170,19 @@ function Sidebar({
                     onClick={() => onNavigate("users-roster")}
                   >
                     Users
+                  </button>
+                </li>
+                <li
+                  className={
+                    "rounded-box " +
+                    (page === "whiteboard" ? "menu-active" : "")
+                  }
+                >
+                  <button
+                    className="transition-all duration-200"
+                    onClick={() => onNavigate("whiteboard")}
+                  >
+                    Whiteboard
                   </button>
                 </li>
               </ul>
