@@ -1,10 +1,6 @@
 # TODO
 
-2. user-error prone privilege escalation attack on access_request by crafting request with email belonging to the target user. faulty admin can mistakingly alter a user's department. low severity (admin and team leader are considered trusted and not huge problem of changing department)
-
-3. privilege escalation in users collection write rule. any software or team leader can alter colleague's status without any approval trail.
-
-4. access_request document ID collision using predicted Date.now(). attacker can predict submission time of a request and combine with vulnerability 1. to achieve admin access through RCE
+3. privilege escalation in users collection write rule. any software or team leader can alter colleague's status without any approval trail. (implement hierarchy and action logs)
 
 5. GanttEvent.color has many issues. event.color is written verbatim, exposed to CSS based ip tracking and data exfiltration. high severity due to multi-tenant nature of the app. on the flip-side, visual-glitching caused by later uses of this field can signal other users to notify admin of misuse.
 
@@ -38,3 +34,27 @@
    - contributions
    - pending / outreach candidates
    - only team leader or certain roles? for every of above
+
+manufacturing plan
+agenda publica para todos os membros e outra para privado
+criar evento: publico, privado, per department
+pagina para membros - "roles tipo discord"
+received no roster de sponsors nao preciso
++ responsavel que comunica
++ uiltimo post insta por empresa
++ mesmo para linkedin
+verificar notes
+sorting options para o sponsor roster. todos as columns
++ date of contact para outreach
+ver exemplo 2nda tabela do sponsors list excel
+contactos das empresas 
++ regiao/
++ categorias/
+opcional
+taxa de sucesso. sent, quantos back, quantos ignored.
+github status tiles para emails tb
+pag para notas de qualquer tipo
+pagina para ver tarefas todas
+selecionar membros nas tarefas
+teamleader poder editar tabela de membros
+descricao de cada pagina debaixo do titulo
