@@ -14,6 +14,16 @@ import { addDays, addMonths, addWeeks, addYears } from "date-fns"
 /** Guard: max occurrences per event per expansion. */
 const MAX_OCCURRENCES = 1000
 
+/**
+ * Guard: max INTERVAL/COUNT accepted from a raw RRULE. Both feed directly
+ * into date-fns add*() calls (`addDays(cursor, steps * interval)`); values
+ * anywhere near JS's +-100,000,000 day date range overflow to Invalid Date
+ * (NaN), which then compares false against every loop-exit check and the
+ * series silently produces zero occurrences instead of erroring. CWE-190.
+ */
+const MAX_RECURRENCE_INTERVAL = 10_000
+const MAX_RECURRENCE_COUNT = 100_000
+
 const WEEKDAYS: GanttWeekday[] = ["SU", "MO", "TU", "WE", "TH", "FR", "SA"]
 
 class GanttRecurrenceError extends Error {
@@ -57,12 +67,22 @@ function parseRRuleString(
         rule.freq = freq
         break
       }
-      case "INTERVAL":
-        rule.interval = Math.max(1, parseInt(value, 10) || 1)
+      case "INTERVAL": {
+        const interval = Math.max(1, parseInt(value, 10) || 1)
+        if (interval > MAX_RECURRENCE_INTERVAL) {
+          throw new GanttRecurrenceError(`INTERVAL=${value} (max ${MAX_RECURRENCE_INTERVAL})`)
+        }
+        rule.interval = interval
         break
-      case "COUNT":
-        rule.count = Math.max(1, parseInt(value, 10) || 1)
+      }
+      case "COUNT": {
+        const count = Math.max(1, parseInt(value, 10) || 1)
+        if (count > MAX_RECURRENCE_COUNT) {
+          throw new GanttRecurrenceError(`COUNT=${value} (max ${MAX_RECURRENCE_COUNT})`)
+        }
+        rule.count = count
         break
+      }
       case "UNTIL":
         rule.until = parseRRuleDate(value, timeZone)
         break
@@ -198,6 +218,12 @@ function expandRecurrence<TData>(
   if (rule.byWeekday?.length && rule.freq !== "weekly") {
     throw new GanttRecurrenceError("BYDAY outside FREQ=WEEKLY")
   }
+  // A non-positive duration corrupts the fast-forward gap math below (it
+  // computes a larger skip than the range actually needs), silently jumping
+  // the cursor past the visible window instead of erroring loudly.
+  if (event.end.getTime() <= event.start.getTime()) {
+    throw new GanttRecurrenceError("event.end must be after event.start")
+  }
   const interval = Math.max(1, rule.interval ?? 1)
   const durationMs = event.end.getTime() - event.start.getTime()
   const zonedStart = new TZDate(event.start.getTime(), ctx.timeZone)
@@ -266,18 +292,26 @@ function expandRecurrence<TData>(
     const skip = Math.floor(gap / maxStepMs)
     if (skip <= 0) break
     cursor = advance(cursor, skip)
+    // Defense in depth against MAX_RECURRENCE_INTERVAL/COUNT being bypassed
+    // (e.g. a future caller building a GanttRecurrenceRule object directly,
+    // skipping the RRULE-string parser's bounds): an out-of-range jump
+    // yields Invalid Date, which compares false against every exit check
+    // below and would otherwise spin to MAX_OCCURRENCES producing nothing.
+    if (Number.isNaN(cursor.getTime())) return []
     index += skip * (weeklyDays ? weeklyDays.length : 1)
   }
   // close the remainder step by step (bounded by the jump math)
   let guard = 0
   while (
     guard++ < 10_000 &&
+    !Number.isNaN(cursor.getTime()) &&
     !(rule.until && cursor.getTime() > rule.until.getTime()) &&
     cursor.getTime() + durationMs + weekSlackMs < range.start.getTime()
   ) {
     cursor = advance(cursor, 1)
     index += weeklyDays ? weeklyDays.length : 1
   }
+  if (Number.isNaN(cursor.getTime())) return []
   // The jump credits a whole week of selected days per skipped week, but full
   // iteration never counts the selected days that fall BEFORE the anchor
   // inside the anchor's own week. Drop them once so both paths number the
@@ -308,6 +342,7 @@ function expandRecurrence<TData>(
   }
 
   while (produced < MAX_OCCURRENCES) {
+    if (Number.isNaN(cursor.getTime())) break
     if (rule.until && cursor.getTime() > rule.until.getTime()) break
     // COUNT is series-absolute, so it reads `index` (the position in the
     // series, fast-forward included) rather than `produced` (emissions in

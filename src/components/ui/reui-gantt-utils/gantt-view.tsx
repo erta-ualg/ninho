@@ -44,13 +44,14 @@ import {
   zonedStartOfDay,
   type GanttLaneMemo,
 } from "@/components/ui/reui-gantt-utils/gantt-lib"
-import type {
-  GanttDateRange,
-  GanttEvent,
-  GanttOccurrence,
-  GanttResource,
-  GanttResourceReorder,
-  GanttSegment,
+import {
+  sanitizeGanttColor,
+  type GanttDateRange,
+  type GanttEvent,
+  type GanttOccurrence,
+  type GanttResource,
+  type GanttResourceReorder,
+  type GanttSegment,
 } from "@/components/ui/reui-gantt-utils/gantt-types"
 import { mergeProps } from "@base-ui/react/merge-props"
 // Base UI's ScrollArea re-measures its thumb + overflow on mount, viewport
@@ -3469,7 +3470,7 @@ const GanttTimelineRow = memo(function GanttTimelineRow({
                 // in the row put it on no lane at all once a node stacked, so
                 // a 3-lane row showed the drop target floating in the middle.
                 top: `${ghostLaneOffsetRem}rem`,
-                "--gantt-event-color": ghost.color ?? "var(--color-primary)",
+                "--gantt-event-color": sanitizeGanttColor(ghost.color),
               } as CSSProperties
             }
           >

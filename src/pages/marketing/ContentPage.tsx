@@ -12,6 +12,7 @@ import {
 } from "../../lib/content";
 import { canEditMarketing } from "../../lib/auth";
 import { useAuth } from "../../lib/authContext";
+import { safeHref } from "../../lib/url";
 const fields: readonly MarketingField[] = [
   {
     key: "platform",
@@ -66,10 +67,10 @@ export default function ContentPage() {
       ]}
       getSearchText={(r) => `${r.platform} ${r.topic} ${r.status}`}
       formatCell={(r, key) =>
-        key === "link" && r.link ? (
+        key === "link" && safeHref(r.link) ? (
           <a
             className="link link-primary"
-            href={r.link}
+            href={safeHref(r.link)}
             target="_blank"
             rel="noreferrer"
           >

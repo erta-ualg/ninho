@@ -9,6 +9,7 @@ import {
 } from "../../lib/mediaAssets";
 import { canEditMarketing } from "../../lib/auth";
 import { useAuth } from "../../lib/authContext";
+import { safeHref } from "../../lib/url";
 
 export default function MediaPage() {
   const auth = useAuth();
@@ -162,7 +163,7 @@ export default function MediaPage() {
                       <td>
                         <a
                           className="link link-primary font-medium"
-                          href={asset.url}
+                          href={safeHref(asset.url)}
                           target="_blank"
                           rel="noreferrer"
                         >

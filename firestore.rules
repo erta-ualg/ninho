@@ -23,6 +23,29 @@ service cloud.firestore {
       return exists(userPath) ? get(userPath).data.department : null;
     }
 
+    // The signer's authoritative display name (from their own users doc),
+    // used to stop client-supplied attribution fields (tasks.createdBy,
+    // sponsor notes.by) from being spoofed to someone else's name — the
+    // client can send any string, but this can only resolve to the caller's
+    // own roster identity.
+    function callerUsername() {
+      let email = (request.auth.token.email == null ? '' : request.auth.token.email).lower();
+      let userPath = /databases/$(database)/documents/users/$(email);
+      return exists(userPath) ? get(userPath).data.username : null;
+    }
+
+    // Every note up to a bounded prefix is attributed to the caller. Bounded
+    // (not a loop - rules have no forEach) at 5, comfortably above the
+    // handful of notes a sponsor is ever drafted with before its first save.
+    function notesAuthoredByCaller(notes) {
+      return notes.size() <= 5
+        && (notes.size() < 1 || notes[0].by == callerUsername())
+        && (notes.size() < 2 || notes[1].by == callerUsername())
+        && (notes.size() < 3 || notes[2].by == callerUsername())
+        && (notes.size() < 4 || notes[3].by == callerUsername())
+        && (notes.size() < 5 || notes[4].by == callerUsername());
+    }
+
     // Team roster membership: the signer has a users document (any department).
     // Google sign-in itself is open, so team-data collections must require this
     // instead of bare isSignedIn(). Rejected users keep only the flows they
@@ -136,7 +159,19 @@ service cloud.firestore {
     // ---------------------------------------------------------------
     match /sponsors/{sponsorId} {
       allow read: if isTeamMember();
-      allow write: if isSignedIn() && deptEditsMarketing(userDepartment());
+      allow create: if isSignedIn() && deptEditsMarketing(userDepartment())
+        && notesAuthoredByCaller(request.resource.data.notes);
+      // Notes are attribution-sensitive; allow three write shapes: a plain
+      // field edit (notes untouched), a single note appended and attributed
+      // to the caller (addSponsorNote), or a note removed (deleteSponsorNote).
+      allow update: if isSignedIn() && deptEditsMarketing(userDepartment())
+        && (
+          request.resource.data.notes == resource.data.notes
+          || (request.resource.data.notes.size() == resource.data.notes.size() + 1
+              && request.resource.data.notes[request.resource.data.notes.size() - 1].by == callerUsername())
+          || request.resource.data.notes.size() < resource.data.notes.size()
+        );
+      allow delete: if isSignedIn() && deptEditsMarketing(userDepartment());
     }
 
     // ---------------------------------------------------------------
@@ -144,7 +179,14 @@ service cloud.firestore {
     // ---------------------------------------------------------------
     match /tasks/{taskId} {
       allow read: if isTeamMember();
-      allow create, update, delete: if isTeamMember();
+      // createdBy is caller-attributed at create time and immutable after
+      // (item 11's department scope is an accepted risk — see the wiki's
+      // Security-Reviews page — this only closes the attribution spoof).
+      allow create: if isTeamMember()
+        && request.resource.data.createdBy == callerUsername();
+      allow update: if isTeamMember()
+        && request.resource.data.createdBy == resource.data.createdBy;
+      allow delete: if isTeamMember();
     }
 
     // TEST RUNS (team members only — roster-gated reads and writes)

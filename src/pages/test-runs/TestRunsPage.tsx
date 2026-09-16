@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { getTestRuns, type TestRun } from '../../lib/testRuns'
 import TestRunFormModal from '../../components/TestRunFormModal'
+import { safeHref } from '../../lib/url'
 
 const statusStyles: Record<string, string> = {
   Completed: 'badge-success',
@@ -147,10 +148,10 @@ function TestRunsPage({ onNavigate }: { onNavigate: (page: string) => void }) {
                   </div>
 
                   <div className="flex items-center gap-2 shrink-0">
-                    {run.telemetryUrl && (
+                    {safeHref(run.telemetryUrl) && (
                       <a
                         className="btn btn-outline btn-xs"
-                        href={run.telemetryUrl}
+                        href={safeHref(run.telemetryUrl)}
                         target="_blank"
                         rel="noreferrer"
                         onClick={e => e.stopPropagation()}

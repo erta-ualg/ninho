@@ -86,11 +86,12 @@ export function nextPartId(systemCode: string, existingIds: string[]): string {
 
 /** Create a new part. `id` is the document id (e.g. FS26-SUS-001). */
 export async function addPart(id: string, input: PartInput): Promise<void> {
+  const normalized = normalizePartInput(input)
   await setDoc(doc(db, 'parts', id), {
     id,
-    ...normalizePartInput(input),
+    ...normalized,
     weMade: input.makebuy === 'm',
-    cost_eur_total: input.qty_per_car * input.cost_eur,
+    cost_eur_total: toFiniteNumber(normalized.qty_per_car) * toFiniteNumber(normalized.cost_eur),
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
   })
@@ -98,12 +99,13 @@ export async function addPart(id: string, input: PartInput): Promise<void> {
 
 /** Update an existing part's editable fields. */
 export async function updatePart(id: string, input: PartInput): Promise<void> {
+  const normalized = normalizePartInput(input)
   await setDoc(
     doc(db, 'parts', id),
     {
-      ...normalizePartInput(input),
+      ...normalized,
       weMade: input.makebuy === 'm',
-      cost_eur_total: input.qty_per_car * input.cost_eur,
+      cost_eur_total: toFiniteNumber(normalized.qty_per_car) * toFiniteNumber(normalized.cost_eur),
       updatedAt: serverTimestamp(),
     },
     { merge: true },
@@ -115,6 +117,12 @@ export async function deletePart(id: string): Promise<void> {
   await deleteDoc(doc(db, 'parts', id))
 }
 
+/** Coerces to a finite number, falling back to 0 (rejects NaN and +-Infinity). */
+function toFiniteNumber(value: unknown): number {
+  const n = Number(value)
+  return Number.isFinite(n) ? n : 0
+}
+
 /** Coerce the editable input to safe primitive values (no undefined). */
 function normalizePartInput(input: PartInput): Record<string, unknown> {
   return {
@@ -123,11 +131,11 @@ function normalizePartInput(input: PartInput): Record<string, unknown> {
     system_code: input.system_code.trim().toUpperCase(),
     supplier: input.supplier.trim(),
     material: input.material.trim(),
-    cost_eur: Number(input.cost_eur) || 0,
-    weight_g: Number(input.weight_g) || 0,
+    cost_eur: toFiniteNumber(input.cost_eur),
+    weight_g: toFiniteNumber(input.weight_g),
     status: input.status.trim(),
-    qty_per_car: Number(input.qty_per_car) || 0,
-    qty_spares: Number(input.qty_spares) || 0,
+    qty_per_car: toFiniteNumber(input.qty_per_car),
+    qty_spares: toFiniteNumber(input.qty_spares),
     assembly: input.assembly.trim(),
     sub_assembly: input.sub_assembly.trim(),
     comments: input.comments.trim(),

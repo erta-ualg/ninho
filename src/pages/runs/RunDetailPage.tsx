@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { getTestRun, type TestRun } from '../../lib/testRuns'
 import TestRunFormModal from '../../components/TestRunFormModal'
+import { safeHref } from '../../lib/url'
 
 const statusStyles: Record<string, string> = {
   Completed: 'badge-success',
@@ -101,8 +102,8 @@ export default function RunDetailPage({ runId, onNavigate }: Props) {
           <div className={`badge ${statusStyles[run.status]}`}>{run.status}</div>
         </div>
         <div className="flex items-center gap-2">
-          {run.telemetryUrl && (
-            <a className="btn btn-outline btn-sm" href={run.telemetryUrl} target="_blank" rel="noreferrer">
+          {safeHref(run.telemetryUrl) && (
+            <a className="btn btn-outline btn-sm" href={safeHref(run.telemetryUrl)} target="_blank" rel="noreferrer">
               Open telemetry
             </a>
           )}
@@ -170,9 +171,9 @@ export default function RunDetailPage({ runId, onNavigate }: Props) {
         <div className="card bg-base-100 border border-base-300 rounded-box">
           <div className="card-body">
             <h2 className="card-title text-lg">Telemetry</h2>
-            {run.telemetryUrl ? (
+            {safeHref(run.telemetryUrl) ? (
               <div className="mt-3 rounded-box bg-base-200/50 p-3">
-                <a href={run.telemetryUrl} target="_blank" rel="noreferrer" className="break-all text-sm text-info link link-hover">
+                <a href={safeHref(run.telemetryUrl)} target="_blank" rel="noreferrer" className="break-all text-sm text-info link link-hover">
                   {run.telemetryUrl}
                 </a>
               </div>

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { createPortal } from 'react-dom'
 import { addTestRun, deleteTestRun, getLatestCommit, updateTestRun, RUN_STATUSES, type TestRun, type TestRunInput } from '../lib/testRuns'
 import { useAuth } from '../lib/authContext'
+import { safeHref } from '../lib/url'
 
 type Props = {
   run: TestRun | null
@@ -176,8 +177,8 @@ export default function TestRunFormModal({ run, onClose, onSaved }: Props) {
           <div>
             <label className="label text-sm pb-1">Telemetry link</label>
             <input type="text" value={form.telemetryUrl} onChange={e => set('telemetryUrl', e.target.value)} placeholder="https://... or runs/2026/....telemetry" className="input input-bordered input-sm w-full font-mono" />
-            {form.telemetryUrl && (
-              <a href={form.telemetryUrl} target="_blank" rel="noreferrer" className="mt-1 inline-block text-xs text-info link link-hover">Open link</a>
+            {safeHref(form.telemetryUrl) && (
+              <a href={safeHref(form.telemetryUrl)} target="_blank" rel="noreferrer" className="mt-1 inline-block text-xs text-info link link-hover">Open link</a>
             )}
           </div>
 

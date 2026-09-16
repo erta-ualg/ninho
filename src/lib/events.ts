@@ -30,6 +30,12 @@ function toDate(value: unknown): Date {
   return new Date(0)
 }
 
+/** Coerces to a finite number, falling back to 0 (rejects NaN and +-Infinity). */
+function toFiniteNumber(value: unknown): number {
+  const n = Number(value)
+  return Number.isFinite(n) ? n : 0
+}
+
 function mapDoc(d: { id: string; data: () => Record<string, unknown> }): TeamEvent {
   const data = d.data() as Record<string, unknown>
   return {
@@ -39,7 +45,7 @@ function mapDoc(d: { id: string; data: () => Record<string, unknown> }): TeamEve
     time: typeof data.time === 'string' ? data.time : '',
     location: typeof data.location === 'string' ? data.location : '',
     type: typeof data.type === 'string' ? data.type : '',
-    expectedAttendees: Number(data.expectedAttendees) || 0,
+    expectedAttendees: toFiniteNumber(data.expectedAttendees),
     status: (data.status as EventStatus) ?? 'planned',
     notes: typeof data.notes === 'string' ? data.notes : '',
     createdAt: toDate(data.createdAt),
@@ -63,11 +69,19 @@ export type EventInput = {
 }
 
 export async function addEvent(input: EventInput): Promise<void> {
-  await addDoc(collection(db, COLLECTION), { ...input, createdAt: serverTimestamp() })
+  await addDoc(collection(db, COLLECTION), {
+    ...input,
+    expectedAttendees: toFiniteNumber(input.expectedAttendees),
+    createdAt: serverTimestamp(),
+  })
 }
 
 export async function updateEvent(id: string, input: EventInput): Promise<void> {
-  await setDoc(doc(db, COLLECTION, id), { ...input }, { merge: true })
+  await setDoc(
+    doc(db, COLLECTION, id),
+    { ...input, expectedAttendees: toFiniteNumber(input.expectedAttendees) },
+    { merge: true },
+  )
 }
 
 export async function deleteEvent(id: string): Promise<void> {
