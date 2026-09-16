@@ -26,6 +26,11 @@ in Firestore, and `localhost` must be an authorized domain for Google sign-in. S
 4. **CI must be green** and at least one reviewer should approve before merging.
    `main` is protected: no direct pushes, every merge goes through a reviewed PR.
 
+> **WIP on `dev`:** for in-progress scratch work that you don't want to run CI or
+> deploy from yet, commit directly to the `dev` branch instead. Pushes to `dev`
+> trigger nothing (no CI, no production deploy — only a Vercel preview). Open a PR
+> `dev → main` when it's ready to release.
+
 ## Checks every change must pass
 
 | Check | When | What runs |
