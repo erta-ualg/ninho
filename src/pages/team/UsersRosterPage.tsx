@@ -45,7 +45,7 @@ function MemberRow({ user, showEmail }: MemberRowProps) {
   return (
     <div className="flex items-center gap-3">
       <MemberAvatar user={user} />
-      <span className="font-medium">{user.username || user.email || 'Unknown'}</span>
+      <span className="font-medium">{user.username || 'Unknown'}</span>
       {showEmail && (
         <span className="ml-auto font-mono text-sm text-base-content/60">
           {user.email || '—'}
