@@ -30,10 +30,13 @@ hash-routing, per-page data loading, and DaisyUI table/card styling conventions.
 
 New file `src/lib/users.ts`:
 
-- `getUsers(): Promise<UserProfile[]>` — `getDocs(collection(db, "users"))`,
-  map each doc to `UserProfile` (type from `auth.ts`) with defensive primitive
-  coercion (pattern: `mapDoc` in `src/lib/sponsors.ts`). Fields: `docId`,
-  `email`, `username`, `department`, `photoURL`.
+- `RosterUser` interface: `{ docId, email, username, department, photoURL }` — the
+  stored shape of a `users` doc. (`UserProfile` from `auth.ts` is NOT used here:
+  it requires `uid`, which is only known for the signed-in user, and lacks
+  `photoURL`.)
+- `getUsers(): Promise<RosterUser[]>` — `getDocs(collection(db, "users"))`,
+  map each doc with defensive primitive coercion (pattern: `mapDoc` in
+  `src/lib/sponsors.ts`), sorted alphabetically by username.
 
 No Firestore rule changes needed — `users` list is already allowed for any team
 member.
