@@ -90,8 +90,7 @@ export default function SponsorsRosterPage() {
                   <th>Contact</th>
                   <th>Contribution</th>
                   <th>Partnership</th>
-                  <th className="text-right">Committed</th>
-                  <th className="text-right">Received</th>
+                  <th className="text-right">Budget</th>
                   <th></th>
                 </tr>
               </thead>
@@ -99,7 +98,7 @@ export default function SponsorsRosterPage() {
                 {loading ? (
                   <tr>
                     <td
-                      colSpan={10}
+                      colSpan={9}
                       className="text-center text-base-content/50"
                     >
                       Loading…
@@ -108,7 +107,7 @@ export default function SponsorsRosterPage() {
                 ) : filtered.length === 0 ? (
                   <tr>
                     <td
-                      colSpan={10}
+                      colSpan={9}
                       className="text-center text-base-content/50"
                     >
                       No sponsors found.
@@ -140,9 +139,6 @@ export default function SponsorsRosterPage() {
                       </td>
                       <td className="text-right font-mono">
                         €{s.committed.toFixed(0)}
-                      </td>
-                      <td className="text-right font-mono">
-                        €{s.received.toFixed(0)}
                       </td>
                       <td>
                         {editable && (

@@ -27,7 +27,6 @@ const empty: SponsorInput = {
   contactEmail: "",
   contactPhone: "",
   committed: 0,
-  received: 0,
   contribution: "",
   partnershipStart: "",
   partnershipEnd: "",
@@ -48,7 +47,6 @@ export default function SponsorFormModal({ sponsor, onClose, onSaved }: Props) {
           contactEmail: sponsor.contactEmail,
           contactPhone: sponsor.contactPhone,
           committed: sponsor.committed,
-          received: sponsor.received,
           contribution: sponsor.contribution,
           partnershipStart: sponsor.partnershipStart,
           partnershipEnd: sponsor.partnershipEnd,
@@ -246,27 +244,15 @@ export default function SponsorFormModal({ sponsor, onClose, onSaved }: Props) {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="label text-sm pb-1">Committed (€)</label>
-              <input
-                type="number"
-                min={0}
-                value={form.committed}
-                onChange={(e) => set("committed", Number(e.target.value))}
-                className="input input-bordered input-sm w-full font-mono"
-              />
-            </div>
-            <div>
-              <label className="label text-sm pb-1">Received (€)</label>
-              <input
-                type="number"
-                min={0}
-                value={form.received}
-                onChange={(e) => set("received", Number(e.target.value))}
-                className="input input-bordered input-sm w-full font-mono"
-              />
-            </div>
+          <div>
+            <label className="label text-sm pb-1">Budget (€)</label>
+            <input
+              type="number"
+              min={0}
+              value={form.committed}
+              onChange={(e) => set("committed", Number(e.target.value))}
+              className="input input-bordered input-sm w-full font-mono"
+            />
           </div>
 
           <div className="rounded-box border border-base-300 p-3">

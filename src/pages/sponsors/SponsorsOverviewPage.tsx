@@ -36,9 +36,8 @@ export default function SponsorsOverviewPage({ onNavigate }: Props) {
   const stats = useMemo(() => {
     const active = sponsors.filter(s => s.status === 'active')
     const committed = sponsors.reduce((a, s) => a + s.committed, 0)
-    const received = sponsors.reduce((a, s) => a + s.received, 0)
     const pending = sponsors.filter(s => s.status === 'pending' || s.status === 'lead')
-    return { total: sponsors.length, active: active.length, committed, received, pending: pending.length }
+    return { total: sponsors.length, active: active.length, committed, pending: pending.length }
   }, [sponsors])
 
   const recent = useMemo(
@@ -84,14 +83,9 @@ export default function SponsorsOverviewPage({ onNavigate }: Props) {
               <div className="stat-desc">Partnering now</div>
             </div>
             <div className="stat">
-              <div className="stat-title">Committed</div>
+              <div className="stat-title">Budget</div>
               <div className="stat-value">{loading ? '—' : '€' + stats.committed.toFixed(0)}</div>
               <div className="stat-desc">Across all partners</div>
-            </div>
-            <div className="stat">
-              <div className="stat-title">Received</div>
-              <div className="stat-value">{loading ? '—' : '€' + stats.received.toFixed(0)}</div>
-              <div className="stat-desc">{stats.committed > 0 ? Math.round((stats.received / stats.committed) * 100) + '% of committed' : 'of committed'}</div>
             </div>
             <div className="stat">
               <div className="stat-title">Open</div>

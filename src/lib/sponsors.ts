@@ -54,7 +54,6 @@ export interface Sponsor {
   contactEmail: string;
   contactPhone: string;
   committed: number;
-  received: number;
   contribution: string;
   partnershipStart: string;
   partnershipEnd: string;
@@ -107,7 +106,6 @@ function mapDoc(d: {
     contactPhone:
       typeof data.contactPhone === "string" ? data.contactPhone : "",
     committed: toNumber(data.committed),
-    received: toNumber(data.received),
     contribution:
       typeof data.contribution === "string" ? data.contribution : "",
     partnershipStart:
@@ -138,7 +136,6 @@ export type SponsorInput = {
   contactEmail: string;
   contactPhone: string;
   committed: number;
-  received: number;
   contribution: string;
   partnershipStart: string;
   partnershipEnd: string;
@@ -158,7 +155,6 @@ export async function addSponsor(
   await addDoc(collection(db, COLLECTION), {
     ...input,
     committed: toNumber(input.committed),
-    received: toNumber(input.received),
     notes: initialNotes.map((n) => ({
       text: n.text,
       by: n.by,
@@ -178,7 +174,6 @@ export async function updateSponsor(
     {
       ...input,
       committed: toNumber(input.committed),
-      received: toNumber(input.received),
       updatedAt: serverTimestamp(),
     },
     { merge: true },
