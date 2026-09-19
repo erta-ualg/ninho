@@ -66,10 +66,12 @@ function TestRunsPage({ onNavigate }: { onNavigate: (page: string) => void }) {
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <div className="flex items-center gap-3">
           <div className="hazard-stripes h-6 w-10 shrink-0" aria-hidden />
-          <h1 className="text-3xl font-semibold">Test Runs</h1>
+          <div>
+            <h1 className="text-3xl font-semibold">Test Runs</h1>
+            <p className="text-sm italic text-base-content/50">Car test sessions and telemetry.</p>
+          </div>
           <div className="badge badge-outline badge-info">{loading ? '—' : runs.length} runs</div>
         </div>
-        <p className="text-sm italic text-base-content/50">Car test sessions and telemetry.</p>
         <button className="btn btn-primary btn-sm" onClick={() => setAdding(true)}>
           Add run
         </button>

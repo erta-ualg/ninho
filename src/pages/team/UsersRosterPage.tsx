@@ -114,12 +114,14 @@ export default function UsersRosterPage() {
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <div className="flex items-center gap-3">
           <div className="hazard-stripes h-6 w-10 shrink-0" aria-hidden />
-          <h1 className="text-3xl font-semibold">Team roster</h1>
+          <div>
+            <h1 className="text-3xl font-semibold">Team roster</h1>
+            <p className="text-sm italic text-base-content/50">
+              Everyone on the team and their department.
+            </p>
+          </div>
         </div>
       </div>
-      <p className="text-sm italic text-base-content/50">
-        Everyone on the team and their department.
-      </p>
 
       <div role="tablist" className="tabs tabs-box">
         <button

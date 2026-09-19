@@ -57,7 +57,12 @@ export default function WhiteboardPage() {
     <div className="max-w-full space-y-3">
       <div className="flex items-center gap-3">
         <div className="hazard-stripes h-6 w-10 shrink-0" aria-hidden />
-        <h1 className="text-3xl font-semibold">Team Whiteboard</h1>
+        <div>
+          <h1 className="text-3xl font-semibold">Team Whiteboard</h1>
+          <p className="text-sm italic text-base-content/50">
+            Shared live notes for the whole team.
+          </p>
+        </div>
         <span
           className={
             'text-[11px] font-mono ' +
@@ -67,9 +72,6 @@ export default function WhiteboardPage() {
           {statusLabel}
         </span>
       </div>
-      <p className="text-sm italic text-base-content/50">
-        Shared live notes for the whole team.
-      </p>
       <textarea
         className="textarea textarea-bordered h-[calc(100dvh-9rem)] w-full resize-none font-mono leading-relaxed"
         placeholder="Write anything — notes, links, decisions. Saved live for the whole team."

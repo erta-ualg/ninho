@@ -94,14 +94,16 @@ export default function AccessRequestsPage() {
     <div className="max-w-full space-y-6">
       <div className="flex flex-wrap items-center gap-3">
         <div className="hazard-stripes h-6 w-10 shrink-0" aria-hidden />
-<h1 className="text-3xl font-semibold">Access Requests</h1>
+        <div>
+          <h1 className="text-3xl font-semibold">Access Requests</h1>
+          <p className="text-sm italic text-base-content/50">
+            Approve or discard sign-in requests.
+          </p>
+        </div>
         <span className="badge badge-outline badge-info">
           {loading ? "—" : requests.length} pending
         </span>
       </div>
-      <p className="text-sm italic text-base-content/50">
-        Approve or discard sign-in requests.
-      </p>
       {error && (
         <div className="alert alert-error py-2 text-sm">
           <span>{error}</span>

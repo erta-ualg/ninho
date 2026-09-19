@@ -54,11 +54,13 @@ export default function SponsorsRosterPage() {
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <div className="flex items-center gap-3">
           <div className="hazard-stripes h-6 w-10 shrink-0" aria-hidden />
-          <h1 className="text-3xl font-semibold">Sponsor roster</h1>
+          <div>
+            <h1 className="text-3xl font-semibold">Sponsor roster</h1>
+            <p className="text-sm italic text-base-content/50">
+              Full directory of sponsors and their details.
+            </p>
+          </div>
         </div>
-        <p className="text-sm italic text-base-content/50">
-          Full directory of sponsors and their details.
-        </p>
         {editable && (
           <button
             className="btn btn-primary btn-sm"

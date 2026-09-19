@@ -56,11 +56,13 @@ export default function SponsorsOverviewPage({ onNavigate }: Props) {
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <div className="flex items-center gap-3">
           <div className="hazard-stripes h-6 w-10 shrink-0" aria-hidden />
-          <h1 className="text-3xl font-semibold">Sponsors</h1>
+          <div>
+            <h1 className="text-3xl font-semibold">Sponsors</h1>
+            <p className="text-sm italic text-base-content/50">
+              Partners, budget, and sponsor tools.
+            </p>
+          </div>
         </div>
-        <p className="text-sm italic text-base-content/50">
-          Partners, budget, and sponsor tools.
-        </p>
         {editable && (
           <button className="btn btn-primary btn-sm" onClick={() => setAdding(true)}>
             Add sponsor
