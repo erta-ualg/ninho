@@ -33,6 +33,7 @@ export async function saveScratchpad(pageKey: string, text: string): Promise<voi
 export function subscribeScratchpad(
   pageKey: string,
   onText: (text: string) => void,
+  onError?: () => void,
 ): () => void {
   return onSnapshot(
     doc(db, COLLECTION, pageKey),
@@ -44,6 +45,12 @@ export function subscribeScratchpad(
       const data = snap.data() as Record<string, unknown>
       onText(typeof data.text === 'string' ? data.text : '')
     },
-    () => onText(''),
+    () => {
+      if (onError) {
+        onError()
+        return
+      }
+      onText('')
+    },
   )
 }

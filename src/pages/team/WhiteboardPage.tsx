@@ -15,13 +15,16 @@ export default function WhiteboardPage() {
 
   useEffect(() => {
     const unsubscribe = subscribeScratchpad(BOARD_KEY, (value) => {
-      if (value === textRef.current) return
+      if (value === textRef.current) {
+        setStatus('synced')
+        return
+      }
       applyingRemoteRef.current = true
       textRef.current = value
       setText(value)
       applyingRemoteRef.current = false
       setStatus('synced')
-    })
+    }, () => setStatus('error'))
     return () => {
       unsubscribe()
       if (saveTimer.current) clearTimeout(saveTimer.current)
@@ -73,6 +76,7 @@ export default function WhiteboardPage() {
         </span>
       </div>
       <textarea
+        aria-label="Team whiteboard"
         className="textarea textarea-bordered h-[calc(100dvh-9rem)] w-full resize-none font-mono leading-relaxed"
         placeholder="Write anything — notes, links, decisions. Saved live for the whole team."
         value={text}

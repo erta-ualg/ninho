@@ -40,7 +40,10 @@ export default function TodoPage() {
         label: DEPARTMENT_LABELS[department] ?? department,
         tasks: deptTasks,
       }))
-      .sort((a, b) => b.tasks.length - a.tasks.length);
+      .sort(
+        (a, b) =>
+          b.tasks.length - a.tasks.length || a.label.localeCompare(b.label),
+      );
   }, [tasks]);
 
   return (

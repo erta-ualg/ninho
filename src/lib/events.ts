@@ -80,13 +80,24 @@ function mapDoc(d: { id: string; data: () => Record<string, unknown> }): TeamEve
 }
 
 export async function getEvents(viewer: EventViewer): Promise<TeamEvent[]> {
-  const snap = await getDocs(
-    query(
-      collection(db, COLLECTION),
-      where('audience', 'array-contains-any', ['public', viewer.department, viewer.username]),
+  const [audienceScoped, legacyPublic] = await Promise.all([
+    getDocs(
+      query(
+        collection(db, COLLECTION),
+        where('audience', 'array-contains-any', ['public', viewer.department, viewer.username]),
+      ),
     ),
-  )
-  return snap.docs.map(mapDoc).sort((a, b) => (a.date || '').localeCompare(b.date || ''))
+    getDocs(
+      query(
+        collection(db, COLLECTION),
+        where('audience', '==', null),
+      ),
+    ),
+  ])
+  const byId = new Map<string, TeamEvent>()
+  for (const d of audienceScoped.docs) byId.set(d.id, mapDoc(d))
+  for (const d of legacyPublic.docs) byId.set(d.id, mapDoc(d))
+  return [...byId.values()].sort((a, b) => (a.date || '').localeCompare(b.date || ''))
 }
 
 export type EventInput = {

@@ -206,7 +206,7 @@ export default function MarketingPage({ onNavigate }: Props) {
         description: `${activeSponsors} active`,
       },
       {
-        label: "Sponsor success",
+        label: "Outreach success",
         value: `${sentOutreach > 0 ? Math.round((signedOutreach / sentOutreach) * 100) : 0}%`,
         description: `${signedOutreach} signed of ${sentOutreach} sent`,
       },

@@ -46,6 +46,50 @@ service cloud.firestore {
         && (notes.size() < 5 || notes[4].by == callerUsername());
     }
 
+    // Existing notes retained during an append must remain byte-for-byte equal
+    // so attribution fields cannot be rewritten as part of the same update.
+    function notesPrefixUnchanged(oldNotes, newNotes) {
+      return oldNotes.size() <= 5
+        && (oldNotes.size() < 1 || oldNotes[0] == newNotes[0])
+        && (oldNotes.size() < 2 || oldNotes[1] == newNotes[1])
+        && (oldNotes.size() < 3 || oldNotes[2] == newNotes[2])
+        && (oldNotes.size() < 4 || oldNotes[3] == newNotes[3])
+        && (oldNotes.size() < 5 || oldNotes[4] == newNotes[4]);
+    }
+
+    // A single retained-note delete (array size max 5), with all remaining
+    // entries preserved exactly in order.
+    function oneRetainedNoteDeletedUnchanged(newNotes, oldNotes) {
+      return oldNotes.size() <= 5
+        && newNotes.size() + 1 == oldNotes.size()
+        && (
+          (oldNotes.size() == 1 && newNotes.size() == 0)
+          || (oldNotes.size() == 2
+              && ((newNotes[0] == oldNotes[1]) || (newNotes[0] == oldNotes[0])))
+          || (oldNotes.size() == 3
+              && (
+                (newNotes[0] == oldNotes[1] && newNotes[1] == oldNotes[2])
+                || (newNotes[0] == oldNotes[0] && newNotes[1] == oldNotes[2])
+                || (newNotes[0] == oldNotes[0] && newNotes[1] == oldNotes[1])
+              ))
+          || (oldNotes.size() == 4
+              && (
+                (newNotes[0] == oldNotes[1] && newNotes[1] == oldNotes[2] && newNotes[2] == oldNotes[3])
+                || (newNotes[0] == oldNotes[0] && newNotes[1] == oldNotes[2] && newNotes[2] == oldNotes[3])
+                || (newNotes[0] == oldNotes[0] && newNotes[1] == oldNotes[1] && newNotes[2] == oldNotes[3])
+                || (newNotes[0] == oldNotes[0] && newNotes[1] == oldNotes[1] && newNotes[2] == oldNotes[2])
+              ))
+          || (oldNotes.size() == 5
+              && (
+                (newNotes[0] == oldNotes[1] && newNotes[1] == oldNotes[2] && newNotes[2] == oldNotes[3] && newNotes[3] == oldNotes[4])
+                || (newNotes[0] == oldNotes[0] && newNotes[1] == oldNotes[2] && newNotes[2] == oldNotes[3] && newNotes[3] == oldNotes[4])
+                || (newNotes[0] == oldNotes[0] && newNotes[1] == oldNotes[1] && newNotes[2] == oldNotes[3] && newNotes[3] == oldNotes[4])
+                || (newNotes[0] == oldNotes[0] && newNotes[1] == oldNotes[1] && newNotes[2] == oldNotes[2] && newNotes[3] == oldNotes[4])
+                || (newNotes[0] == oldNotes[0] && newNotes[1] == oldNotes[1] && newNotes[2] == oldNotes[2] && newNotes[3] == oldNotes[3])
+              ))
+        );
+    }
+
     // Team roster membership: the signer has a users document (any department).
     // Google sign-in itself is open, so team-data collections must require this
     // instead of bare isSignedIn(). Rejected users keep only the flows they
@@ -120,7 +164,7 @@ service cloud.firestore {
         userId == (request.auth.token.email == null ? '' : request.auth.token.email).lower()
         || hasAllAccess(userDepartment())
       );
-      allow list: if isTeamMember();
+      allow list: if isSignedIn() && hasAllAccess(userDepartment());
       allow create, update: if isSignedIn() && hasAllAccess(userDepartment());
       allow delete: if false;
     }
@@ -184,8 +228,9 @@ service cloud.firestore {
         && (
           request.resource.data.notes == resource.data.notes
           || (request.resource.data.notes.size() == resource.data.notes.size() + 1
+              && notesPrefixUnchanged(resource.data.notes, request.resource.data.notes)
               && request.resource.data.notes[request.resource.data.notes.size() - 1].by == callerUsername())
-          || request.resource.data.notes.size() < resource.data.notes.size()
+          || oneRetainedNoteDeletedUnchanged(request.resource.data.notes, resource.data.notes)
         );
       allow delete: if isSignedIn() && deptEditsMarketing(userDepartment());
     }

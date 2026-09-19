@@ -3844,7 +3844,7 @@ function GanttOffscreenChips({
               <span
                 aria-hidden
                 className="ring-background absolute -end-px -top-px size-1.5 rounded-full ring-1"
-                style={{ background: chip.color ?? "var(--color-primary)" }}
+                style={{ background: sanitizeGanttColor(chip.color) }}
               />
             </TooltipTrigger>
             <TooltipContent side={chip.side === "start" ? "right" : "left"}>

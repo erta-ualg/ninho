@@ -86,11 +86,9 @@ export default function EventsPage() {
       onSave={async (v, row) => {
         const values = v as unknown as Record<string, unknown>;
         const visibility = values.visibility === "private" ? "private" : "public";
-        const creator = row
-          ? (row as TeamEvent).createdBy
-          : auth.state === "authorized"
-            ? auth.profile.username
-            : "";
+        const creator =
+          (row ? (row as TeamEvent).createdBy : "") ||
+          (auth.state === "authorized" ? auth.profile.username : "");
         const input: EventInput = {
           name: String(values.name ?? ""),
           date: String(values.date ?? ""),

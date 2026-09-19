@@ -66,8 +66,15 @@ export default function UsersRosterPage() {
     auth.state === 'authorized' &&
     (auth.profile.department === 'software' ||
       auth.profile.department === 'teamleader')
+  const canListRoster = showEmail
 
   useEffect(() => {
+    if (!canListRoster) {
+      setUsers([])
+      setError('Roster is currently restricted to Software and Team Leader members.')
+      setLoading(false)
+      return
+    }
     let cancelled = false
     getUsers()
       .then((list) => {
@@ -83,7 +90,7 @@ export default function UsersRosterPage() {
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [canListRoster])
 
   const groups = useMemo(() => {
     const byDept = new Map<string, RosterUser[]>()
@@ -126,6 +133,7 @@ export default function UsersRosterPage() {
       <div role="tablist" className="tabs tabs-box">
         <button
           role="tab"
+          aria-selected={view === 'list'}
           className={'tab ' + (view === 'list' ? 'tab-active' : '')}
           onClick={() => setView('list')}
         >
@@ -133,6 +141,7 @@ export default function UsersRosterPage() {
         </button>
         <button
           role="tab"
+          aria-selected={view === 'grouped'}
           className={'tab ' + (view === 'grouped' ? 'tab-active' : '')}
           onClick={() => setView('grouped')}
         >
