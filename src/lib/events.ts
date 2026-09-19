@@ -1,4 +1,4 @@
-import { addDoc, collection, deleteDoc, doc, getDocs, serverTimestamp, setDoc } from 'firebase/firestore'
+import { addDoc, collection, deleteDoc, doc, getDocs, query, serverTimestamp, setDoc, where } from 'firebase/firestore'
 import { db } from './firebase'
 
 export type EventStatus = 'planned' | 'confirmed' | 'done'
@@ -13,6 +13,9 @@ export interface TeamEvent {
   expectedAttendees: number
   status: EventStatus
   notes: string
+  audience: string[]
+  visibility: EventVisibility
+  createdBy: string
   createdAt: Date
 }
 
@@ -21,6 +24,21 @@ const COLLECTION = 'events'
 export const EVENT_STATUSES: EventStatus[] = ['planned', 'confirmed', 'done']
 
 export const EVENT_TYPES = ['Demo', 'Sponsor day', 'Competition', 'Workshop', 'Recruitment', 'Other']
+
+export const EVENT_VISIBILITIES = ['public', 'private']
+
+export type EventVisibility = (typeof EVENT_VISIBILITIES)[number]
+
+export type EventViewer = {
+  department: string
+  username: string
+}
+
+export function eventAudience(visibility: EventVisibility, createdBy: string): string[] {
+  return visibility === 'private'
+    ? ['management', 'teamleader', 'software', createdBy]
+    : ['public']
+}
 
 function toDate(value: unknown): Date {
   if (value instanceof Date) return value
@@ -48,12 +66,26 @@ function mapDoc(d: { id: string; data: () => Record<string, unknown> }): TeamEve
     expectedAttendees: toFiniteNumber(data.expectedAttendees),
     status: (data.status as EventStatus) ?? 'planned',
     notes: typeof data.notes === 'string' ? data.notes : '',
+    audience: Array.isArray(data.audience)
+      ? (data.audience as unknown[]).filter((v): v is string => typeof v === 'string')
+      : ['public'],
+    visibility: Array.isArray(data.audience)
+      ? (data.audience as unknown[]).includes('public')
+        ? 'public'
+        : 'private'
+      : 'public',
+    createdBy: typeof data.createdBy === 'string' ? data.createdBy : '',
     createdAt: toDate(data.createdAt),
   }
 }
 
-export async function getEvents(): Promise<TeamEvent[]> {
-  const snap = await getDocs(collection(db, COLLECTION))
+export async function getEvents(viewer: EventViewer): Promise<TeamEvent[]> {
+  const snap = await getDocs(
+    query(
+      collection(db, COLLECTION),
+      where('audience', 'array-contains-any', ['public', viewer.department, viewer.username]),
+    ),
+  )
   return snap.docs.map(mapDoc).sort((a, b) => (a.date || '').localeCompare(b.date || ''))
 }
 
@@ -66,6 +98,8 @@ export type EventInput = {
   expectedAttendees: number
   status: EventStatus
   notes: string
+  audience: string[]
+  createdBy: string
 }
 
 export async function addEvent(input: EventInput): Promise<void> {
