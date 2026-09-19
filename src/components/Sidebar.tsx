@@ -104,6 +104,94 @@ function Sidebar({
             </button>
           </li>
 
+          <li className="rounded-box">
+            <details open={page.startsWith("deps-")}>
+              <summary className="transition-all duration-200">
+                <BoxIcon /> Departments
+              </summary>
+              <ul>
+                <li
+                  className={
+                    "rounded-box " +
+                    (page === "deps-cha6aero" ? "menu-active" : "")
+                  }
+                >
+                  <button
+                    className="transition-all duration-200"
+                    onClick={() => onNavigate("deps-cha6aero")}
+                  >
+                    Chassis/Aero
+                  </button>
+                </li>
+                <li
+                  className={
+                    "rounded-box " +
+                    (page === "deps-powtelec" ? "menu-active" : "")
+                  }
+                >
+                  <button
+                    className="transition-all duration-200"
+                    onClick={() => onNavigate("deps-powtelec")}
+                  >
+                    PowT/Elec
+                  </button>
+                </li>
+                <li
+                  className={
+                    "rounded-box " +
+                    (page === "deps-software" ? "menu-active" : "")
+                  }
+                >
+                  <button
+                    className="transition-all duration-200"
+                    onClick={() => onNavigate("deps-software")}
+                  >
+                    Software
+                  </button>
+                </li>
+                <li
+                  className={
+                    "rounded-box " +
+                    (page === "deps-dynamics" ? "menu-active" : "")
+                  }
+                >
+                  <button
+                    className="transition-all duration-200"
+                    onClick={() => onNavigate("deps-dynamics")}
+                  >
+                    Dynamics
+                  </button>
+                </li>
+                <li
+                  className={
+                    "rounded-box " +
+                    (page === "deps-marketing" ? "menu-active" : "")
+                  }
+                >
+                  <button
+                    className="transition-all duration-200"
+                    onClick={() => onNavigate("deps-marketing")}
+                  >
+                    Marketing
+                  </button>
+                </li>
+                <li
+                  className={
+                    "rounded-box " +
+                    (page === "deps-management" ? "menu-active" : "")
+                  }
+                >
+                  <button
+                    className="transition-all duration-200"
+                    onClick={() => onNavigate("deps-management")}
+                  >
+                    Management
+                  </button>
+                </li>
+              </ul>
+            </details>
+          </li>
+
           <li className="eyebrow-light px-2 pb-1 pt-4">ENGINEERING</li>
 
           <li
@@ -114,6 +202,19 @@ function Sidebar({
               onClick={() => onNavigate("car")}
             >
               <CarIcon /> Car
+            </button>
+          </li>
+
+          <li
+            className={
+              "rounded-box " + (page === "commits" ? "menu-active" : "")
+            }
+          >
+            <button
+              className="transition-all duration-200"
+              onClick={() => onNavigate("commits")}
+            >
+              <CommitIcon /> Commits
             </button>
           </li>
 
@@ -255,97 +356,7 @@ function Sidebar({
             </button>
           </li>
 
-          <li className="eyebrow-light px-2 pb-1 pt-4">DEPARTMENTS</li>
-
-          <li className="rounded-box">
-            <details open={page.startsWith("deps-")}>
-              <summary className="transition-all duration-200">
-                <BoxIcon /> Departments
-              </summary>
-              <ul>
-                <li
-                  className={
-                    "rounded-box " +
-                    (page === "deps-cha6aero" ? "menu-active" : "")
-                  }
-                >
-                  <button
-                    className="transition-all duration-200"
-                    onClick={() => onNavigate("deps-cha6aero")}
-                  >
-                    Chassis/Aero
-                  </button>
-                </li>
-                <li
-                  className={
-                    "rounded-box " +
-                    (page === "deps-powtelec" ? "menu-active" : "")
-                  }
-                >
-                  <button
-                    className="transition-all duration-200"
-                    onClick={() => onNavigate("deps-powtelec")}
-                  >
-                    PowT/Elec
-                  </button>
-                </li>
-                <li
-                  className={
-                    "rounded-box " +
-                    (page === "deps-software" ? "menu-active" : "")
-                  }
-                >
-                  <button
-                    className="transition-all duration-200"
-                    onClick={() => onNavigate("deps-software")}
-                  >
-                    Software
-                  </button>
-                </li>
-                <li
-                  className={
-                    "rounded-box " +
-                    (page === "deps-dynamics" ? "menu-active" : "")
-                  }
-                >
-                  <button
-                    className="transition-all duration-200"
-                    onClick={() => onNavigate("deps-dynamics")}
-                  >
-                    Dynamics
-                  </button>
-                </li>
-                <li
-                  className={
-                    "rounded-box " +
-                    (page === "deps-marketing" ? "menu-active" : "")
-                  }
-                >
-                  <button
-                    className="transition-all duration-200"
-                    onClick={() => onNavigate("deps-marketing")}
-                  >
-                    Marketing
-                  </button>
-                </li>
-                <li
-                  className={
-                    "rounded-box " +
-                    (page === "deps-management" ? "menu-active" : "")
-                  }
-                >
-                  <button
-                    className="transition-all duration-200"
-                    onClick={() => onNavigate("deps-management")}
-                  >
-                    Management
-                  </button>
-                </li>
-              </ul>
-            </details>
-          </li>
-
-          <li className="eyebrow-light px-2 pb-1 pt-4">OUTREACH</li>
+          <li className="eyebrow-light px-2 pb-1 pt-4">PUBLIC RELATIONS</li>
 
           <li className="rounded-box">
             <details open={page.startsWith("sponsors-")}>
@@ -458,19 +469,6 @@ function Sidebar({
           </li>
 
           <li className="eyebrow-light px-2 pb-1 pt-4">ADMIN</li>
-
-          <li
-            className={
-              "rounded-box " + (page === "commits" ? "menu-active" : "")
-            }
-          >
-            <button
-              className="transition-all duration-200"
-              onClick={() => onNavigate("commits")}
-            >
-              <CommitIcon /> Commits
-            </button>
-          </li>
 
           <li
             className={"rounded-box " + (page === "about" ? "menu-active" : "")}
