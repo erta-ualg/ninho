@@ -179,6 +179,29 @@
 	);
 }
 
+/* Sidebar scrollbar: slim, blends into the dark panel, azure thumb on hover */
+.drawer-side {
+	scrollbar-width: thin;
+	scrollbar-color: color-mix(in oklab, var(--color-primary) 45%, transparent) transparent;
+}
+
+.drawer-side::-webkit-scrollbar {
+	width: 6px;
+}
+
+.drawer-side::-webkit-scrollbar-track {
+	background: transparent;
+}
+
+.drawer-side::-webkit-scrollbar-thumb {
+	background: color-mix(in oklab, var(--color-primary) 45%, transparent);
+	border-radius: 9999px;
+}
+
+.drawer-side::-webkit-scrollbar-thumb:hover {
+	background: var(--color-primary);
+}
+
 /* Sponsor tiers use material colors rather than the generic theme palette. */
 .tier-bronze {
 	background-color: #cd7f32;
