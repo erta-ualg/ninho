@@ -22,6 +22,7 @@ type Props<T extends Row> = {
   empty: Record<string, string | number>;
   getSearchText: (row: T) => string;
   formatCell?: (row: T, key: string) => ReactNode;
+  header?: ReactNode;
   onSave: (values: Record<string, string | number>, row?: T) => Promise<void>;
   onDelete: (row: T) => Promise<void>;
 };
@@ -37,6 +38,7 @@ export default function MarketingListPage<T extends Row>({
   empty,
   getSearchText,
   formatCell,
+  header,
   onSave,
   onDelete,
 }: Props<T>) {
@@ -105,6 +107,7 @@ export default function MarketingListPage<T extends Row>({
           <span>{error}</span>
         </div>
       )}
+      {header}
       <div className="card overflow-hidden rounded-box border border-base-300 bg-base-100">
         <div className="card-body">
           <div className="flex flex-wrap items-center justify-between gap-3">

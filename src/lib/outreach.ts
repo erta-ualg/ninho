@@ -2,6 +2,7 @@ import { addDoc, collection, deleteDoc, doc, getDocs, serverTimestamp, setDoc } 
 import { db } from './firebase'
 
 export type OutreachStage = 'lead' | 'contacted' | 'contact_again' | 'signed' | 'closed' | 'lost'
+export type OutreachOutcome = 'waiting' | 'rejected' | 'ignored' | 'signed'
 
 export interface OutreachItem {
   id: string
@@ -16,12 +17,14 @@ export interface OutreachItem {
   notes: string
   region: string
   category: string
+  outcome: OutreachOutcome
   createdAt: Date
 }
 
 const COLLECTION = 'outreach'
 
 export const OUTREACH_STAGES: OutreachStage[] = ['lead', 'contacted', 'contact_again', 'signed', 'closed', 'lost']
+export const OUTREACH_OUTCOMES: OutreachOutcome[] = ['waiting', 'rejected', 'ignored', 'signed']
 
 function toDate(value: unknown): Date {
   if (value instanceof Date) return value
@@ -46,6 +49,7 @@ function mapDoc(d: { id: string; data: () => Record<string, unknown> }): Outreac
     notes: typeof data.notes === 'string' ? data.notes : '',
     region: typeof data.region === 'string' ? data.region : '',
     category: typeof data.category === 'string' ? data.category : '',
+    outcome: (data.outcome as OutreachOutcome) ?? 'waiting',
     createdAt: toDate(data.createdAt),
   }
 }
@@ -67,6 +71,7 @@ export type OutreachInput = {
   notes: string
   region: string
   category: string
+  outcome: OutreachOutcome
 }
 
 export async function addOutreach(input: OutreachInput): Promise<void> {

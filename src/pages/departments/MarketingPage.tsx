@@ -156,7 +156,7 @@ export default function MarketingPage({ onNavigate }: Props) {
 
   const stats = useMemo(() => {
     const openOutreach = outreach.filter((item) =>
-      ["lead", "contacted", "meeting"].includes(item.stage),
+      ["lead", "contacted", "contact_again"].includes(item.stage),
     ).length;
     const scheduledContent = content.filter(
       (item) => item.status === "scheduled",
@@ -171,6 +171,12 @@ export default function MarketingPage({ onNavigate }: Props) {
     ).length;
     const activeSponsors = sponsors.filter(
       (item) => item.status === "active",
+    ).length;
+    const sentOutreach = outreach.filter(
+      (item) => item.stage !== "lead",
+    ).length;
+    const signedOutreach = outreach.filter(
+      (item) => item.outcome === "signed",
     ).length;
     return [
       {
@@ -198,6 +204,11 @@ export default function MarketingPage({ onNavigate }: Props) {
         label: "Sponsors",
         value: sponsors.length,
         description: `${activeSponsors} active`,
+      },
+      {
+        label: "Sponsor success",
+        value: `${sentOutreach > 0 ? Math.round((signedOutreach / sentOutreach) * 100) : 0}%`,
+        description: `${signedOutreach} signed of ${sentOutreach} sent`,
       },
     ];
   }, [applications, content, events, mediaAssets, outreach, sponsors]);
