@@ -200,7 +200,7 @@ export default function DepartmentPage({
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <h1 className="text-3xl font-semibold">{title}</h1>
         <div className="badge badge-outline badge-info">Department</div>
-        <span className="text-sm text-base-content/60">{subtitle}</span>
+        <span className="text-sm italic text-base-content/50">{subtitle}</span>
       </div>
 
       <div className="grid gap-6 xl:grid-cols-[1fr_360px]">

@@ -68,6 +68,7 @@ export default function ComparePage() {
     return (
       <div className="max-w-full space-y-6">
         <h1 className="text-3xl font-bold">Theoretical vs Real</h1>
+        <p className="text-sm italic text-base-content/50">Side-by-side config comparison.</p>
         <p className="text-sm text-base-content/70">Loading comparison…</p>
       </div>
     )
@@ -77,6 +78,7 @@ export default function ComparePage() {
     return (
       <div className="max-w-full space-y-6">
         <h1 className="text-3xl font-bold">Theoretical vs Real</h1>
+        <p className="text-sm italic text-base-content/50">Side-by-side config comparison.</p>
         <div className="alert alert-error">
           <span>Failed to load configs: {error}</span>
         </div>
@@ -97,6 +99,9 @@ export default function ComparePage() {
           <div className="badge badge-outline badge-info">Compare</div>
         </div>
       </div>
+      <p className="text-sm italic text-base-content/50">
+        Side-by-side config comparison.
+      </p>
 
       <div className="flex flex-wrap gap-2 text-sm text-base-content/70">
         <span className="badge badge-outline badge-neutral font-mono">

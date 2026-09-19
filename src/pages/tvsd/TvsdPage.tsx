@@ -228,6 +228,7 @@ export default function TvsdPage() {
           <h1 className="text-3xl font-bold">TVSD</h1>
           <div className="badge badge-outline badge-success">Technical Vehicle System Documentation</div>
         </div>
+        <p className="text-sm italic text-base-content/50">Vehicle technical specifications document.</p>
         <div className="card bg-base-100 border border-base-300 rounded-box">
           <div className="card-body">
             <span className="loading loading-spinner loading-md" />
@@ -242,6 +243,7 @@ export default function TvsdPage() {
     return (
       <div className="max-w-full space-y-6">
         <h1 className="text-3xl font-bold">TVSD</h1>
+        <p className="text-sm italic text-base-content/50">Vehicle technical specifications document.</p>
         <div className="alert alert-error">
           <span>Failed to load TVSD: {error}</span>
         </div>
@@ -261,6 +263,7 @@ export default function TvsdPage() {
             <h1 className="text-3xl font-bold">{tvsd.name}</h1>
             <div className="badge badge-outline badge-success">TVSD</div>
           </div>
+          <p className="text-sm italic text-base-content/50">Vehicle technical specifications document.</p>
           <button className="btn btn-primary btn-sm" onClick={startEditing}>
             Edit
           </button>
@@ -406,6 +409,7 @@ export default function TvsdPage() {
           <h1 className="text-3xl font-bold">{tvsd.name}</h1>
           <div className="badge badge-outline badge-success">TVSD</div>
         </div>
+        <p className="text-sm italic text-base-content/50">Vehicle technical specifications document.</p>
         <div className="flex items-center gap-2">
           <button className="btn btn-primary btn-sm" onClick={() => void save()} disabled={saving}>
             {saving && <span className="loading loading-spinner loading-xs" />}

@@ -58,6 +58,9 @@ export default function SponsorsOverviewPage({ onNavigate }: Props) {
           <div className="hazard-stripes h-6 w-10 shrink-0" aria-hidden />
           <h1 className="text-3xl font-semibold">Sponsors</h1>
         </div>
+        <p className="text-sm italic text-base-content/50">
+          Partners, budget, and sponsor tools.
+        </p>
         {editable && (
           <button className="btn btn-primary btn-sm" onClick={() => setAdding(true)}>
             Add sponsor

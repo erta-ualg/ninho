@@ -56,6 +56,9 @@ export default function SponsorsRosterPage() {
           <div className="hazard-stripes h-6 w-10 shrink-0" aria-hidden />
           <h1 className="text-3xl font-semibold">Sponsor roster</h1>
         </div>
+        <p className="text-sm italic text-base-content/50">
+          Full directory of sponsors and their details.
+        </p>
         {editable && (
           <button
             className="btn btn-primary btn-sm"

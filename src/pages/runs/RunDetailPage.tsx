@@ -62,6 +62,7 @@ export default function RunDetailPage({ runId, onNavigate }: Props) {
     return (
       <div className="max-w-full space-y-4">
         <h1 className="text-3xl font-semibold">Test run</h1>
+        <p className="text-sm italic text-base-content/50">A single test session's data and notes.</p>
         <div className="card bg-base-100 border border-base-300 rounded-box">
           <div className="card-body">
             <span className="loading loading-spinner loading-md" />
@@ -76,6 +77,7 @@ export default function RunDetailPage({ runId, onNavigate }: Props) {
     return (
       <div className="max-w-full space-y-4">
         <h1 className="text-3xl font-semibold">Test run</h1>
+        <p className="text-sm italic text-base-content/50">A single test session's data and notes.</p>
         <div className="card bg-base-100 border border-base-300 rounded-box">
           <div className="card-body">
             <p className="text-base-content/60">Run not found. It may have been deleted.</p>
@@ -101,6 +103,7 @@ export default function RunDetailPage({ runId, onNavigate }: Props) {
           <h1 className="text-3xl font-semibold">Test run</h1>
           <div className={`badge ${statusStyles[run.status]}`}>{run.status}</div>
         </div>
+        <p className="text-sm italic text-base-content/50">A single test session's data and notes.</p>
         <div className="flex items-center gap-2">
           {safeHref(run.telemetryUrl) && (
             <a className="btn btn-outline btn-sm" href={safeHref(run.telemetryUrl)} target="_blank" rel="noreferrer">

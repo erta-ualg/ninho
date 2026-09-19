@@ -69,6 +69,7 @@ function TestRunsPage({ onNavigate }: { onNavigate: (page: string) => void }) {
           <h1 className="text-3xl font-semibold">Test Runs</h1>
           <div className="badge badge-outline badge-info">{loading ? '—' : runs.length} runs</div>
         </div>
+        <p className="text-sm italic text-base-content/50">Car test sessions and telemetry.</p>
         <button className="btn btn-primary btn-sm" onClick={() => setAdding(true)}>
           Add run
         </button>

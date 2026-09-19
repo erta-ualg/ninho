@@ -6,6 +6,8 @@ export default function HistoryPage() {
         <div className="badge badge-outline badge-info">Activity</div>
       </div>
 
+      <p className="text-sm italic text-base-content/50">Project activity feed, approvals, and structural changes.</p>
+
       <p className="max-w-2xl text-base-content/70">
         This page will hold the project activity feed, approvals, and recent structural changes.
       </p>

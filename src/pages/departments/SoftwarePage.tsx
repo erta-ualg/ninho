@@ -233,7 +233,7 @@ export default function SoftwarePage({
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <h1 className="text-3xl font-semibold">Software & IT</h1>
         <div className="badge badge-outline badge-info">Department</div>
-        <span className="text-sm text-base-content/60">
+        <span className="text-sm italic text-base-content/50">
           Dashboards, data tools, telemetry pipelines, and automation work sit
           in this lane.
         </span>

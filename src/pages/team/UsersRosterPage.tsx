@@ -117,6 +117,9 @@ export default function UsersRosterPage() {
           <h1 className="text-3xl font-semibold">Team roster</h1>
         </div>
       </div>
+      <p className="text-sm italic text-base-content/50">
+        Everyone on the team and their department.
+      </p>
 
       <div role="tablist" className="tabs tabs-box">
         <button
@@ -131,7 +134,7 @@ export default function UsersRosterPage() {
           className={'tab ' + (view === 'grouped' ? 'tab-active' : '')}
           onClick={() => setView('grouped')}
         >
-          Grouped
+          Departments
         </button>
       </div>
 

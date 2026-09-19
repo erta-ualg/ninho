@@ -67,6 +67,9 @@ export default function WhiteboardPage() {
           {statusLabel}
         </span>
       </div>
+      <p className="text-sm italic text-base-content/50">
+        Shared live notes for the whole team.
+      </p>
       <textarea
         className="textarea textarea-bordered h-[calc(100dvh-9rem)] w-full resize-none font-mono leading-relaxed"
         placeholder="Write anything — notes, links, decisions. Saved live for the whole team."

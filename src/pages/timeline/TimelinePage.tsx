@@ -275,6 +275,9 @@ export default function TimelinePage({
           {loadingReports ? "—" : `${reports.length} reports`}
         </div>
       </div>
+      <p className="mb-6 text-sm italic text-base-content/50">
+        Scheduled work and progress across the team.
+      </p>
 
       <div className="overflow-hidden rounded-box border border-base-300 bg-base-100">
         <Gantt

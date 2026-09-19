@@ -49,6 +49,9 @@ export default function TodoPage() {
         <div className="hazard-stripes h-6 w-10 shrink-0" aria-hidden />
         <h1 className="text-3xl font-semibold">TODO</h1>
       </div>
+      <p className="text-sm italic text-base-content/50">
+        Every department's open tasks in one place.
+      </p>
 
       {error ? (
         <div className="alert alert-error py-2 text-sm">

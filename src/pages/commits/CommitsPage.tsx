@@ -8,6 +8,7 @@ function CommitsPage() {
 					47 commits
 				</div>
 			</div>
+			<p className="text-sm italic text-base-content/50">Recent commits to the team repositories.</p>
 
 			<div className="card bg-base-100 border border-base-300 rounded-box mb-6">
 				<div className="card-body">

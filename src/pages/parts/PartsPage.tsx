@@ -118,6 +118,7 @@ export default function PartsPage({ page, onNavigate }: PartsPageProps) {
     return (
       <div className="max-w-full space-y-4">
         <h1 className="text-3xl font-bold">Parts</h1>
+        <p className="text-sm italic text-base-content/50">FS26 bill of materials, storage, and decommissioned parts.</p>
         <div className="card bg-base-100 border border-base-300 rounded-box">
           <div className="card-body">
             <span className="loading loading-spinner loading-md" />
@@ -134,6 +135,7 @@ export default function PartsPage({ page, onNavigate }: PartsPageProps) {
     return (
       <div className="max-w-full space-y-4">
         <h1 className="text-3xl font-bold">Parts</h1>
+        <p className="text-sm italic text-base-content/50">FS26 bill of materials, storage, and decommissioned parts.</p>
         <div className="alert alert-error">
           <span>Failed to load parts: {error}</span>
         </div>
@@ -150,6 +152,9 @@ export default function PartsPage({ page, onNavigate }: PartsPageProps) {
             {parts.length} total
           </div>
         </div>
+        <p className="text-sm italic text-base-content/50">
+          FS26 bill of materials, storage, and decommissioned parts.
+        </p>
         <button
           className="btn btn-primary btn-sm"
           onClick={() => setAdding(true)}

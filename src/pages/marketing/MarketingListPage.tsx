@@ -85,7 +85,7 @@ export default function MarketingListPage<T extends Row>({
           <div className="hazard-stripes h-6 w-10 shrink-0" aria-hidden />
           <div>
             <h1 className="text-3xl font-semibold">{title}</h1>
-            <p className="text-sm text-base-content/60">{description}</p>
+            <p className="text-sm italic text-base-content/50">{description}</p>
           </div>
         </div>
         {editable && (

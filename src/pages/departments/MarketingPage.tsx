@@ -207,7 +207,7 @@ export default function MarketingPage({ onNavigate }: Props) {
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <h1 className="text-3xl font-semibold">Marketing</h1>
         <div className="badge badge-outline badge-info">Department</div>
-        <span className="text-sm text-base-content/60">
+        <span className="text-sm italic text-base-content/50">
           Outreach, sponsorships, socials, and team visibility work live here.
         </span>
       </div>
