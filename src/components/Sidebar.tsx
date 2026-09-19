@@ -100,7 +100,7 @@ function Sidebar({
               className="transition-all duration-200"
               onClick={() => onNavigate("whiteboard")}
             >
-              <UsersIcon /> Whiteboard
+              <PencilIcon /> Whiteboard
             </button>
           </li>
 
@@ -819,6 +819,24 @@ function TodoIcon() {
       <rect x="3" y="4" width="18" height="18" rx="2" />
       <path d="M3 9h18" />
       <path d="M9 4v5" />
+    </svg>
+  );
+}
+
+function PencilIcon() {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      strokeLinejoin="round"
+      strokeLinecap="round"
+      strokeWidth="2"
+      fill="none"
+      stroke="currentColor"
+      className="size-4"
+    >
+      <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
+      <path d="m15 5 4 4" />
     </svg>
   );
 }
