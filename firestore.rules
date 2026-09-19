@@ -114,7 +114,12 @@ service cloud.firestore {
     // creates/updates restricted to all-access; no deletes)
     // ---------------------------------------------------------------
     match /users/{userId} {
-      allow get: if isSignedIn() && userId == (request.auth.token.email == null ? '' : request.auth.token.email).lower();
+      // Own-doc get for login lookup; all-access users may read any user doc
+      // (approval flow checks whether an applicant already has an account).
+      allow get: if isSignedIn() && (
+        userId == (request.auth.token.email == null ? '' : request.auth.token.email).lower()
+        || hasAllAccess(userDepartment())
+      );
       allow list: if isTeamMember();
       allow create, update: if isSignedIn() && hasAllAccess(userDepartment());
       allow delete: if false;
