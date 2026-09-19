@@ -27,10 +27,12 @@ const empty: SponsorInput = {
   contactEmail: "",
   contactPhone: "",
   committed: 0,
-  received: 0,
   contribution: "",
   partnershipStart: "",
   partnershipEnd: "",
+  responsible: "",
+  lastInstagramPost: "",
+  lastLinkedinPost: "",
 };
 
 export default function SponsorFormModal({ sponsor, onClose, onSaved }: Props) {
@@ -48,10 +50,12 @@ export default function SponsorFormModal({ sponsor, onClose, onSaved }: Props) {
           contactEmail: sponsor.contactEmail,
           contactPhone: sponsor.contactPhone,
           committed: sponsor.committed,
-          received: sponsor.received,
           contribution: sponsor.contribution,
           partnershipStart: sponsor.partnershipStart,
           partnershipEnd: sponsor.partnershipEnd,
+          responsible: sponsor.responsible,
+          lastInstagramPost: sponsor.lastInstagramPost,
+          lastLinkedinPost: sponsor.lastLinkedinPost,
         }
       : { ...empty },
   );
@@ -246,25 +250,45 @@ export default function SponsorFormModal({ sponsor, onClose, onSaved }: Props) {
             </div>
           </div>
 
+          <div>
+            <label className="label text-sm pb-1">Budget (€)</label>
+            <input
+              type="number"
+              min={0}
+              value={form.committed}
+              onChange={(e) => set("committed", Number(e.target.value))}
+              className="input input-bordered input-sm w-full font-mono"
+            />
+          </div>
+
+          <div>
+            <label className="label text-sm pb-1">Responsible</label>
+            <input
+              type="text"
+              value={form.responsible}
+              onChange={(e) => set("responsible", e.target.value)}
+              placeholder="e.g. BrunoFernandes"
+              className="input input-bordered input-sm w-full"
+            />
+          </div>
+
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="label text-sm pb-1">Committed (€)</label>
+              <label className="label text-sm pb-1">Last Instagram post</label>
               <input
-                type="number"
-                min={0}
-                value={form.committed}
-                onChange={(e) => set("committed", Number(e.target.value))}
-                className="input input-bordered input-sm w-full font-mono"
+                type="date"
+                value={form.lastInstagramPost}
+                onChange={(e) => set("lastInstagramPost", e.target.value)}
+                className="input input-bordered input-sm w-full"
               />
             </div>
             <div>
-              <label className="label text-sm pb-1">Received (€)</label>
+              <label className="label text-sm pb-1">Last LinkedIn post</label>
               <input
-                type="number"
-                min={0}
-                value={form.received}
-                onChange={(e) => set("received", Number(e.target.value))}
-                className="input input-bordered input-sm w-full font-mono"
+                type="date"
+                value={form.lastLinkedinPost}
+                onChange={(e) => set("lastLinkedinPost", e.target.value)}
+                className="input input-bordered input-sm w-full"
               />
             </div>
           </div>

@@ -225,7 +225,10 @@ export default function TvsdPage() {
     return (
       <div className="max-w-full space-y-6">
         <div className="flex items-center gap-3">
-          <h1 className="text-3xl font-bold">TVSD</h1>
+          <div>
+            <h1 className="text-3xl font-bold">TVSD</h1>
+            <p className="text-sm italic text-base-content/50">Vehicle technical specifications document.</p>
+          </div>
           <div className="badge badge-outline badge-success">Technical Vehicle System Documentation</div>
         </div>
         <div className="card bg-base-100 border border-base-300 rounded-box">
@@ -241,7 +244,10 @@ export default function TvsdPage() {
   if (error || !tvsd) {
     return (
       <div className="max-w-full space-y-6">
-        <h1 className="text-3xl font-bold">TVSD</h1>
+        <div>
+          <h1 className="text-3xl font-bold">TVSD</h1>
+          <p className="text-sm italic text-base-content/50">Vehicle technical specifications document.</p>
+        </div>
         <div className="alert alert-error">
           <span>Failed to load TVSD: {error}</span>
         </div>
@@ -258,7 +264,10 @@ export default function TvsdPage() {
       <div className="max-w-full space-y-6">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
           <div className="flex items-center gap-3">
-            <h1 className="text-3xl font-bold">{tvsd.name}</h1>
+            <div>
+              <h1 className="text-3xl font-bold">{tvsd.name}</h1>
+              <p className="text-sm italic text-base-content/50">Vehicle technical specifications document.</p>
+            </div>
             <div className="badge badge-outline badge-success">TVSD</div>
           </div>
           <button className="btn btn-primary btn-sm" onClick={startEditing}>
@@ -403,7 +412,10 @@ export default function TvsdPage() {
     <div className="max-w-full space-y-6">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <div className="flex items-center gap-3">
-          <h1 className="text-3xl font-bold">{tvsd.name}</h1>
+          <div>
+            <h1 className="text-3xl font-bold">{tvsd.name}</h1>
+            <p className="text-sm italic text-base-content/50">Vehicle technical specifications document.</p>
+          </div>
           <div className="badge badge-outline badge-success">TVSD</div>
         </div>
         <div className="flex items-center gap-2">

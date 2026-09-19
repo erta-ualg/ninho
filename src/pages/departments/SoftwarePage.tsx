@@ -14,6 +14,7 @@ import { getTestRuns, type TestRun } from "../../lib/testRuns";
 import { deleteRepo, getRepos, type Repo } from "../../lib/repos";
 import { getParts, type Part } from "../../lib/parts";
 import { SOFTWARE_REPORT_AREAS } from "../../lib/reportDefinitions";
+import { safeHref } from "../../lib/url";
 
 const PAGE_KEY = "deps-software";
 
@@ -232,7 +233,7 @@ export default function SoftwarePage({
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <h1 className="text-3xl font-semibold">Software & IT</h1>
         <div className="badge badge-outline badge-info">Department</div>
-        <span className="text-sm text-base-content/60">
+        <span className="text-sm italic text-base-content/50">
           Dashboards, data tools, telemetry pipelines, and automation work sit
           in this lane.
         </span>
@@ -403,7 +404,7 @@ export default function SoftwarePage({
                       <div className="min-w-0">
                         <a
                           className="link link-primary font-medium"
-                          href={repo.url}
+                          href={safeHref(repo.url)}
                           target="_blank"
                           rel="noreferrer"
                         >

@@ -165,7 +165,10 @@ export default function ConfigPage({ page }: ConfigPageProps) {
     return (
       <div className="max-w-full space-y-6">
         <div className="flex items-center gap-3">
-          <h1 className="text-3xl font-bold">{ownName}</h1>
+          <div>
+            <h1 className="text-3xl font-bold">{ownName}</h1>
+            <p className="text-sm italic text-base-content/50">Car configuration parameters.</p>
+          </div>
           <div className="badge badge-outline badge-success">Config</div>
         </div>
         <div className="card bg-base-100 border border-base-300 rounded-box">
@@ -181,7 +184,10 @@ export default function ConfigPage({ page }: ConfigPageProps) {
   if (error || !config) {
     return (
       <div className="max-w-full space-y-6">
-        <h1 className="text-3xl font-bold">{ownName}</h1>
+        <div>
+          <h1 className="text-3xl font-bold">{ownName}</h1>
+          <p className="text-sm italic text-base-content/50">Car configuration parameters.</p>
+        </div>
         <div className="alert alert-error">
           <span>Failed to load config: {error}</span>
         </div>
@@ -198,7 +204,10 @@ export default function ConfigPage({ page }: ConfigPageProps) {
       <div className="max-w-full space-y-6">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
           <div className="flex items-center gap-3">
-            <h1 className="text-3xl font-bold">{config.name}</h1>
+            <div>
+              <h1 className="text-3xl font-bold">{config.name}</h1>
+              <p className="text-sm italic text-base-content/50">Car configuration parameters.</p>
+            </div>
             <div className="badge badge-outline badge-success">Config</div>
           </div>
           <button className="btn btn-primary btn-sm" onClick={startEditing}>
@@ -328,7 +337,10 @@ export default function ConfigPage({ page }: ConfigPageProps) {
     <div className="max-w-full space-y-6">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <div className="flex items-center gap-3">
-          <h1 className="text-3xl font-bold">{config.name}</h1>
+          <div>
+            <h1 className="text-3xl font-bold">{config.name}</h1>
+            <p className="text-sm italic text-base-content/50">Car configuration parameters.</p>
+          </div>
           <div className="badge badge-outline badge-success">Config</div>
         </div>
         <div className="flex items-center gap-2">

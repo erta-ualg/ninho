@@ -269,7 +269,12 @@ export default function TimelinePage({
   return (
     <div className="max-w-full">
       <div className="mb-6 flex items-center gap-3">
-        <h1 className="text-3xl font-bold">Timeline</h1>
+        <div>
+          <h1 className="text-3xl font-bold">Timeline</h1>
+          <p className="text-sm italic text-base-content/50">
+            Scheduled work and progress across the team.
+          </p>
+        </div>
         <div className="badge badge-outline badge-info gap-1">
           <span className="size-2 animate-pulse rounded-full bg-info" />
           {loadingReports ? "—" : `${reports.length} reports`}

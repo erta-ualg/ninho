@@ -43,6 +43,8 @@ function Sidebar({
         </div>
         <div className="mx-3 h-px bg-base-300" />
         <ul className="menu w-full grow px-2 pt-2">
+          <li className="eyebrow-light px-2 pb-1 pt-4">HOME &amp; TEAM</li>
+
           <li
             className={"rounded-box " + (page === "home" ? "menu-active" : "")}
           >
@@ -55,13 +57,50 @@ function Sidebar({
           </li>
 
           <li
-            className={"rounded-box " + (page === "car" ? "menu-active" : "")}
+            className={"rounded-box " + (page === "todo" ? "menu-active" : "")}
           >
             <button
               className="transition-all duration-200"
-              onClick={() => onNavigate("car")}
+              onClick={() => onNavigate("todo")}
             >
-              <CarIcon /> Car
+              <TodoIcon /> TODO
+            </button>
+          </li>
+
+          <li
+            className={"rounded-box " + (page === "timeline" ? "menu-active" : "")}
+          >
+            <button
+              className="transition-all duration-200"
+              onClick={() => onNavigate("timeline")}
+            >
+              <TimelineIcon /> Timeline
+            </button>
+          </li>
+
+          <li
+            className={
+              "rounded-box " + (page === "users-roster" ? "menu-active" : "")
+            }
+          >
+            <button
+              className="transition-all duration-200"
+              onClick={() => onNavigate("users-roster")}
+            >
+              <UsersIcon /> Users
+            </button>
+          </li>
+
+          <li
+            className={
+              "rounded-box " + (page === "whiteboard" ? "menu-active" : "")
+            }
+          >
+            <button
+              className="transition-all duration-200"
+              onClick={() => onNavigate("whiteboard")}
+            >
+              <PencilIcon /> Whiteboard
             </button>
           </li>
 
@@ -153,6 +192,19 @@ function Sidebar({
             </details>
           </li>
 
+          <li className="eyebrow-light px-2 pb-1 pt-4">ENGINEERING</li>
+
+          <li
+            className={"rounded-box " + (page === "car" ? "menu-active" : "")}
+          >
+            <button
+              className="transition-all duration-200"
+              onClick={() => onNavigate("car")}
+            >
+              <CarIcon /> Car
+            </button>
+          </li>
+
           <li
             className={
               "rounded-box " + (page === "commits" ? "menu-active" : "")
@@ -163,35 +215,6 @@ function Sidebar({
               onClick={() => onNavigate("commits")}
             >
               <CommitIcon /> Commits
-            </button>
-          </li>
-
-          <li
-            className={
-              "rounded-box " +
-              (page === "test-runs" || page.startsWith("run/")
-                ? "menu-active"
-                : "")
-            }
-          >
-            <button
-              className="transition-all duration-200"
-              onClick={() => onNavigate("test-runs")}
-            >
-              <TestRunIcon /> Test Runs
-            </button>
-          </li>
-
-          <li
-            className={
-              "rounded-box " + (page === "timeline" ? "menu-active" : "")
-            }
-          >
-            <button
-              className="transition-all duration-200"
-              onClick={() => onNavigate("timeline")}
-            >
-              <TimelineIcon /> Timeline
             </button>
           </li>
 
@@ -244,17 +267,6 @@ function Sidebar({
             </details>
           </li>
 
-          <li
-            className={"rounded-box " + (page === "tvsd" ? "menu-active" : "")}
-          >
-            <button
-              className="transition-all duration-200"
-              onClick={() => onNavigate("tvsd")}
-            >
-              <DocumentIcon /> TVSD
-            </button>
-          </li>
-
           <li className="rounded-box">
             <details open={page.startsWith("parts-")}>
               <summary className="transition-all duration-200">
@@ -305,6 +317,33 @@ function Sidebar({
           </li>
 
           <li
+            className={"rounded-box " + (page === "tvsd" ? "menu-active" : "")}
+          >
+            <button
+              className="transition-all duration-200"
+              onClick={() => onNavigate("tvsd")}
+            >
+              <DocumentIcon /> TVSD
+            </button>
+          </li>
+
+          <li
+            className={
+              "rounded-box " +
+              (page === "test-runs" || page.startsWith("run/")
+                ? "menu-active"
+                : "")
+            }
+          >
+            <button
+              className="transition-all duration-200"
+              onClick={() => onNavigate("test-runs")}
+            >
+              <TestRunIcon /> Test Runs
+            </button>
+          </li>
+
+          <li
             className={
               "rounded-box " + (page === "history" ? "menu-active" : "")
             }
@@ -316,6 +355,8 @@ function Sidebar({
               <ClockIcon /> History
             </button>
           </li>
+
+          <li className="eyebrow-light px-2 pb-1 pt-4">PUBLIC RELATIONS</li>
 
           <li className="rounded-box">
             <details open={page.startsWith("sponsors-")}>
@@ -427,6 +468,8 @@ function Sidebar({
             </details>
           </li>
 
+          <li className="eyebrow-light px-2 pb-1 pt-4">ADMIN</li>
+
           <li
             className={"rounded-box " + (page === "about" ? "menu-active" : "")}
           >
@@ -437,6 +480,7 @@ function Sidebar({
               <InfoIcon /> About
             </button>
           </li>
+
           {profile &&
             (profile.department === "software" ||
               profile.department === "teamleader") && (
@@ -454,6 +498,7 @@ function Sidebar({
                 </button>
               </li>
             )}
+
           <li className="rounded-box">
             <button
               className="transition-all duration-200 text-error"
@@ -735,6 +780,63 @@ function HandshakeIcon() {
       <path d="m21 3 1 11h-2" />
       <path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3" />
       <path d="M3 4h8" />
+    </svg>
+  );
+}
+
+function UsersIcon() {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      strokeLinejoin="round"
+      strokeLinecap="round"
+      strokeWidth="2"
+      fill="none"
+      stroke="currentColor"
+      className="size-4"
+    >
+      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+      <circle cx="9" cy="7" r="4" />
+      <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+      <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+    </svg>
+  );
+}
+
+function TodoIcon() {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      strokeLinejoin="round"
+      strokeLinecap="round"
+      strokeWidth="2"
+      fill="none"
+      stroke="currentColor"
+      className="size-4"
+    >
+      <rect x="3" y="4" width="18" height="18" rx="2" />
+      <path d="M3 9h18" />
+      <path d="M9 4v5" />
+    </svg>
+  );
+}
+
+function PencilIcon() {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      strokeLinejoin="round"
+      strokeLinecap="round"
+      strokeWidth="2"
+      fill="none"
+      stroke="currentColor"
+      className="size-4"
+    >
+      <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
+      <path d="m15 5 4 4" />
     </svg>
   );
 }

@@ -2,7 +2,10 @@ function CommitsPage() {
 	return (
 		<div className="max-w-full">
 			<div className="flex items-center gap-3 mb-6">
-				<h1 className="text-3xl font-bold">Commit History</h1>
+				<div>
+					<h1 className="text-3xl font-bold">Commit History</h1>
+					<p className="text-sm italic text-base-content/50">Recent commits to the team repositories.</p>
+				</div>
 				<div className="badge badge-outline badge-info gap-1">
 					<span className="size-2 rounded-full bg-info animate-pulse" />
 					47 commits

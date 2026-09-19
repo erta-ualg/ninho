@@ -69,7 +69,10 @@ export default function CarPage() {
   if (loading) {
     return (
       <div className="max-w-full space-y-4">
-        <h1 className="text-3xl font-bold">Current Car</h1>
+        <div>
+          <h1 className="text-3xl font-bold">Current Car</h1>
+          <p className="text-sm italic text-base-content/50">FS26 design, make-vs-buy, and cost drivers.</p>
+        </div>
         <div className="card bg-base-100 border border-base-300 rounded-box">
           <div className="card-body">
             <span className="loading loading-spinner loading-md" />
@@ -83,7 +86,10 @@ export default function CarPage() {
   if (error) {
     return (
       <div className="max-w-full space-y-4">
-        <h1 className="text-3xl font-bold">Current Car</h1>
+        <div>
+          <h1 className="text-3xl font-bold">Current Car</h1>
+          <p className="text-sm italic text-base-content/50">FS26 design, make-vs-buy, and cost drivers.</p>
+        </div>
         <div className="alert alert-error">
           <span>Failed to load data: {error}</span>
         </div>
@@ -94,16 +100,17 @@ export default function CarPage() {
   return (
     <div className="max-w-full space-y-6">
       <div className="flex items-center gap-3">
-        <h1 className="text-3xl font-bold">Current Car</h1>
+        <div>
+          <h1 className="text-3xl font-bold">Current Car</h1>
+          <p className="text-sm italic text-base-content/50">
+            Quick overview of the car's state: department-reported completion per system, plus BOM size and cost from Firestore.
+          </p>
+        </div>
         <div className="badge badge-outline badge-success">Live build</div>
         {overview.decommissioned > 0 && (
           <div className="badge badge-outline badge-neutral">{overview.decommissioned} decommissioned</div>
         )}
       </div>
-
-      <p className="max-w-2xl text-base-content/70">
-        Quick overview of the car's state: department-reported completion per system, plus BOM size and cost from Firestore.
-      </p>
 
       {/* Hero: image + headline stats */}
       <div className="card bg-base-100 border border-base-300 rounded-box overflow-hidden">

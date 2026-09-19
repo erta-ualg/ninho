@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { getApplications, type Application } from "../../lib/applications";
 import { getContent, type ContentItem } from "../../lib/content";
-import { getEvents, type TeamEvent } from "../../lib/events";
+import { getEvents, type EventViewer, type TeamEvent } from "../../lib/events";
 import { getMediaAssets, type MediaAsset } from "../../lib/mediaAssets";
 import { getOutreach, type OutreachItem } from "../../lib/outreach";
 import { getSponsors, type Sponsor } from "../../lib/sponsors";
@@ -52,6 +52,10 @@ export default function MarketingPage({ onNavigate }: Props) {
   const department =
     auth.state === "authorized" ? auth.profile.department : null;
   const username = auth.state === "authorized" ? auth.profile.username : "";
+  const viewer: EventViewer =
+    department !== null
+      ? { department, username }
+      : { department: "", username: "" };
   const canManageTasks =
     department !== null &&
     (department === "software" ||
@@ -78,7 +82,7 @@ export default function MarketingPage({ onNavigate }: Props) {
     Promise.all([
       getOutreach(),
       getContent(),
-      getEvents(),
+      getEvents(viewer),
       getApplications(),
       getMediaAssets(),
       getSponsors(),
@@ -152,7 +156,7 @@ export default function MarketingPage({ onNavigate }: Props) {
 
   const stats = useMemo(() => {
     const openOutreach = outreach.filter((item) =>
-      ["lead", "contacted", "meeting"].includes(item.stage),
+      ["lead", "contacted", "contact_again"].includes(item.stage),
     ).length;
     const scheduledContent = content.filter(
       (item) => item.status === "scheduled",
@@ -167,6 +171,12 @@ export default function MarketingPage({ onNavigate }: Props) {
     ).length;
     const activeSponsors = sponsors.filter(
       (item) => item.status === "active",
+    ).length;
+    const sentOutreach = outreach.filter(
+      (item) => item.stage !== "lead",
+    ).length;
+    const signedOutreach = outreach.filter(
+      (item) => item.outcome === "signed",
     ).length;
     return [
       {
@@ -195,6 +205,11 @@ export default function MarketingPage({ onNavigate }: Props) {
         value: sponsors.length,
         description: `${activeSponsors} active`,
       },
+      {
+        label: "Outreach success",
+        value: `${sentOutreach > 0 ? Math.round((signedOutreach / sentOutreach) * 100) : 0}%`,
+        description: `${signedOutreach} signed of ${sentOutreach} sent`,
+      },
     ];
   }, [applications, content, events, mediaAssets, outreach, sponsors]);
 
@@ -203,7 +218,7 @@ export default function MarketingPage({ onNavigate }: Props) {
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <h1 className="text-3xl font-semibold">Marketing</h1>
         <div className="badge badge-outline badge-info">Department</div>
-        <span className="text-sm text-base-content/60">
+        <span className="text-sm italic text-base-content/50">
           Outreach, sponsorships, socials, and team visibility work live here.
         </span>
       </div>

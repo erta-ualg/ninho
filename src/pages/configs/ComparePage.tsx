@@ -67,7 +67,10 @@ export default function ComparePage() {
   if (loading) {
     return (
       <div className="max-w-full space-y-6">
-        <h1 className="text-3xl font-bold">Theoretical vs Real</h1>
+        <div>
+          <h1 className="text-3xl font-bold">Theoretical vs Real</h1>
+          <p className="text-sm italic text-base-content/50">Side-by-side config comparison.</p>
+        </div>
         <p className="text-sm text-base-content/70">Loading comparison…</p>
       </div>
     )
@@ -76,7 +79,10 @@ export default function ComparePage() {
   if (error || !theo || !real) {
     return (
       <div className="max-w-full space-y-6">
-        <h1 className="text-3xl font-bold">Theoretical vs Real</h1>
+        <div>
+          <h1 className="text-3xl font-bold">Theoretical vs Real</h1>
+          <p className="text-sm italic text-base-content/50">Side-by-side config comparison.</p>
+        </div>
         <div className="alert alert-error">
           <span>Failed to load configs: {error}</span>
         </div>
@@ -93,7 +99,12 @@ export default function ComparePage() {
     <div className="max-w-full space-y-6">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <div className="flex items-center gap-3">
-          <h1 className="text-3xl font-bold">Theoretical vs Real</h1>
+          <div>
+            <h1 className="text-3xl font-bold">Theoretical vs Real</h1>
+            <p className="text-sm italic text-base-content/50">
+              Side-by-side config comparison.
+            </p>
+          </div>
           <div className="badge badge-outline badge-info">Compare</div>
         </div>
       </div>

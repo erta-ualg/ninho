@@ -268,6 +268,27 @@ interface GanttDataAdapter<TData = unknown> {
   ): Promise<GanttEvent<TData>[]>
 }
 
+/**
+ * `GanttResource.color` / `GanttEvent.color` are consumer-supplied strings
+ * that flow verbatim into inline styles and CSS custom properties (see
+ * gantt-bar.tsx, gantt-dnd.tsx, gantt-view.tsx). An unvalidated value there
+ * is a CSS injection surface (e.g. a `url(...)` background used to exfiltrate
+ * the viewer's IP/session to a third-party host), so only a small allow-list
+ * of genuine color forms passes through; anything else falls back to the
+ * theme primary.
+ */
+const GANTT_COLOR_PATTERN =
+  /^(var\(--[a-zA-Z0-9-]+\)|#[0-9a-fA-F]{3,8}|rgba?\(\s*[\d.]+%?\s*,\s*[\d.]+%?\s*,\s*[\d.]+%?\s*(,\s*[\d.]+%?\s*)?\)|hsla?\(\s*[\d.]+\s*,\s*[\d.]+%\s*,\s*[\d.]+%\s*(,\s*[\d.]+%?\s*)?\))$/
+
+const GANTT_DEFAULT_COLOR = "var(--color-primary)"
+
+function sanitizeGanttColor(color: string | null | undefined): string {
+  if (color && GANTT_COLOR_PATTERN.test(color.trim())) return color.trim()
+  return GANTT_DEFAULT_COLOR
+}
+
+export { sanitizeGanttColor, GANTT_DEFAULT_COLOR }
+
 export type {
   GanttEvent,
   GanttDataAdapter,

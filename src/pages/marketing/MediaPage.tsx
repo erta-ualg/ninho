@@ -9,6 +9,7 @@ import {
 } from "../../lib/mediaAssets";
 import { canEditMarketing } from "../../lib/auth";
 import { useAuth } from "../../lib/authContext";
+import { safeHref } from "../../lib/url";
 
 export default function MediaPage() {
   const auth = useAuth();
@@ -63,7 +64,7 @@ export default function MediaPage() {
         <div className="hazard-stripes h-6 w-10 shrink-0" aria-hidden />
         <div>
           <h1 className="text-3xl font-semibold">Media</h1>
-          <p className="text-sm text-base-content/60">
+          <p className="text-sm italic text-base-content/50">
             Shared links to logos, photos, videos, and documents.
           </p>
         </div>
@@ -162,7 +163,7 @@ export default function MediaPage() {
                       <td>
                         <a
                           className="link link-primary font-medium"
-                          href={asset.url}
+                          href={safeHref(asset.url)}
                           target="_blank"
                           rel="noreferrer"
                         >

@@ -88,7 +88,7 @@ export default function HomePage({ onNavigate }: HomePageProps) {
 					<div className="hazard-stripes h-6 w-10 shrink-0" aria-hidden />
 					<h1 className="text-4xl font-semibold">ERTA Build Console</h1>
 				</div>
-				<p className="text-base-content/70 mt-1">Live build state — what's specified, reported, and still to do.</p>
+				<p className="text-sm italic text-base-content/50">Live build state — what's specified, reported, and still to do.</p>
 			</div>
 
 			{/* Headline stats + contribution grid */}

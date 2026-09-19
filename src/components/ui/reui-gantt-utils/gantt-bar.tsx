@@ -24,9 +24,10 @@ import {
   flattenResources,
   toZoned,
 } from "@/components/ui/reui-gantt-utils/gantt-lib"
-import type {
-  GanttOccurrence,
-  GanttSegment,
+import {
+  sanitizeGanttColor,
+  type GanttOccurrence,
+  type GanttSegment,
 } from "@/components/ui/reui-gantt-utils/gantt-types"
 import { mergeProps } from "@base-ui/react/merge-props"
 import { useRender } from "@base-ui/react/use-render"
@@ -270,7 +271,7 @@ function GanttBar<TData = unknown>({
       continues: segment.continuesBefore || segment.continuesAfter,
     }),
     style: {
-      "--gantt-event-color": event.color ?? "var(--color-primary)",
+      "--gantt-event-color": sanitizeGanttColor(event.color),
     } as CSSProperties,
     onPointerDown: (e: React.PointerEvent) => {
       e.stopPropagation()

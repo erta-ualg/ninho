@@ -54,7 +54,12 @@ export default function SponsorsRosterPage() {
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <div className="flex items-center gap-3">
           <div className="hazard-stripes h-6 w-10 shrink-0" aria-hidden />
-          <h1 className="text-3xl font-semibold">Sponsor roster</h1>
+          <div>
+            <h1 className="text-3xl font-semibold">Sponsor roster</h1>
+            <p className="text-sm italic text-base-content/50">
+              Full directory of sponsors and their details.
+            </p>
+          </div>
         </div>
         {editable && (
           <button
@@ -90,8 +95,10 @@ export default function SponsorsRosterPage() {
                   <th>Contact</th>
                   <th>Contribution</th>
                   <th>Partnership</th>
-                  <th className="text-right">Committed</th>
-                  <th className="text-right">Received</th>
+                  <th>Responsible</th>
+                  <th>Last IG post</th>
+                  <th>Last LinkedIn post</th>
+                  <th className="text-right">Budget</th>
                   <th></th>
                 </tr>
               </thead>
@@ -99,7 +106,7 @@ export default function SponsorsRosterPage() {
                 {loading ? (
                   <tr>
                     <td
-                      colSpan={10}
+                      colSpan={12}
                       className="text-center text-base-content/50"
                     >
                       Loading…
@@ -108,7 +115,7 @@ export default function SponsorsRosterPage() {
                 ) : filtered.length === 0 ? (
                   <tr>
                     <td
-                      colSpan={10}
+                      colSpan={12}
                       className="text-center text-base-content/50"
                     >
                       No sponsors found.
@@ -138,11 +145,17 @@ export default function SponsorsRosterPage() {
                           ? `${s.partnershipStart || "—"} → ${s.partnershipEnd || "ongoing"}`
                           : "—"}
                       </td>
-                      <td className="text-right font-mono">
-                        €{s.committed.toFixed(0)}
+                      <td className="text-sm text-base-content/60">
+                        {s.responsible || "—"}
+                      </td>
+                      <td className="whitespace-nowrap text-sm text-base-content/60">
+                        {s.lastInstagramPost || "—"}
+                      </td>
+                      <td className="whitespace-nowrap text-sm text-base-content/60">
+                        {s.lastLinkedinPost || "—"}
                       </td>
                       <td className="text-right font-mono">
-                        €{s.received.toFixed(0)}
+                        €{s.committed.toFixed(0)}
                       </td>
                       <td>
                         {editable && (

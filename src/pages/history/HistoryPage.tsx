@@ -2,7 +2,10 @@ export default function HistoryPage() {
   return (
     <div className="max-w-full space-y-6">
       <div className="flex items-center gap-3">
-        <h1 className="text-3xl font-bold">History</h1>
+        <div>
+          <h1 className="text-3xl font-bold">History</h1>
+          <p className="text-sm italic text-base-content/50">Project activity feed, approvals, and structural changes.</p>
+        </div>
         <div className="badge badge-outline badge-info">Activity</div>
       </div>
 

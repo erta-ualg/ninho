@@ -54,10 +54,12 @@ export interface Sponsor {
   contactEmail: string;
   contactPhone: string;
   committed: number;
-  received: number;
   contribution: string;
   partnershipStart: string;
   partnershipEnd: string;
+  responsible: string;
+  lastInstagramPost: string;
+  lastLinkedinPost: string;
   notes: SponsorNote[];
   createdAt: Date;
   updatedAt: Date;
@@ -107,13 +109,18 @@ function mapDoc(d: {
     contactPhone:
       typeof data.contactPhone === "string" ? data.contactPhone : "",
     committed: toNumber(data.committed),
-    received: toNumber(data.received),
     contribution:
       typeof data.contribution === "string" ? data.contribution : "",
     partnershipStart:
       typeof data.partnershipStart === "string" ? data.partnershipStart : "",
     partnershipEnd:
       typeof data.partnershipEnd === "string" ? data.partnershipEnd : "",
+    responsible:
+      typeof data.responsible === "string" ? data.responsible : "",
+    lastInstagramPost:
+      typeof data.lastInstagramPost === "string" ? data.lastInstagramPost : "",
+    lastLinkedinPost:
+      typeof data.lastLinkedinPost === "string" ? data.lastLinkedinPost : "",
     notes: rawNotes.map((n) => ({
       text: typeof n.text === "string" ? n.text : "",
       by: typeof n.by === "string" ? n.by : "",
@@ -138,10 +145,12 @@ export type SponsorInput = {
   contactEmail: string;
   contactPhone: string;
   committed: number;
-  received: number;
   contribution: string;
   partnershipStart: string;
   partnershipEnd: string;
+  responsible: string;
+  lastInstagramPost: string;
+  lastLinkedinPost: string;
 };
 
 export type SponsorNoteInput = {
@@ -158,7 +167,6 @@ export async function addSponsor(
   await addDoc(collection(db, COLLECTION), {
     ...input,
     committed: toNumber(input.committed),
-    received: toNumber(input.received),
     notes: initialNotes.map((n) => ({
       text: n.text,
       by: n.by,
@@ -178,7 +186,6 @@ export async function updateSponsor(
     {
       ...input,
       committed: toNumber(input.committed),
-      received: toNumber(input.received),
       updatedAt: serverTimestamp(),
     },
     { merge: true },

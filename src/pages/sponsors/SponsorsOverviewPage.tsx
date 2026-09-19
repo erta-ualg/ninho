@@ -36,9 +36,8 @@ export default function SponsorsOverviewPage({ onNavigate }: Props) {
   const stats = useMemo(() => {
     const active = sponsors.filter(s => s.status === 'active')
     const committed = sponsors.reduce((a, s) => a + s.committed, 0)
-    const received = sponsors.reduce((a, s) => a + s.received, 0)
     const pending = sponsors.filter(s => s.status === 'pending' || s.status === 'lead')
-    return { total: sponsors.length, active: active.length, committed, received, pending: pending.length }
+    return { total: sponsors.length, active: active.length, committed, pending: pending.length }
   }, [sponsors])
 
   const recent = useMemo(
@@ -57,7 +56,12 @@ export default function SponsorsOverviewPage({ onNavigate }: Props) {
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <div className="flex items-center gap-3">
           <div className="hazard-stripes h-6 w-10 shrink-0" aria-hidden />
-          <h1 className="text-3xl font-semibold">Sponsors</h1>
+          <div>
+            <h1 className="text-3xl font-semibold">Sponsors</h1>
+            <p className="text-sm italic text-base-content/50">
+              Partners, budget, and sponsor tools.
+            </p>
+          </div>
         </div>
         {editable && (
           <button className="btn btn-primary btn-sm" onClick={() => setAdding(true)}>
@@ -84,14 +88,9 @@ export default function SponsorsOverviewPage({ onNavigate }: Props) {
               <div className="stat-desc">Partnering now</div>
             </div>
             <div className="stat">
-              <div className="stat-title">Committed</div>
+              <div className="stat-title">Budget</div>
               <div className="stat-value">{loading ? '—' : '€' + stats.committed.toFixed(0)}</div>
               <div className="stat-desc">Across all partners</div>
-            </div>
-            <div className="stat">
-              <div className="stat-title">Received</div>
-              <div className="stat-value">{loading ? '—' : '€' + stats.received.toFixed(0)}</div>
-              <div className="stat-desc">{stats.committed > 0 ? Math.round((stats.received / stats.committed) * 100) + '% of committed' : 'of committed'}</div>
             </div>
             <div className="stat">
               <div className="stat-title">Open</div>

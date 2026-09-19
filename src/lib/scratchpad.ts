@@ -1,4 +1,4 @@
-import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore'
+import { doc, onSnapshot, getDoc, setDoc, serverTimestamp } from 'firebase/firestore'
 import { db } from './firebase'
 
 const COLLECTION = 'scratchpads'
@@ -22,5 +22,35 @@ export async function saveScratchpad(pageKey: string, text: string): Promise<voi
     doc(db, COLLECTION, pageKey),
     { text, updatedAt: serverTimestamp() },
     { merge: true },
+  )
+}
+
+/**
+ * Subscribe to a page's scratchpad text. Calls onText with the current text
+ * ('' if none stored / on error), then again on every change.
+ * Returns an unsubscribe function for the Firestore listener.
+ */
+export function subscribeScratchpad(
+  pageKey: string,
+  onText: (text: string) => void,
+  onError?: () => void,
+): () => void {
+  return onSnapshot(
+    doc(db, COLLECTION, pageKey),
+    (snap) => {
+      if (!snap.exists()) {
+        onText('')
+        return
+      }
+      const data = snap.data() as Record<string, unknown>
+      onText(typeof data.text === 'string' ? data.text : '')
+    },
+    () => {
+      if (onError) {
+        onError()
+        return
+      }
+      onText('')
+    },
   )
 }

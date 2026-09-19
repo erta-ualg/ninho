@@ -1,9 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import MarketingListPage, { type MarketingField } from "./MarketingListPage";
 import {
   addOutreach,
   deleteOutreach,
   getOutreach,
+  OUTREACH_OUTCOMES,
   OUTREACH_STAGES,
   updateOutreach,
   type OutreachInput,
@@ -14,21 +15,31 @@ import { useAuth } from "../../lib/authContext";
 
 const fields: readonly MarketingField[] = [
   { key: "company", label: "Company", required: true },
-  { key: "contact", label: "Contact" },
-  { key: "email", label: "Email" },
   { key: "stage", label: "Stage", type: "select", options: OUTREACH_STAGES },
-  { key: "nextFollowUp", label: "Next follow-up", type: "date" },
-  { key: "owner", label: "Owner" },
+  { key: "outcome", label: "Outcome", type: "select", options: OUTREACH_OUTCOMES },
+  { key: "level", label: "Level" },
+  { key: "services", label: "Services", type: "textarea" },
+  { key: "dateOfContact", label: "Date of contact", type: "date" },
+  { key: "contact", label: "Contact name" },
+  { key: "responsible", label: "Responsible" },
+  { key: "contacts", label: "Contacts", type: "textarea" },
+  { key: "region", label: "Region" },
+  { key: "category", label: "Category" },
   { key: "notes", label: "Notes", type: "textarea" },
 ];
 const empty: Record<string, string | number> = {
   company: "",
-  contact: "",
-  email: "",
   stage: "lead",
-  nextFollowUp: "",
-  owner: "",
+  outcome: "waiting",
+  level: "",
+  services: "",
+  dateOfContact: "",
+  contact: "",
+  responsible: "",
+  contacts: "",
   notes: "",
+  region: "",
+  category: "",
 };
 export default function OutreachPage() {
   const auth = useAuth();
@@ -43,6 +54,62 @@ export default function OutreachPage() {
   useEffect(() => {
     void reload();
   }, []);
+
+  const stats = useMemo(() => {
+    const total = rows.length;
+    const sent = rows.filter((r) => r.stage !== "lead").length;
+    const waiting = rows.filter((r) => r.outcome === "waiting").length;
+    const signed = rows.filter((r) => r.outcome === "signed").length;
+    const rejected = rows.filter((r) => r.outcome === "rejected").length;
+    const ignored = rows.filter((r) => r.outcome === "ignored").length;
+    const replied = signed + rejected;
+    const successRate = replied > 0 ? Math.round((signed / replied) * 100) : 0;
+    return { total, sent, waiting, signed, rejected, ignored, replied, successRate };
+  }, [rows]);
+
+  const header = (
+    <div className="card bg-base-100 border border-base-300 rounded-box">
+      <div className="card-body">
+        <div className="flex items-center gap-2 mb-2">
+          <span className="eyebrow">Outreach funnel</span>
+          <div className="badge badge-success badge-outline badge-sm">Live</div>
+        </div>
+        <div className="stats shadow">
+          <div className="stat">
+            <div className="stat-title">Total</div>
+            <div className="stat-value">{loading ? "—" : stats.total}</div>
+            <div className="stat-desc">Leads on record</div>
+          </div>
+          <div className="stat">
+            <div className="stat-title">Sent</div>
+            <div className="stat-value">{loading ? "—" : stats.sent}</div>
+            <div className="stat-desc">Reached out</div>
+          </div>
+          <div className="stat">
+            <div className="stat-title">Waiting</div>
+            <div className="stat-value">{loading ? "—" : stats.waiting}</div>
+            <div className="stat-desc">No reply yet</div>
+          </div>
+          <div className="stat">
+            <div className="stat-title">Answered</div>
+            <div className="stat-value">{loading ? "—" : stats.replied}</div>
+            <div className="stat-desc">{stats.signed} signed · {stats.rejected} rejected</div>
+          </div>
+          <div className="stat">
+            <div className="stat-title">Ignored</div>
+            <div className="stat-value">{loading ? "—" : stats.ignored}</div>
+            <div className="stat-desc">No response</div>
+          </div>
+          <div className="stat">
+            <div className="stat-title">Success rate</div>
+            <div className="stat-value">{loading ? "—" : stats.successRate + "%"}</div>
+            <div className="stat-desc">Signed ÷ answered</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+
   return (
     <MarketingListPage
       title="Outreach"
@@ -52,14 +119,21 @@ export default function OutreachPage() {
       editable={editable}
       fields={fields}
       empty={empty}
+      header={header}
       columns={[
         { key: "company", label: "Company" },
-        { key: "contact", label: "Contact" },
         { key: "stage", label: "Stage" },
-        { key: "nextFollowUp", label: "Follow-up" },
-        { key: "owner", label: "Owner" },
+        { key: "outcome", label: "Outcome" },
+        { key: "services", label: "Services" },
+        { key: "contact", label: "Contact name" },
+        { key: "responsible", label: "Responsible" },
+        { key: "region", label: "Region" },
+        { key: "category", label: "Category" },
+        { key: "notes", label: "Notes" },
       ]}
-      getSearchText={(r) => `${r.company} ${r.contact} ${r.email} ${r.owner}`}
+      getSearchText={(r) =>
+        `${r.company} ${r.contact} ${r.responsible} ${r.region} ${r.category} ${r.services}`
+      }
       onSave={async (v, row) => {
         const input = v as unknown as OutreachInput;
         if (row) await updateOutreach(row.id, input);

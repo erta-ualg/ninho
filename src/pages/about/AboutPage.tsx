@@ -72,7 +72,7 @@ export default function AboutPage({ onNavigate }: Props) {
             <div className="hazard-stripes h-6 w-10 shrink-0" aria-hidden />
             <h1 className="text-3xl font-semibold">ERTA Formula Student</h1>
           </div>
-          <p className="mt-1 max-w-2xl text-sm text-base-content/70">
+          <p className="mt-1 text-sm italic text-base-content/50">
             The single hub for the team. Build state, parts, department reports, and history all live
             in one place — no spreadsheets, no lost files, no guessing who did what.
           </p>
