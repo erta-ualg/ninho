@@ -57,6 +57,9 @@ export interface Sponsor {
   contribution: string;
   partnershipStart: string;
   partnershipEnd: string;
+  responsible: string;
+  lastInstagramPost: string;
+  lastLinkedinPost: string;
   notes: SponsorNote[];
   createdAt: Date;
   updatedAt: Date;
@@ -112,6 +115,12 @@ function mapDoc(d: {
       typeof data.partnershipStart === "string" ? data.partnershipStart : "",
     partnershipEnd:
       typeof data.partnershipEnd === "string" ? data.partnershipEnd : "",
+    responsible:
+      typeof data.responsible === "string" ? data.responsible : "",
+    lastInstagramPost:
+      typeof data.lastInstagramPost === "string" ? data.lastInstagramPost : "",
+    lastLinkedinPost:
+      typeof data.lastLinkedinPost === "string" ? data.lastLinkedinPost : "",
     notes: rawNotes.map((n) => ({
       text: typeof n.text === "string" ? n.text : "",
       by: typeof n.by === "string" ? n.by : "",
@@ -139,6 +148,9 @@ export type SponsorInput = {
   contribution: string;
   partnershipStart: string;
   partnershipEnd: string;
+  responsible: string;
+  lastInstagramPost: string;
+  lastLinkedinPost: string;
 };
 
 export type SponsorNoteInput = {

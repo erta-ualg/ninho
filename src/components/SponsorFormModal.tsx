@@ -30,6 +30,9 @@ const empty: SponsorInput = {
   contribution: "",
   partnershipStart: "",
   partnershipEnd: "",
+  responsible: "",
+  lastInstagramPost: "",
+  lastLinkedinPost: "",
 };
 
 export default function SponsorFormModal({ sponsor, onClose, onSaved }: Props) {
@@ -50,6 +53,9 @@ export default function SponsorFormModal({ sponsor, onClose, onSaved }: Props) {
           contribution: sponsor.contribution,
           partnershipStart: sponsor.partnershipStart,
           partnershipEnd: sponsor.partnershipEnd,
+          responsible: sponsor.responsible,
+          lastInstagramPost: sponsor.lastInstagramPost,
+          lastLinkedinPost: sponsor.lastLinkedinPost,
         }
       : { ...empty },
   );
@@ -253,6 +259,38 @@ export default function SponsorFormModal({ sponsor, onClose, onSaved }: Props) {
               onChange={(e) => set("committed", Number(e.target.value))}
               className="input input-bordered input-sm w-full font-mono"
             />
+          </div>
+
+          <div>
+            <label className="label text-sm pb-1">Responsible</label>
+            <input
+              type="text"
+              value={form.responsible}
+              onChange={(e) => set("responsible", e.target.value)}
+              placeholder="e.g. BrunoFernandes"
+              className="input input-bordered input-sm w-full"
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="label text-sm pb-1">Last Instagram post</label>
+              <input
+                type="date"
+                value={form.lastInstagramPost}
+                onChange={(e) => set("lastInstagramPost", e.target.value)}
+                className="input input-bordered input-sm w-full"
+              />
+            </div>
+            <div>
+              <label className="label text-sm pb-1">Last LinkedIn post</label>
+              <input
+                type="date"
+                value={form.lastLinkedinPost}
+                onChange={(e) => set("lastLinkedinPost", e.target.value)}
+                className="input input-bordered input-sm w-full"
+              />
+            </div>
           </div>
 
           <div className="rounded-box border border-base-300 p-3">

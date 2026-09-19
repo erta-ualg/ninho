@@ -90,6 +90,9 @@ export default function SponsorsRosterPage() {
                   <th>Contact</th>
                   <th>Contribution</th>
                   <th>Partnership</th>
+                  <th>Responsible</th>
+                  <th>Last IG post</th>
+                  <th>Last LinkedIn post</th>
                   <th className="text-right">Budget</th>
                   <th></th>
                 </tr>
@@ -98,7 +101,7 @@ export default function SponsorsRosterPage() {
                 {loading ? (
                   <tr>
                     <td
-                      colSpan={9}
+                      colSpan={12}
                       className="text-center text-base-content/50"
                     >
                       Loading…
@@ -107,7 +110,7 @@ export default function SponsorsRosterPage() {
                 ) : filtered.length === 0 ? (
                   <tr>
                     <td
-                      colSpan={9}
+                      colSpan={12}
                       className="text-center text-base-content/50"
                     >
                       No sponsors found.
@@ -136,6 +139,15 @@ export default function SponsorsRosterPage() {
                         {s.partnershipStart || s.partnershipEnd
                           ? `${s.partnershipStart || "—"} → ${s.partnershipEnd || "ongoing"}`
                           : "—"}
+                      </td>
+                      <td className="text-sm text-base-content/60">
+                        {s.responsible || "—"}
+                      </td>
+                      <td className="whitespace-nowrap text-sm text-base-content/60">
+                        {s.lastInstagramPost || "—"}
+                      </td>
+                      <td className="whitespace-nowrap text-sm text-base-content/60">
+                        {s.lastLinkedinPost || "—"}
                       </td>
                       <td className="text-right font-mono">
                         €{s.committed.toFixed(0)}
