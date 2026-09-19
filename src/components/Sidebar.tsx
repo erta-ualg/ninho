@@ -55,6 +55,17 @@ function Sidebar({
           </li>
 
           <li
+            className={"rounded-box " + (page === "todo" ? "menu-active" : "")}
+          >
+            <button
+              className="transition-all duration-200"
+              onClick={() => onNavigate("todo")}
+            >
+              <TodoIcon /> TODO
+            </button>
+          </li>
+
+          <li
             className={"rounded-box " + (page === "car" ? "menu-active" : "")}
           >
             <button
@@ -791,6 +802,25 @@ function UsersIcon() {
       <circle cx="9" cy="7" r="4" />
       <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
       <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+    </svg>
+  );
+}
+
+function TodoIcon() {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      strokeLinejoin="round"
+      strokeLinecap="round"
+      strokeWidth="2"
+      fill="none"
+      stroke="currentColor"
+      className="size-4"
+    >
+      <rect x="3" y="4" width="18" height="18" rx="2" />
+      <path d="M3 9h18" />
+      <path d="M9 4v5" />
     </svg>
   );
 }
