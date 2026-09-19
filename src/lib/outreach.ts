@@ -1,23 +1,27 @@
 import { addDoc, collection, deleteDoc, doc, getDocs, serverTimestamp, setDoc } from 'firebase/firestore'
 import { db } from './firebase'
 
-export type OutreachStage = 'lead' | 'contacted' | 'meeting' | 'signed' | 'closed' | 'lost'
+export type OutreachStage = 'lead' | 'contacted' | 'contact_again' | 'signed' | 'closed' | 'lost'
 
 export interface OutreachItem {
   id: string
   company: string
-  contact: string
-  email: string
   stage: OutreachStage
-  nextFollowUp: string
-  owner: string
+  level: string
+  services: string
+  dateOfContact: string
+  contact: string
+  responsible: string
+  contacts: string
   notes: string
+  region: string
+  category: string
   createdAt: Date
 }
 
 const COLLECTION = 'outreach'
 
-export const OUTREACH_STAGES: OutreachStage[] = ['lead', 'contacted', 'meeting', 'signed', 'closed', 'lost']
+export const OUTREACH_STAGES: OutreachStage[] = ['lead', 'contacted', 'contact_again', 'signed', 'closed', 'lost']
 
 function toDate(value: unknown): Date {
   if (value instanceof Date) return value
@@ -32,12 +36,16 @@ function mapDoc(d: { id: string; data: () => Record<string, unknown> }): Outreac
   return {
     id: d.id,
     company: typeof data.company === 'string' ? data.company : '',
-    contact: typeof data.contact === 'string' ? data.contact : '',
-    email: typeof data.email === 'string' ? data.email : '',
     stage: (data.stage as OutreachStage) ?? 'lead',
-    nextFollowUp: typeof data.nextFollowUp === 'string' ? data.nextFollowUp : '',
-    owner: typeof data.owner === 'string' ? data.owner : '',
+    level: typeof data.level === 'string' ? data.level : '',
+    services: typeof data.services === 'string' ? data.services : '',
+    dateOfContact: typeof data.dateOfContact === 'string' ? data.dateOfContact : '',
+    contact: typeof data.contact === 'string' ? data.contact : '',
+    responsible: typeof data.responsible === 'string' ? data.responsible : '',
+    contacts: typeof data.contacts === 'string' ? data.contacts : '',
     notes: typeof data.notes === 'string' ? data.notes : '',
+    region: typeof data.region === 'string' ? data.region : '',
+    category: typeof data.category === 'string' ? data.category : '',
     createdAt: toDate(data.createdAt),
   }
 }
@@ -49,12 +57,16 @@ export async function getOutreach(): Promise<OutreachItem[]> {
 
 export type OutreachInput = {
   company: string
-  contact: string
-  email: string
   stage: OutreachStage
-  nextFollowUp: string
-  owner: string
+  level: string
+  services: string
+  dateOfContact: string
+  contact: string
+  responsible: string
+  contacts: string
   notes: string
+  region: string
+  category: string
 }
 
 export async function addOutreach(input: OutreachInput): Promise<void> {

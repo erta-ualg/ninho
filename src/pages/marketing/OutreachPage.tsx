@@ -14,21 +14,29 @@ import { useAuth } from "../../lib/authContext";
 
 const fields: readonly MarketingField[] = [
   { key: "company", label: "Company", required: true },
-  { key: "contact", label: "Contact" },
-  { key: "email", label: "Email" },
   { key: "stage", label: "Stage", type: "select", options: OUTREACH_STAGES },
-  { key: "nextFollowUp", label: "Next follow-up", type: "date" },
-  { key: "owner", label: "Owner" },
+  { key: "level", label: "Level" },
+  { key: "services", label: "Services", type: "textarea" },
+  { key: "dateOfContact", label: "Date of contact", type: "date" },
+  { key: "contact", label: "Contact name" },
+  { key: "responsible", label: "Responsible" },
+  { key: "contacts", label: "Contacts", type: "textarea" },
+  { key: "region", label: "Region" },
+  { key: "category", label: "Category" },
   { key: "notes", label: "Notes", type: "textarea" },
 ];
 const empty: Record<string, string | number> = {
   company: "",
-  contact: "",
-  email: "",
   stage: "lead",
-  nextFollowUp: "",
-  owner: "",
+  level: "",
+  services: "",
+  dateOfContact: "",
+  contact: "",
+  responsible: "",
+  contacts: "",
   notes: "",
+  region: "",
+  category: "",
 };
 export default function OutreachPage() {
   const auth = useAuth();
@@ -54,12 +62,16 @@ export default function OutreachPage() {
       empty={empty}
       columns={[
         { key: "company", label: "Company" },
-        { key: "contact", label: "Contact" },
         { key: "stage", label: "Stage" },
-        { key: "nextFollowUp", label: "Follow-up" },
-        { key: "owner", label: "Owner" },
+        { key: "dateOfContact", label: "Contact date" },
+        { key: "contact", label: "Contact name" },
+        { key: "responsible", label: "Responsible" },
+        { key: "region", label: "Region" },
+        { key: "category", label: "Category" },
       ]}
-      getSearchText={(r) => `${r.company} ${r.contact} ${r.email} ${r.owner}`}
+      getSearchText={(r) =>
+        `${r.company} ${r.contact} ${r.responsible} ${r.region} ${r.category} ${r.services}`
+      }
       onSave={async (v, row) => {
         const input = v as unknown as OutreachInput;
         if (row) await updateOutreach(row.id, input);
