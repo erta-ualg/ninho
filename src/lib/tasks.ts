@@ -4,8 +4,10 @@ import {
   deleteDoc,
   doc,
   getDocs,
+  query,
   serverTimestamp,
   setDoc,
+  where,
 } from "firebase/firestore";
 import { db } from "./firebase";
 
@@ -78,6 +80,16 @@ export async function getTasks(department: string): Promise<DepartmentTask[]> {
 /** Fetch every task across all departments, newest first. */
 export async function getAllTasks(): Promise<DepartmentTask[]> {
   const snap = await getDocs(collection(db, COLLECTION));
+  return snap.docs
+    .map(mapDoc)
+    .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+}
+
+/** Fetch every open (incomplete) task across all departments, newest first. */
+export async function getOpenTasks(): Promise<DepartmentTask[]> {
+  const snap = await getDocs(
+    query(collection(db, COLLECTION), where("completed", "==", false)),
+  );
   return snap.docs
     .map(mapDoc)
     .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
