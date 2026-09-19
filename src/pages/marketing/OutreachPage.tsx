@@ -63,11 +63,12 @@ export default function OutreachPage() {
       columns={[
         { key: "company", label: "Company" },
         { key: "stage", label: "Stage" },
-        { key: "dateOfContact", label: "Contact date" },
+        { key: "services", label: "Services" },
         { key: "contact", label: "Contact name" },
         { key: "responsible", label: "Responsible" },
         { key: "region", label: "Region" },
         { key: "category", label: "Category" },
+        { key: "notes", label: "Notes" },
       ]}
       getSearchText={(r) =>
         `${r.company} ${r.contact} ${r.responsible} ${r.region} ${r.category} ${r.services}`
