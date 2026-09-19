@@ -90,6 +90,17 @@ service cloud.firestore {
       return dept == 'marketing' || hasAllAccess(dept);
     }
 
+    // Whether the caller may read an event: public events for all team members;
+    // private events only for management, all-access (software/teamleader), or
+    // the creator (whose username is in the audience).
+    function canReadEvent(data) {
+      return isTeamMember() && (
+        data.audience == null
+        || data.audience.hasAny(['public'])
+        || data.audience.hasAny([userDepartment(), callerUsername()])
+      );
+    }
+
     // ---------------------------------------------------------------
     // PARTS (team members only — roster-gated reads and writes)
     // ---------------------------------------------------------------
@@ -225,7 +236,7 @@ service cloud.firestore {
       allow write: if isSignedIn() && deptEditsMarketing(userDepartment());
     }
     match /events/{id} {
-      allow read: if isTeamMember();
+      allow read: if canReadEvent(resource.data);
       allow write: if isSignedIn() && deptEditsMarketing(userDepartment());
     }
     match /applications/{id} {
