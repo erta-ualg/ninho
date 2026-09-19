@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { getApplications, type Application } from "../../lib/applications";
 import { getContent, type ContentItem } from "../../lib/content";
-import { getEvents, type TeamEvent } from "../../lib/events";
+import { getEvents, type EventViewer, type TeamEvent } from "../../lib/events";
 import { getMediaAssets, type MediaAsset } from "../../lib/mediaAssets";
 import { getOutreach, type OutreachItem } from "../../lib/outreach";
 import { getSponsors, type Sponsor } from "../../lib/sponsors";
@@ -52,6 +52,10 @@ export default function MarketingPage({ onNavigate }: Props) {
   const department =
     auth.state === "authorized" ? auth.profile.department : null;
   const username = auth.state === "authorized" ? auth.profile.username : "";
+  const viewer: EventViewer =
+    department !== null
+      ? { department, username }
+      : { department: "", username: "" };
   const canManageTasks =
     department !== null &&
     (department === "software" ||
@@ -78,7 +82,7 @@ export default function MarketingPage({ onNavigate }: Props) {
     Promise.all([
       getOutreach(),
       getContent(),
-      getEvents(),
+      getEvents(viewer),
       getApplications(),
       getMediaAssets(),
       getSponsors(),
