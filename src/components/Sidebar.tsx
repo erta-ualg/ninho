@@ -43,6 +43,8 @@ function Sidebar({
         </div>
         <div className="mx-3 h-px bg-base-300" />
         <ul className="menu w-full grow px-2 pt-2">
+          <li className="eyebrow-light px-2 pb-1 pt-4">HOME &amp; TEAM</li>
+
           <li
             className={"rounded-box " + (page === "home" ? "menu-active" : "")}
           >
@@ -66,6 +68,45 @@ function Sidebar({
           </li>
 
           <li
+            className={"rounded-box " + (page === "timeline" ? "menu-active" : "")}
+          >
+            <button
+              className="transition-all duration-200"
+              onClick={() => onNavigate("timeline")}
+            >
+              <TimelineIcon /> Timeline
+            </button>
+          </li>
+
+          <li
+            className={
+              "rounded-box " + (page === "users-roster" ? "menu-active" : "")
+            }
+          >
+            <button
+              className="transition-all duration-200"
+              onClick={() => onNavigate("users-roster")}
+            >
+              <UsersIcon /> Users
+            </button>
+          </li>
+
+          <li
+            className={
+              "rounded-box " + (page === "whiteboard" ? "menu-active" : "")
+            }
+          >
+            <button
+              className="transition-all duration-200"
+              onClick={() => onNavigate("whiteboard")}
+            >
+              <UsersIcon /> Whiteboard
+            </button>
+          </li>
+
+          <li className="eyebrow-light px-2 pb-1 pt-4">ENGINEERING</li>
+
+          <li
             className={"rounded-box " + (page === "car" ? "menu-active" : "")}
           >
             <button
@@ -75,6 +116,146 @@ function Sidebar({
               <CarIcon /> Car
             </button>
           </li>
+
+          <li className="rounded-box">
+            <details open={page.startsWith("config-")}>
+              <summary className="transition-all duration-200">
+                <CarIcon /> Configs
+              </summary>
+              <ul>
+                <li
+                  className={
+                    "rounded-box " +
+                    (page === "config-theoretical" ? "menu-active" : "")
+                  }
+                >
+                  <button
+                    className="transition-all duration-200"
+                    onClick={() => onNavigate("config-theoretical")}
+                  >
+                    Theoretical
+                  </button>
+                </li>
+                <li
+                  className={
+                    "rounded-box " +
+                    (page === "config-real" ? "menu-active" : "")
+                  }
+                >
+                  <button
+                    className="transition-all duration-200"
+                    onClick={() => onNavigate("config-real")}
+                  >
+                    Real
+                  </button>
+                </li>
+                <li
+                  className={
+                    "rounded-box " +
+                    (page === "config-compare" ? "menu-active" : "")
+                  }
+                >
+                  <button
+                    className="transition-all duration-200"
+                    onClick={() => onNavigate("config-compare")}
+                  >
+                    Compare
+                  </button>
+                </li>
+              </ul>
+            </details>
+          </li>
+
+          <li className="rounded-box">
+            <details open={page.startsWith("parts-")}>
+              <summary className="transition-all duration-200">
+                <BoxIcon /> Parts
+              </summary>
+              <ul>
+                <li
+                  className={
+                    "rounded-box " +
+                    (page === "parts-active" ? "menu-active" : "")
+                  }
+                >
+                  <button
+                    className="transition-all duration-200"
+                    onClick={() => onNavigate("parts-active")}
+                  >
+                    BOM
+                  </button>
+                </li>
+                <li
+                  className={
+                    "rounded-box " +
+                    (page === "parts-pending" ? "menu-active" : "")
+                  }
+                >
+                  <button
+                    className="transition-all duration-200"
+                    onClick={() => onNavigate("parts-pending")}
+                  >
+                    Storage
+                  </button>
+                </li>
+                <li
+                  className={
+                    "rounded-box " +
+                    (page === "parts-retired" ? "menu-active" : "")
+                  }
+                >
+                  <button
+                    className="transition-all duration-200"
+                    onClick={() => onNavigate("parts-retired")}
+                  >
+                    Decommissioned
+                  </button>
+                </li>
+              </ul>
+            </details>
+          </li>
+
+          <li
+            className={"rounded-box " + (page === "tvsd" ? "menu-active" : "")}
+          >
+            <button
+              className="transition-all duration-200"
+              onClick={() => onNavigate("tvsd")}
+            >
+              <DocumentIcon /> TVSD
+            </button>
+          </li>
+
+          <li
+            className={
+              "rounded-box " +
+              (page === "test-runs" || page.startsWith("run/")
+                ? "menu-active"
+                : "")
+            }
+          >
+            <button
+              className="transition-all duration-200"
+              onClick={() => onNavigate("test-runs")}
+            >
+              <TestRunIcon /> Test Runs
+            </button>
+          </li>
+
+          <li
+            className={
+              "rounded-box " + (page === "history" ? "menu-active" : "")
+            }
+          >
+            <button
+              className="transition-all duration-200"
+              onClick={() => onNavigate("history")}
+            >
+              <ClockIcon /> History
+            </button>
+          </li>
+
+          <li className="eyebrow-light px-2 pb-1 pt-4">DEPARTMENTS</li>
 
           <li className="rounded-box">
             <details open={page.startsWith("deps-")}>
@@ -164,205 +345,7 @@ function Sidebar({
             </details>
           </li>
 
-          <li className="rounded-box">
-            <details open={page === "users-roster" || page === "whiteboard"}>
-              <summary className="transition-all duration-200">
-                <UsersIcon /> Team
-              </summary>
-              <ul>
-                <li
-                  className={
-                    "rounded-box " +
-                    (page === "users-roster" ? "menu-active" : "")
-                  }
-                >
-                  <button
-                    className="transition-all duration-200"
-                    onClick={() => onNavigate("users-roster")}
-                  >
-                    Users
-                  </button>
-                </li>
-                <li
-                  className={
-                    "rounded-box " +
-                    (page === "whiteboard" ? "menu-active" : "")
-                  }
-                >
-                  <button
-                    className="transition-all duration-200"
-                    onClick={() => onNavigate("whiteboard")}
-                  >
-                    Whiteboard
-                  </button>
-                </li>
-              </ul>
-            </details>
-          </li>
-
-          <li
-            className={
-              "rounded-box " + (page === "commits" ? "menu-active" : "")
-            }
-          >
-            <button
-              className="transition-all duration-200"
-              onClick={() => onNavigate("commits")}
-            >
-              <CommitIcon /> Commits
-            </button>
-          </li>
-
-          <li
-            className={
-              "rounded-box " +
-              (page === "test-runs" || page.startsWith("run/")
-                ? "menu-active"
-                : "")
-            }
-          >
-            <button
-              className="transition-all duration-200"
-              onClick={() => onNavigate("test-runs")}
-            >
-              <TestRunIcon /> Test Runs
-            </button>
-          </li>
-
-          <li
-            className={
-              "rounded-box " + (page === "timeline" ? "menu-active" : "")
-            }
-          >
-            <button
-              className="transition-all duration-200"
-              onClick={() => onNavigate("timeline")}
-            >
-              <TimelineIcon /> Timeline
-            </button>
-          </li>
-
-          <li className="rounded-box">
-            <details open={page.startsWith("config-")}>
-              <summary className="transition-all duration-200">
-                <CarIcon /> Configs
-              </summary>
-              <ul>
-                <li
-                  className={
-                    "rounded-box " +
-                    (page === "config-theoretical" ? "menu-active" : "")
-                  }
-                >
-                  <button
-                    className="transition-all duration-200"
-                    onClick={() => onNavigate("config-theoretical")}
-                  >
-                    Theoretical
-                  </button>
-                </li>
-                <li
-                  className={
-                    "rounded-box " +
-                    (page === "config-real" ? "menu-active" : "")
-                  }
-                >
-                  <button
-                    className="transition-all duration-200"
-                    onClick={() => onNavigate("config-real")}
-                  >
-                    Real
-                  </button>
-                </li>
-                <li
-                  className={
-                    "rounded-box " +
-                    (page === "config-compare" ? "menu-active" : "")
-                  }
-                >
-                  <button
-                    className="transition-all duration-200"
-                    onClick={() => onNavigate("config-compare")}
-                  >
-                    Compare
-                  </button>
-                </li>
-              </ul>
-            </details>
-          </li>
-
-          <li
-            className={"rounded-box " + (page === "tvsd" ? "menu-active" : "")}
-          >
-            <button
-              className="transition-all duration-200"
-              onClick={() => onNavigate("tvsd")}
-            >
-              <DocumentIcon /> TVSD
-            </button>
-          </li>
-
-          <li className="rounded-box">
-            <details open={page.startsWith("parts-")}>
-              <summary className="transition-all duration-200">
-                <BoxIcon /> Parts
-              </summary>
-              <ul>
-                <li
-                  className={
-                    "rounded-box " +
-                    (page === "parts-active" ? "menu-active" : "")
-                  }
-                >
-                  <button
-                    className="transition-all duration-200"
-                    onClick={() => onNavigate("parts-active")}
-                  >
-                    BOM
-                  </button>
-                </li>
-                <li
-                  className={
-                    "rounded-box " +
-                    (page === "parts-pending" ? "menu-active" : "")
-                  }
-                >
-                  <button
-                    className="transition-all duration-200"
-                    onClick={() => onNavigate("parts-pending")}
-                  >
-                    Storage
-                  </button>
-                </li>
-                <li
-                  className={
-                    "rounded-box " +
-                    (page === "parts-retired" ? "menu-active" : "")
-                  }
-                >
-                  <button
-                    className="transition-all duration-200"
-                    onClick={() => onNavigate("parts-retired")}
-                  >
-                    Decommissioned
-                  </button>
-                </li>
-              </ul>
-            </details>
-          </li>
-
-          <li
-            className={
-              "rounded-box " + (page === "history" ? "menu-active" : "")
-            }
-          >
-            <button
-              className="transition-all duration-200"
-              onClick={() => onNavigate("history")}
-            >
-              <ClockIcon /> History
-            </button>
-          </li>
+          <li className="eyebrow-light px-2 pb-1 pt-4">OUTREACH</li>
 
           <li className="rounded-box">
             <details open={page.startsWith("sponsors-")}>
@@ -474,6 +457,21 @@ function Sidebar({
             </details>
           </li>
 
+          <li className="eyebrow-light px-2 pb-1 pt-4">ADMIN</li>
+
+          <li
+            className={
+              "rounded-box " + (page === "commits" ? "menu-active" : "")
+            }
+          >
+            <button
+              className="transition-all duration-200"
+              onClick={() => onNavigate("commits")}
+            >
+              <CommitIcon /> Commits
+            </button>
+          </li>
+
           <li
             className={"rounded-box " + (page === "about" ? "menu-active" : "")}
           >
@@ -484,6 +482,7 @@ function Sidebar({
               <InfoIcon /> About
             </button>
           </li>
+
           {profile &&
             (profile.department === "software" ||
               profile.department === "teamleader") && (
@@ -501,6 +500,7 @@ function Sidebar({
                 </button>
               </li>
             )}
+
           <li className="rounded-box">
             <button
               className="transition-all duration-200 text-error"
