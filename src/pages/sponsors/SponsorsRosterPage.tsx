@@ -1,11 +1,19 @@
 import { useEffect, useMemo, useState } from "react";
-import { getSponsors, type Sponsor } from "../../lib/sponsors";
+import {
+  getSponsors,
+  SPONSOR_STATUSES,
+  SPONSOR_TIERS,
+  type Sponsor,
+} from "../../lib/sponsors";
 import SponsorFormModal from "../../components/SponsorFormModal";
 import { TierBadge, StatusBadge } from "../../components/sponsorBadges";
 import { SortableTh } from "../../components/SortableTh";
 import { useSort } from "../../lib/useSort";
 import { canEditMarketing } from "../../lib/auth";
 import { useAuth } from "../../lib/authContext";
+
+const TIER_RANK = new Map(SPONSOR_TIERS.map((t, i) => [t.value, i]));
+const STATUS_RANK = new Map(SPONSOR_STATUSES.map((s, i) => [s.value, i]));
 
 export default function SponsorsRosterPage() {
   const auth = useAuth();
@@ -47,7 +55,11 @@ export default function SponsorsRosterPage() {
 
   const { sorted, sortKey, sortDir, toggleSort } = useSort<Sponsor>(
     filtered,
-    (s, key) => s[key as keyof Sponsor],
+    (s, key) => {
+      if (key === "tier") return TIER_RANK.get(s.tier) ?? 0;
+      if (key === "status") return STATUS_RANK.get(s.status) ?? 0;
+      return s[key as keyof Sponsor];
+    },
   );
 
   async function reload() {
