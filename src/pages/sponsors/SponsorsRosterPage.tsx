@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import { getSponsors, type Sponsor } from "../../lib/sponsors";
 import SponsorFormModal from "../../components/SponsorFormModal";
 import { TierBadge, StatusBadge } from "../../components/sponsorBadges";
+import { SortableTh } from "../../components/SortableTh";
+import { useSort } from "../../lib/useSort";
 import { canEditMarketing } from "../../lib/auth";
 import { useAuth } from "../../lib/authContext";
 
@@ -42,6 +44,11 @@ export default function SponsorsRosterPage() {
         s.contactName.toLowerCase().includes(q),
     );
   }, [sponsors, query]);
+
+  const { sorted, sortKey, sortDir, toggleSort } = useSort<Sponsor>(
+    filtered,
+    (s, key) => s[key as keyof Sponsor],
+  );
 
   async function reload() {
     setSponsors(await getSponsors());
@@ -88,17 +95,17 @@ export default function SponsorsRosterPage() {
             <table className="table table-zebra table-sm">
               <thead>
                 <tr>
-                  <th>Name</th>
-                  <th>Tier</th>
-                  <th>Status</th>
-                  <th>Industry</th>
-                  <th>Contact</th>
+                  <SortableTh label="Name" sortKey="name" activeKey={sortKey} direction={sortDir} onSort={toggleSort} />
+                  <SortableTh label="Tier" sortKey="tier" activeKey={sortKey} direction={sortDir} onSort={toggleSort} />
+                  <SortableTh label="Status" sortKey="status" activeKey={sortKey} direction={sortDir} onSort={toggleSort} />
+                  <SortableTh label="Industry" sortKey="industry" activeKey={sortKey} direction={sortDir} onSort={toggleSort} />
+                  <SortableTh label="Contact" sortKey="contactName" activeKey={sortKey} direction={sortDir} onSort={toggleSort} />
                   <th>Contribution</th>
-                  <th>Partnership</th>
-                  <th>Responsible</th>
-                  <th>Last IG post</th>
-                  <th>Last LinkedIn post</th>
-                  <th className="text-right">Budget</th>
+                  <SortableTh label="Partnership" sortKey="partnershipStart" activeKey={sortKey} direction={sortDir} onSort={toggleSort} />
+                  <SortableTh label="Responsible" sortKey="responsible" activeKey={sortKey} direction={sortDir} onSort={toggleSort} />
+                  <SortableTh label="Last IG post" sortKey="lastInstagramPost" activeKey={sortKey} direction={sortDir} onSort={toggleSort} />
+                  <SortableTh label="Last LinkedIn post" sortKey="lastLinkedinPost" activeKey={sortKey} direction={sortDir} onSort={toggleSort} />
+                  <SortableTh label="Budget" sortKey="committed" activeKey={sortKey} direction={sortDir} onSort={toggleSort} className="text-right" />
                   <th></th>
                 </tr>
               </thead>
@@ -122,7 +129,7 @@ export default function SponsorsRosterPage() {
                     </td>
                   </tr>
                 ) : (
-                  filtered.map((s) => (
+                  sorted.map((s) => (
                     <tr key={s.id}>
                       <td className="font-medium">{s.name}</td>
                       <td>

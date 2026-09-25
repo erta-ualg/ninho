@@ -205,6 +205,16 @@ export function canEditMarketing(department: Department): boolean {
   return allowed;
 }
 
+/** Whether the department may edit Management tools — finance, milestones,
+ *  and compliance (Management + all-access). */
+export function canEditManagement(department: Department): boolean {
+  const allowed = department === "management" || hasAllAccess(department);
+  console.log(
+    `[auth:perm] canEditManagement(department=${department}) → ${allowed}`,
+  );
+  return allowed;
+}
+
 /** Generate a random 6-digit access code using a CSPRNG (never Math.random). */
 function generateCode(): string {
   const code = String(

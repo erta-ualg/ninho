@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { getParts, type Part } from "../../lib/parts";
 import PartFormModal from "../../components/PartFormModal";
+import { SortableTh } from "../../components/SortableTh";
+import { useSort } from "../../lib/useSort";
 
 type PartsPageProps = {
   page: string;
@@ -101,7 +103,7 @@ export default function PartsPage({ page, onNavigate }: PartsPageProps) {
           part.supplier,
           part.material,
           part.fsg_part_no,
-        ].some((value) => value.toLowerCase().includes(query));
+        ].some((value) => (value || "").toLowerCase().includes(query));
       const matchesSystem =
         systemFilter === "all" || part.system === systemFilter;
       const matchesMakeBuy =
@@ -112,6 +114,10 @@ export default function PartsPage({ page, onNavigate }: PartsPageProps) {
   const visibleTotal = filtered.reduce(
     (total, part) => total + part.cost_eur_total,
     0,
+  );
+  const { sorted, sortKey, sortDir, toggleSort } = useSort<Part>(
+    filtered,
+    (part, key) => part[key as keyof Part],
   );
 
   if (loading) {
@@ -271,19 +277,19 @@ export default function PartsPage({ page, onNavigate }: PartsPageProps) {
             <table className="table table-zebra">
               <thead>
                 <tr>
-                  <th>ID</th>
-                  <th>Name</th>
+                  <SortableTh label="ID" sortKey="id" activeKey={sortKey} direction={sortDir} onSort={toggleSort} />
+                  <SortableTh label="Name" sortKey="displayName" activeKey={sortKey} direction={sortDir} onSort={toggleSort} />
                   <th>Comments</th>
-                  <th>System</th>
-                  <th>Assembly</th>
-                  <th className="text-right">Qty / car</th>
-                  <th className="text-right">Unit cost</th>
-                  <th>Make / Buy</th>
+                  <SortableTh label="System" sortKey="system" activeKey={sortKey} direction={sortDir} onSort={toggleSort} />
+                  <SortableTh label="Assembly" sortKey="assembly" activeKey={sortKey} direction={sortDir} onSort={toggleSort} />
+                  <SortableTh label="Qty / car" sortKey="qty_per_car" activeKey={sortKey} direction={sortDir} onSort={toggleSort} className="text-right" />
+                  <SortableTh label="Unit cost" sortKey="cost_eur" activeKey={sortKey} direction={sortDir} onSort={toggleSort} className="text-right" />
+                  <SortableTh label="Make / Buy" sortKey="makebuy" activeKey={sortKey} direction={sortDir} onSort={toggleSort} />
                   <th></th>
                 </tr>
               </thead>
               <tbody>
-                {filtered.map((part) => (
+                {sorted.map((part) => (
                   <tr key={part.id}>
                     <td className="font-mono text-xs text-base-content/60">
                       {part.id}

@@ -7,6 +7,8 @@ import { useAuth } from "../../lib/authContext";
 import SystemCompletionCard from "../../components/SystemCompletionCard";
 import TasksCard from "../../components/TasksCard";
 import { expandSystemReportAreas } from "../../lib/reportDefinitions";
+import { SortableTh } from "../../components/SortableTh";
+import { useSort } from "../../lib/useSort";
 
 type DepartmentPageProps = {
   title: string;
@@ -194,6 +196,13 @@ export default function DepartmentPage({
 
   const reportedCount = systems.filter((s) => statuses.has(s.code)).length;
 
+  const {
+    sorted: sortedDeptParts,
+    sortKey: deptPartsSortKey,
+    sortDir: deptPartsSortDir,
+    toggleSort: toggleDeptPartsSort,
+  } = useSort<Part>(deptParts, (part, key) => part[key as keyof Part]);
+
   return (
     <div className="max-w-full space-y-6">
       {/* Compact header: title + subtitle on one line */}
@@ -307,17 +316,17 @@ export default function DepartmentPage({
                           <table className="table table-zebra table-sm">
                             <thead>
                               <tr>
-                                <th>ID</th>
-                                <th>Name</th>
+                                <SortableTh label="ID" sortKey="id" activeKey={deptPartsSortKey} direction={deptPartsSortDir} onSort={toggleDeptPartsSort} />
+                                <SortableTh label="Name" sortKey="displayName" activeKey={deptPartsSortKey} direction={deptPartsSortDir} onSort={toggleDeptPartsSort} />
                                 <th>Comments</th>
-                                <th>System</th>
-                                <th className="text-right">Qty</th>
-                                <th className="text-right">Unit cost</th>
-                                <th>Make / Buy</th>
+                                <SortableTh label="System" sortKey="system" activeKey={deptPartsSortKey} direction={deptPartsSortDir} onSort={toggleDeptPartsSort} />
+                                <SortableTh label="Qty" sortKey="qty_per_car" activeKey={deptPartsSortKey} direction={deptPartsSortDir} onSort={toggleDeptPartsSort} className="text-right" />
+                                <SortableTh label="Unit cost" sortKey="cost_eur" activeKey={deptPartsSortKey} direction={deptPartsSortDir} onSort={toggleDeptPartsSort} className="text-right" />
+                                <SortableTh label="Make / Buy" sortKey="makebuy" activeKey={deptPartsSortKey} direction={deptPartsSortDir} onSort={toggleDeptPartsSort} />
                               </tr>
                             </thead>
                             <tbody>
-                              {deptParts.map((p) => (
+                              {sortedDeptParts.map((p) => (
                                 <tr key={p.id}>
                                   <td className="font-mono text-xs text-base-content/60">
                                     {p.id}

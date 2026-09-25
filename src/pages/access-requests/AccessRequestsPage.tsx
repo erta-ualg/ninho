@@ -10,6 +10,8 @@ import {
 import { isValidUsername, type Department } from "../../lib/auth";
 import { DEPARTMENT_DISPLAY } from "../../lib/departments";
 import { useAuth } from "../../lib/authContext";
+import { SortableTh } from "../../components/SortableTh";
+import { useSort } from "../../lib/useSort";
 
 const DEPARTMENTS: Department[] = [
   "dynamics",
@@ -36,6 +38,14 @@ export default function AccessRequestsPage() {
     setRequests(await getAccessRequests());
     setLoading(false);
   }
+
+  const { sorted, sortKey, sortDir, toggleSort } = useSort<AccessRequest>(
+    requests,
+    (request, key) =>
+      key === "createdAt"
+        ? request.createdAt.getTime()
+        : request[key as keyof AccessRequest],
+  );
 
   useEffect(() => {
     void reload().catch((err) => {
@@ -122,15 +132,15 @@ export default function AccessRequestsPage() {
               <table className="table table-zebra">
                 <thead>
                   <tr>
-                    <th>Applicant</th>
-                    <th>Email</th>
-                    <th>Code</th>
-                    <th>Requested</th>
+                    <SortableTh label="Applicant" sortKey="name" activeKey={sortKey} direction={sortDir} onSort={toggleSort} />
+                    <SortableTh label="Email" sortKey="email" activeKey={sortKey} direction={sortDir} onSort={toggleSort} />
+                    <SortableTh label="Code" sortKey="code" activeKey={sortKey} direction={sortDir} onSort={toggleSort} />
+                    <SortableTh label="Requested" sortKey="createdAt" activeKey={sortKey} direction={sortDir} onSort={toggleSort} />
                     <th />
                   </tr>
                 </thead>
                 <tbody>
-                  {requests.map((request) => {
+                  {sorted.map((request) => {
                     const photo = safePhotoUrl(request.photoURL);
                     return (
                       <tr key={request.id}>

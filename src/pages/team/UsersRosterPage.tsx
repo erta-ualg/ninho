@@ -3,6 +3,8 @@ import { useAuth } from '../../lib/authContext'
 import { getUsers, type RosterUser } from '../../lib/users'
 import { safePhotoUrl } from '../../lib/accessRequests'
 import { DEPARTMENT_DISPLAY, departmentDisplay } from '../../lib/departments'
+import { SortableTh } from '../../components/SortableTh'
+import { useSort } from '../../lib/useSort'
 
 const DEPT_ORDER = [
   'dynamics',
@@ -116,6 +118,12 @@ export default function UsersRosterPage() {
     return result
   }, [users])
 
+  const { sorted, sortKey, sortDir, toggleSort } = useSort<RosterUser>(
+    users,
+    (user, key) =>
+      key === 'department' ? departmentDisplay(user.department) : user[key as keyof RosterUser],
+  )
+
   return (
     <div className="max-w-full space-y-6">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
@@ -163,9 +171,11 @@ export default function UsersRosterPage() {
               <table className="table table-zebra table-sm">
                 <thead>
                   <tr>
-                    <th>Member</th>
-                    <th>Department</th>
-                    {showEmail && <th>Email</th>}
+                    <SortableTh label="Member" sortKey="username" activeKey={sortKey} direction={sortDir} onSort={toggleSort} />
+                    <SortableTh label="Department" sortKey="department" activeKey={sortKey} direction={sortDir} onSort={toggleSort} />
+                    {showEmail && (
+                      <SortableTh label="Email" sortKey="email" activeKey={sortKey} direction={sortDir} onSort={toggleSort} />
+                    )}
                   </tr>
                 </thead>
                 <tbody>
@@ -188,7 +198,7 @@ export default function UsersRosterPage() {
                       </td>
                     </tr>
                   ) : (
-                    users.map((user) => (
+                    sorted.map((user) => (
                       <tr key={user.docId}>
                         <td>
                           <MemberRow user={user} showEmail={false} />

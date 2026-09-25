@@ -180,26 +180,37 @@
 }
 
 /* Sidebar scrollbar: slim, blends into the dark panel, azure thumb on hover */
-.drawer-side {
+.sidebar-scroll {
 	scrollbar-width: thin;
 	scrollbar-color: color-mix(in oklab, var(--color-primary) 45%, transparent) transparent;
 }
 
-.drawer-side::-webkit-scrollbar {
+.sidebar-scroll::-webkit-scrollbar {
 	width: 6px;
 }
 
-.drawer-side::-webkit-scrollbar-track {
+.sidebar-scroll::-webkit-scrollbar-track {
 	background: transparent;
 }
 
-.drawer-side::-webkit-scrollbar-thumb {
+.sidebar-scroll::-webkit-scrollbar-thumb {
 	background: color-mix(in oklab, var(--color-primary) 45%, transparent);
 	border-radius: 9999px;
 }
 
-.drawer-side::-webkit-scrollbar-thumb:hover {
+.sidebar-scroll::-webkit-scrollbar-thumb:hover {
 	background: var(--color-primary);
+}
+
+/* Table header labels: uppercase, matching the eyebrow heading style used elsewhere */
+.table thead th {
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+}
+
+.table thead th button {
+	text-transform: inherit;
+	letter-spacing: inherit;
 }
 
 /* Sponsor tiers use material colors rather than the generic theme palette. */

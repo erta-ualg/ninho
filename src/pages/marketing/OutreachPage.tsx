@@ -12,6 +12,7 @@ import {
 } from "../../lib/outreach";
 import { canEditMarketing } from "../../lib/auth";
 import { useAuth } from "../../lib/authContext";
+import { StageBadge, OutcomeBadge } from "../../components/outreachBadges";
 
 const fields: readonly MarketingField[] = [
   { key: "company", label: "Company", required: true },
@@ -58,7 +59,9 @@ export default function OutreachPage() {
   const stats = useMemo(() => {
     const total = rows.length;
     const sent = rows.filter((r) => r.stage !== "lead").length;
-    const waiting = rows.filter((r) => r.outcome === "waiting").length;
+    const waiting = rows.filter(
+      (r) => r.outcome === "waiting" && r.stage !== "lead",
+    ).length;
     const signed = rows.filter((r) => r.outcome === "signed").length;
     const rejected = rows.filter((r) => r.outcome === "rejected").length;
     const ignored = rows.filter((r) => r.outcome === "ignored").length;
@@ -133,6 +136,15 @@ export default function OutreachPage() {
       ]}
       getSearchText={(r) =>
         `${r.company} ${r.contact} ${r.responsible} ${r.region} ${r.category} ${r.services}`
+      }
+      formatCell={(r, key) =>
+        key === "stage" ? (
+          <StageBadge stage={r.stage} />
+        ) : key === "outcome" ? (
+          <OutcomeBadge outcome={r.outcome} stage={r.stage} />
+        ) : (
+          String((r as unknown as Record<string, unknown>)[key] ?? "—")
+        )
       }
       onSave={async (v, row) => {
         const input = v as unknown as OutreachInput;

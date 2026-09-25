@@ -134,6 +134,12 @@ service cloud.firestore {
       return dept == 'marketing' || hasAllAccess(dept);
     }
 
+    // Whether the department may edit Management tools — finance, milestones,
+    // and compliance (Management + all-access).
+    function deptEditsManagement(dept) {
+      return dept == 'management' || hasAllAccess(dept);
+    }
+
     // Whether the caller may read an event: public events for all team members;
     // private events only for management, all-access (software/teamleader), or
     // the creator (whose username is in the audience).
@@ -296,6 +302,23 @@ service cloud.firestore {
     match /media_assets/{id} {
       allow read: if isTeamMember();
       allow write: if isSignedIn() && deptEditsMarketing(userDepartment());
+    }
+
+    // ---------------------------------------------------------------
+    // MANAGEMENT TOOLS (readable by all signed-in; writable by Management
+    // and all-access departments only)
+    // ---------------------------------------------------------------
+    match /budget_entries/{id} {
+      allow read: if isTeamMember();
+      allow write: if isSignedIn() && deptEditsManagement(userDepartment());
+    }
+    match /milestones/{id} {
+      allow read: if isTeamMember();
+      allow write: if isSignedIn() && deptEditsManagement(userDepartment());
+    }
+    match /compliance_items/{id} {
+      allow read: if isTeamMember();
+      allow write: if isSignedIn() && deptEditsManagement(userDepartment());
     }
 
   }

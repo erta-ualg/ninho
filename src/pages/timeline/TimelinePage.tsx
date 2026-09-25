@@ -16,6 +16,8 @@ import {
   expandSystemReportAreas,
   SOFTWARE_REPORT_AREAS,
 } from "@/lib/reportDefinitions";
+import { SortableTh } from "@/components/SortableTh";
+import { useSort } from "@/lib/useSort";
 
 const REPORT_GROUPS = [
   {
@@ -266,6 +268,22 @@ export default function TimelinePage({
     [reports, tasks],
   );
 
+  const {
+    sorted: sortedItems,
+    sortKey: itemsSortKey,
+    sortDir: itemsSortDir,
+    toggleSort: toggleItemsSort,
+  } = useSort<TimelineItem>(items, (item, key) => {
+    if (key === "status") {
+      return item.kind === "report"
+        ? item.completion
+        : item.completed
+          ? 100
+          : 0;
+    }
+    return item[key as keyof TimelineItem];
+  });
+
   return (
     <div className="max-w-full">
       <div className="mb-6 flex items-center gap-3">
@@ -324,17 +342,17 @@ export default function TimelinePage({
               <table className="table table-zebra table-sm">
                 <thead>
                   <tr>
-                    <th>Type</th>
-                    <th>Department</th>
-                    <th>Item</th>
-                    <th>Owner</th>
-                    <th>Start</th>
-                    <th>End</th>
-                    <th>Status</th>
+                    <SortableTh label="Type" sortKey="kind" activeKey={itemsSortKey} direction={itemsSortDir} onSort={toggleItemsSort} />
+                    <SortableTh label="Department" sortKey="department" activeKey={itemsSortKey} direction={itemsSortDir} onSort={toggleItemsSort} />
+                    <SortableTh label="Item" sortKey="title" activeKey={itemsSortKey} direction={itemsSortDir} onSort={toggleItemsSort} />
+                    <SortableTh label="Owner" sortKey="owner" activeKey={itemsSortKey} direction={itemsSortDir} onSort={toggleItemsSort} />
+                    <SortableTh label="Start" sortKey="startDate" activeKey={itemsSortKey} direction={itemsSortDir} onSort={toggleItemsSort} />
+                    <SortableTh label="End" sortKey="endDate" activeKey={itemsSortKey} direction={itemsSortDir} onSort={toggleItemsSort} />
+                    <SortableTh label="Status" sortKey="status" activeKey={itemsSortKey} direction={itemsSortDir} onSort={toggleItemsSort} />
                   </tr>
                 </thead>
                 <tbody>
-                  {items.map((item) => {
+                  {sortedItems.map((item) => {
                     const department = TASK_DEPARTMENTS.find(
                       (entry) => entry.key === item.department,
                     );
