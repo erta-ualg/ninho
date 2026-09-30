@@ -13,8 +13,8 @@
 # future plans
 
 manufacturing plan (lamy que fazer)
-agenda publica para todos os membros e outra para privado
-criar evento: publico, privado, per department
+~~agenda publica para todos os membros e outra para privado~~
+~~criar evento: publico, privado,~~ per department
 ~~pagina para membros - "roles tipo discord"~~
 ~~received no roster de sponsors nao preciso~~
 ~~+ responsavel que comunica~~
@@ -28,10 +28,11 @@ sorting options para o sponsor roster. todos as columns
 ~~+ regiao/~~
 ~~+ categorias/~~
 opcional
-taxa de sucesso. sent, quantos back, quantos ignored.
+~~taxa de sucesso. sent, quantos back, quantos ignored.~~
 github status tiles para emails tb
 ~~pag para notas de qualquer tipo~~
 ~~pagina para ver tarefas todas~~
 selecionar membros nas tarefas
 ~~teamleader poder editar tabela de membros~~
 ~~descricao de cada pagina debaixo do titulo~~
+pagina para finances

@@ -1,5 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { SortableTh } from "../../components/SortableTh";
+import { useSort } from "../../lib/useSort";
 
 export type MarketingField = {
   key: string;
@@ -49,6 +51,10 @@ export default function MarketingListPage<T extends Row>({
   const [error, setError] = useState<string | null>(null);
   const filtered = rows.filter((row) =>
     getSearchText(row).toLowerCase().includes(query.trim().toLowerCase()),
+  );
+  const { sorted, sortKey, sortDir, toggleSort } = useSort<T>(
+    filtered,
+    (row, key) => (row as Record<string, unknown>)[key],
   );
 
   async function save(values: Record<string, string | number>) {
@@ -124,7 +130,14 @@ export default function MarketingListPage<T extends Row>({
               <thead>
                 <tr>
                   {columns.map((c) => (
-                    <th key={c.key}>{c.label}</th>
+                    <SortableTh
+                      key={c.key}
+                      label={c.label}
+                      sortKey={c.key}
+                      activeKey={sortKey}
+                      direction={sortDir}
+                      onSort={toggleSort}
+                    />
                   ))}
                   {editable && <th />}
                 </tr>
@@ -149,7 +162,7 @@ export default function MarketingListPage<T extends Row>({
                     </td>
                   </tr>
                 ) : (
-                  filtered.map((row) => (
+                  sorted.map((row) => (
                     <tr key={row.id}>
                       {columns.map((c) => (
                         <td key={c.key}>

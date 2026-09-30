@@ -1,24 +1,55 @@
 import { useEffect, useMemo, useState } from 'react'
 import { getParts, type Part } from '../../lib/parts'
 import { getSystemStatuses, type SystemStatus } from '../../lib/systemStatus'
+import { getSoftwareReports, SOFTWARE_AREAS, type SoftwareReport } from '../../lib/softwareReports'
+import { getAllTasks, type DepartmentTask } from '../../lib/tasks'
+import { getSponsors, type Sponsor } from '../../lib/sponsors'
+import { getMilestones, type Milestone } from '../../lib/milestones'
+import { getComplianceItems, type ComplianceItem } from '../../lib/compliance'
+import { useAuth } from '../../lib/authContext'
+import { DEPARTMENT_TO_PAGE } from '../../lib/auth'
+import { DEPARTMENT_SYSTEM_CODES, departmentDisplay } from '../../lib/departments'
 import SystemCompletionCard from '../../components/SystemCompletionCard'
 
 type HomePageProps = {
 	onNavigate: (page: string) => void
 }
 
+function todayIso(): string {
+	return new Date().toISOString().slice(0, 10)
+}
+
 export default function HomePage({ onNavigate }: HomePageProps) {
+	const auth = useAuth()
 	const [parts, setParts] = useState<Part[]>([])
 	const [statuses, setStatuses] = useState<Map<string, SystemStatus>>(new Map())
+	const [softwareReports, setSoftwareReports] = useState<Map<string, SoftwareReport>>(new Map())
+	const [tasks, setTasks] = useState<DepartmentTask[]>([])
+	const [sponsors, setSponsors] = useState<Sponsor[]>([])
+	const [milestones, setMilestones] = useState<Milestone[]>([])
+	const [complianceItems, setComplianceItems] = useState<ComplianceItem[]>([])
 	const [loading, setLoading] = useState(true)
 
 	useEffect(() => {
 		let cancelled = false
-		Promise.all([getParts(), getSystemStatuses()])
-			.then(([partDocs, statusMap]) => {
+		Promise.all([
+			getParts(),
+			getSystemStatuses(),
+			getSoftwareReports(),
+			getAllTasks(),
+			getSponsors(),
+			getMilestones(),
+			getComplianceItems(),
+		])
+			.then(([partDocs, statusMap, softwareMap, taskList, sponsorList, milestoneList, complianceList]) => {
 				if (cancelled) return
 				setParts(partDocs)
 				setStatuses(statusMap)
+				setSoftwareReports(softwareMap)
+				setTasks(taskList)
+				setSponsors(sponsorList)
+				setMilestones(milestoneList)
+				setComplianceItems(complianceList)
 				setLoading(false)
 			})
 			.catch(() => {
@@ -29,6 +60,10 @@ export default function HomePage({ onNavigate }: HomePageProps) {
 			cancelled = true
 		}
 	}, [])
+
+	const me = auth.state === 'authorized' ? auth.profile : null
+	const myPage = me ? DEPARTMENT_TO_PAGE[me.department] : null
+	const myDeptLabel = me ? departmentDisplay(me.department) : ''
 
 	const active = parts.filter(p => p.status === 'Active')
 	const decommissioned = parts.length - active.length
@@ -52,6 +87,59 @@ export default function HomePage({ onNavigate }: HomePageProps) {
 	const unreported = systems.filter(s => !statuses.has(s.code)).length
 	const totalCost = active.reduce((acc, p) => acc + p.cost_eur_total, 0)
 
+	const carCompletion = useMemo(() => {
+		const reported = systems.filter(s => statuses.has(s.code))
+		if (reported.length === 0) return null
+		return Math.round(reported.reduce((acc, s) => acc + statuses.get(s.code)!.completion, 0) / reported.length)
+	}, [systems, statuses])
+
+	const confirmedIncome = sponsors.filter(s => s.status === 'active').reduce((sum, s) => sum + s.committed, 0)
+	const openTasksTotal = tasks.filter(t => !t.completed).length
+	const overdueMilestones = milestones.filter(m => !m.completed && m.dueDate !== '' && m.dueDate < todayIso()).length
+	const overdueCompliance = complianceItems.filter(c => !c.completed && c.dueDate !== '' && c.dueDate < todayIso()).length
+	const overdueTotal = overdueMilestones + overdueCompliance
+
+	const lane = useMemo(() => {
+		if (!me || !myPage) return null
+		const myOpenTasks = tasks.filter(t => t.department === myPage && !t.completed).length
+		if (me.department === 'dynamics' || me.department === 'cha6aero' || me.department === 'powtelec') {
+			const codes = DEPARTMENT_SYSTEM_CODES[myPage] ?? []
+			const reported = codes.filter(c => statuses.has(c))
+			const completion = reported.length === 0 ? null : Math.round(reported.reduce((acc, c) => acc + statuses.get(c)!.completion, 0) / reported.length)
+			return {
+				kind: 'systems' as const,
+				completion,
+				reportedOf: `${reported.length}/${codes.length} systems reported`,
+				openTasks: myOpenTasks,
+			}
+		}
+		if (me.department === 'software' || me.department === 'teamleader') {
+			const reported = SOFTWARE_AREAS.filter(a => softwareReports.has(a.code))
+			const completion = reported.length === 0 ? null : Math.round(reported.reduce((acc, a) => acc + softwareReports.get(a.code)!.completion, 0) / reported.length)
+			return {
+				kind: 'software' as const,
+				completion,
+				reportedOf: `${reported.length}/${SOFTWARE_AREAS.length} tracks reported`,
+				openTasks: myOpenTasks,
+			}
+		}
+		if (me.department === 'marketing') {
+			const pipeline = sponsors.filter(s => s.status === 'active' || s.status === 'pending').length
+			return {
+				kind: 'marketing' as const,
+				pipeline,
+				confirmedIncome,
+				openTasks: myOpenTasks,
+			}
+		}
+		return {
+			kind: 'management' as const,
+			net: confirmedIncome - totalCost,
+			overdueTotal,
+			openTasks: myOpenTasks,
+		}
+	}, [me, myPage, tasks, statuses, softwareReports, sponsors, confirmedIncome, totalCost, overdueTotal])
+
 	const actions = [
 		{
 			label: 'Systems awaiting a completion report',
@@ -71,24 +159,49 @@ export default function HomePage({ onNavigate }: HomePageProps) {
 			page: 'parts-retired',
 			state: decommissioned > 0 ? 'warn' : 'ok',
 		},
+		{
+			label: 'Milestones overdue',
+			detail: overdueMilestones > 0 ? `${overdueMilestones} past their due date` : 'Nothing overdue',
+			page: 'deps-management',
+			state: overdueMilestones > 0 ? 'warn' : 'ok',
+		},
+		{
+			label: 'Compliance items overdue',
+			detail: overdueCompliance > 0 ? `${overdueCompliance} past their due date` : 'Nothing overdue',
+			page: 'deps-management',
+			state: overdueCompliance > 0 ? 'warn' : 'ok',
+		},
 	]
 
-	const shortcuts = [
-		{ label: 'Car overview', detail: 'Live build state', page: 'car' },
-		{ label: 'Parts BOM', detail: 'Full bill of materials', page: 'parts-active' },
-		{ label: 'Dynamics', detail: 'Suspension · Steering · Brakes · Wheels', page: 'deps-dynamics' },
-		{ label: 'Chassis / Aero', detail: 'Frame · Safety', page: 'deps-cha6aero' },
-		{ label: 'PowT / Elec', detail: 'Electronics · LV · Drivetrain', page: 'deps-powtelec' },
-	]
+	const shortcuts = useMemo(() => {
+		const list: { label: string; detail: string; page: string }[] = []
+		if (myPage) {
+			list.push({ label: `Your department — ${myDeptLabel}`, detail: 'Tasks, scratchpad, reports', page: myPage })
+		}
+		list.push(
+			{ label: 'Car overview', detail: 'Live build state', page: 'car' },
+			{ label: 'Parts BOM', detail: 'Full bill of materials', page: 'parts-active' },
+			{ label: 'Test Runs', detail: 'Session results', page: 'test-runs' },
+			{ label: 'Timeline', detail: 'Project chronology', page: 'timeline' },
+			{ label: 'Sponsors', detail: 'Roster & outreach funnel', page: 'sponsors-overview' },
+			{ label: 'TVSD', detail: 'Submission readiness', page: 'tvsd' },
+		)
+		return list
+	}, [myPage, myDeptLabel])
 
 	return (
 		<div className="max-w-full space-y-6">
-			<div>
-				<div className="flex items-center gap-3">
-					<div className="hazard-stripes h-6 w-10 shrink-0" aria-hidden />
+			<div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+				<div className="hazard-stripes h-6 w-10 shrink-0" aria-hidden />
+				<div>
 					<h1 className="text-4xl font-semibold">ERTA Build Console</h1>
+					<p className="text-sm italic text-base-content/50">Live build state — what's specified, reported, and still to do.</p>
 				</div>
-				<p className="text-sm italic text-base-content/50">Live build state — what's specified, reported, and still to do.</p>
+				{me && (
+					<span className="ml-auto text-sm text-base-content/60">
+						Welcome back, <span className="font-mono">{me.username}</span> · {myDeptLabel}
+					</span>
+				)}
 			</div>
 
 			{/* Headline stats + contribution grid */}
@@ -139,7 +252,121 @@ export default function HomePage({ onNavigate }: HomePageProps) {
 				</div>
 			</div>
 
-			<div className="grid gap-6 xl:grid-cols-[1.5fr_1fr]">
+			{/* Your lane + Team pulse */}
+			<div className="grid items-start gap-6 lg:grid-cols-2">
+				<div className="card bg-base-100 border border-base-300 rounded-box">
+					<div className="card-body">
+						<div className="flex items-center justify-between gap-3 flex-wrap">
+							<div className="flex items-center gap-2">
+								<span className="eyebrow">Your lane</span>
+								{me && <div className="badge badge-outline badge-sm">{myDeptLabel}</div>}
+							</div>
+							{myPage && (
+								<button className="btn btn-ghost btn-xs" onClick={() => onNavigate(myPage)}>
+									Open →
+								</button>
+							)}
+						</div>
+						{!lane ? (
+							<p className="mt-3 text-sm text-base-content/50">Sign in to see your department here.</p>
+						) : (
+							<div className="stats stats-vertical shadow sm:stats-horizontal mt-1">
+								{lane.kind === 'systems' && (
+									<>
+										<div className="stat">
+											<div className="stat-title">Completion</div>
+											<div className="stat-value text-primary">{loading ? '—' : lane.completion == null ? '—' : `${lane.completion}%`}</div>
+											<div className="stat-desc">{loading ? ' ' : lane.reportedOf}</div>
+										</div>
+										<div className="stat">
+											<div className="stat-title">Open tasks</div>
+											<div className="stat-value">{loading ? '—' : lane.openTasks}</div>
+											<div className="stat-desc">In your department</div>
+										</div>
+									</>
+								)}
+								{lane.kind === 'software' && (
+									<>
+										<div className="stat">
+											<div className="stat-title">Completion</div>
+											<div className="stat-value text-primary">{loading ? '—' : lane.completion == null ? '—' : `${lane.completion}%`}</div>
+											<div className="stat-desc">{loading ? ' ' : lane.reportedOf}</div>
+										</div>
+										<div className="stat">
+											<div className="stat-title">Open tasks</div>
+											<div className="stat-value">{loading ? '—' : lane.openTasks}</div>
+											<div className="stat-desc">In Software</div>
+										</div>
+									</>
+								)}
+								{lane.kind === 'marketing' && (
+									<>
+										<div className="stat">
+											<div className="stat-title">Sponsor pipeline</div>
+											<div className="stat-value">{loading ? '—' : lane.pipeline}</div>
+											<div className="stat-desc">Active + pending</div>
+										</div>
+										<div className="stat">
+											<div className="stat-title">Open tasks</div>
+											<div className="stat-value">{loading ? '—' : lane.openTasks}</div>
+											<div className="stat-desc">In Marketing</div>
+										</div>
+									</>
+								)}
+								{lane.kind === 'management' && (
+									<>
+										<div className="stat">
+											<div className="stat-title">Net position</div>
+											<div className={'stat-value ' + (lane.net >= 0 ? 'text-success' : 'text-error')}>
+												{loading ? '—' : '€' + lane.net.toFixed(0)}
+											</div>
+											<div className="stat-desc">Sponsor income − BOM cost</div>
+										</div>
+										<div className="stat">
+											<div className="stat-title">Open tasks</div>
+											<div className="stat-value">{loading ? '—' : lane.openTasks}</div>
+											<div className="stat-desc">{lane.overdueTotal > 0 ? `${lane.overdueTotal} overdue elsewhere` : 'In Management'}</div>
+										</div>
+									</>
+								)}
+							</div>
+						)}
+					</div>
+				</div>
+
+				<div className="card bg-base-100 border border-base-300 rounded-box">
+					<div className="card-body">
+						<div className="flex items-center gap-2">
+							<span className="eyebrow">Team pulse</span>
+							<div className="badge badge-success badge-outline badge-sm">Live</div>
+						</div>
+						<div className="stats stats-vertical shadow sm:stats-horizontal mt-1">
+							<div className="stat">
+								<div className="stat-title">Build</div>
+								<div className="stat-value text-primary">{loading ? '—' : carCompletion == null ? '—' : `${carCompletion}%`}</div>
+								<div className="stat-desc">Avg system completion</div>
+							</div>
+							<div className="stat">
+								<div className="stat-title">Sponsor income</div>
+								<div className="stat-value">{loading ? '—' : '€' + confirmedIncome.toFixed(0)}</div>
+								<div className="stat-desc">Confirmed</div>
+							</div>
+							<div className="stat">
+								<div className="stat-title">Open tasks</div>
+								<div className="stat-value">{loading ? '—' : openTasksTotal}</div>
+								<div className="stat-desc">Across the team</div>
+							</div>
+							<div className="stat">
+								<div className="stat-title">Overdue</div>
+								<div className={'stat-value ' + (overdueTotal > 0 ? 'text-error' : '')}>{loading ? '—' : overdueTotal}</div>
+								<div className="stat-desc">Milestones &amp; compliance</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<div className="grid items-start gap-6 xl:grid-cols-[1.5fr_1fr]">
 				{/* Completion strip */}
 				<SystemCompletionCard
 					systems={systems}

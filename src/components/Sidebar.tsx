@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useAuth } from "../lib/authContext";
 import { signOut, type Department } from "../lib/auth";
 import { safePhotoUrl } from "../lib/accessRequests";
@@ -23,6 +23,27 @@ function Sidebar({
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const displayName = profile?.username ?? "";
+  const menuRef = useRef<HTMLUListElement>(null);
+  const [canScrollMore, setCanScrollMore] = useState(false);
+
+  useEffect(() => {
+    const el = menuRef.current;
+    if (!el) return;
+
+    const updateScrollState = () => {
+      setCanScrollMore(el.scrollHeight - el.scrollTop - el.clientHeight > 4);
+    };
+
+    updateScrollState();
+    el.addEventListener("scroll", updateScrollState);
+    const resizeObserver = new ResizeObserver(updateScrollState);
+    resizeObserver.observe(el);
+
+    return () => {
+      el.removeEventListener("scroll", updateScrollState);
+      resizeObserver.disconnect();
+    };
+  }, []);
 
   return (
     <div className="drawer-side">
@@ -31,7 +52,7 @@ function Sidebar({
         aria-label="close sidebar"
         className="drawer-overlay"
       />
-      <div className="flex min-h-full flex-col bg-panel text-base-100 w-52 border-r border-base-300">
+      <div className="flex h-full flex-col overflow-hidden bg-panel text-base-100 w-52 border-r border-base-300">
         <div className="flex items-center gap-2.5 px-4 pt-6 pb-4">
           <div className="hazard-stripes h-7 w-2 shrink-0" aria-hidden />
           <div>
@@ -42,7 +63,11 @@ function Sidebar({
           </div>
         </div>
         <div className="mx-3 h-px bg-base-300" />
-        <ul className="menu w-full grow px-2 pt-2">
+        <div className="relative min-h-0 flex-1">
+        <ul
+          ref={menuRef}
+          className="menu sidebar-scroll h-full w-full flex-nowrap overflow-y-auto overflow-x-hidden px-2 pt-2 pb-2"
+        >
           <li className="eyebrow-light px-2 pb-1 pt-4">HOME &amp; TEAM</li>
 
           <li
@@ -104,92 +129,85 @@ function Sidebar({
             </button>
           </li>
 
-          <li className="rounded-box">
-            <details open={page.startsWith("deps-")}>
-              <summary className="transition-all duration-200">
-                <BoxIcon /> Departments
-              </summary>
-              <ul>
-                <li
-                  className={
-                    "rounded-box " +
-                    (page === "deps-cha6aero" ? "menu-active" : "")
-                  }
-                >
-                  <button
-                    className="transition-all duration-200"
-                    onClick={() => onNavigate("deps-cha6aero")}
-                  >
-                    Chassis/Aero
-                  </button>
-                </li>
-                <li
-                  className={
-                    "rounded-box " +
-                    (page === "deps-powtelec" ? "menu-active" : "")
-                  }
-                >
-                  <button
-                    className="transition-all duration-200"
-                    onClick={() => onNavigate("deps-powtelec")}
-                  >
-                    PowT/Elec
-                  </button>
-                </li>
-                <li
-                  className={
-                    "rounded-box " +
-                    (page === "deps-software" ? "menu-active" : "")
-                  }
-                >
-                  <button
-                    className="transition-all duration-200"
-                    onClick={() => onNavigate("deps-software")}
-                  >
-                    Software
-                  </button>
-                </li>
-                <li
-                  className={
-                    "rounded-box " +
-                    (page === "deps-dynamics" ? "menu-active" : "")
-                  }
-                >
-                  <button
-                    className="transition-all duration-200"
-                    onClick={() => onNavigate("deps-dynamics")}
-                  >
-                    Dynamics
-                  </button>
-                </li>
-                <li
-                  className={
-                    "rounded-box " +
-                    (page === "deps-marketing" ? "menu-active" : "")
-                  }
-                >
-                  <button
-                    className="transition-all duration-200"
-                    onClick={() => onNavigate("deps-marketing")}
-                  >
-                    Marketing
-                  </button>
-                </li>
-                <li
-                  className={
-                    "rounded-box " +
-                    (page === "deps-management" ? "menu-active" : "")
-                  }
-                >
-                  <button
-                    className="transition-all duration-200"
-                    onClick={() => onNavigate("deps-management")}
-                  >
-                    Management
-                  </button>
-                </li>
-              </ul>
-            </details>
+          <li className="eyebrow-light px-2 pb-1 pt-4">DEPARTMENTS</li>
+
+          <li
+            className={
+              "rounded-box " + (page === "deps-cha6aero" ? "menu-active" : "")
+            }
+          >
+            <button
+              className="transition-all duration-200"
+              onClick={() => onNavigate("deps-cha6aero")}
+            >
+              <AeroIcon /> Chassis/Aero
+            </button>
+          </li>
+
+          <li
+            className={
+              "rounded-box " + (page === "deps-powtelec" ? "menu-active" : "")
+            }
+          >
+            <button
+              className="transition-all duration-200"
+              onClick={() => onNavigate("deps-powtelec")}
+            >
+              <BoltIcon /> PowT/Elec
+            </button>
+          </li>
+
+          <li
+            className={
+              "rounded-box " + (page === "deps-software" ? "menu-active" : "")
+            }
+          >
+            <button
+              className="transition-all duration-200"
+              onClick={() => onNavigate("deps-software")}
+            >
+              <CodeIcon /> Software
+            </button>
+          </li>
+
+          <li
+            className={
+              "rounded-box " + (page === "deps-dynamics" ? "menu-active" : "")
+            }
+          >
+            <button
+              className="transition-all duration-200"
+              onClick={() => onNavigate("deps-dynamics")}
+            >
+              <WheelIcon /> Dynamics
+            </button>
+          </li>
+
+          <li
+            className={
+              "rounded-box " + (page === "deps-marketing" ? "menu-active" : "")
+            }
+          >
+            <button
+              className="transition-all duration-200"
+              onClick={() => onNavigate("deps-marketing")}
+            >
+              <MegaphoneIcon /> Marketing
+            </button>
+          </li>
+
+          <li
+            className={
+              "rounded-box " +
+              (page === "deps-management" ? "menu-active" : "")
+            }
+          >
+            <button
+              className="transition-all duration-200"
+              onClick={() => onNavigate("deps-management")}
+            >
+              <BriefcaseIcon /> Management
+            </button>
           </li>
 
           <li className="eyebrow-light px-2 pb-1 pt-4">ENGINEERING</li>
@@ -521,6 +539,14 @@ function Sidebar({
             </button>
           </li>
         </ul>
+        <div
+          aria-hidden
+          className={
+            "pointer-events-none absolute inset-x-0 bottom-0 h-50 bg-gradient-to-t from-panel to-transparent transition-opacity duration-200 " +
+            (canScrollMore ? "opacity-100" : "opacity-0")
+          }
+        />
+        </div>
 
         {profile && (
           <div className="border-t border-base-300 px-3 py-3">
@@ -819,6 +845,116 @@ function TodoIcon() {
       <rect x="3" y="4" width="18" height="18" rx="2" />
       <path d="M3 9h18" />
       <path d="M9 4v5" />
+    </svg>
+  );
+}
+
+function AeroIcon() {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      strokeLinejoin="round"
+      strokeLinecap="round"
+      strokeWidth="2"
+      fill="none"
+      stroke="currentColor"
+      className="size-4"
+    >
+      <path d="M3 8h11.5a2.5 2.5 0 1 0-2.34-3.34" />
+      <path d="M3 12h15.5a2.5 2.5 0 1 1-2.34 3.34" />
+      <path d="M3 16h8.5a2 2 0 1 1-1.87 2.7" />
+    </svg>
+  );
+}
+
+function BoltIcon() {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      strokeLinejoin="round"
+      strokeLinecap="round"
+      strokeWidth="2"
+      fill="none"
+      stroke="currentColor"
+      className="size-4"
+    >
+      <path d="M13 2 3 14h7l-1 8 10-12h-7z" />
+    </svg>
+  );
+}
+
+function CodeIcon() {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      strokeLinejoin="round"
+      strokeLinecap="round"
+      strokeWidth="2"
+      fill="none"
+      stroke="currentColor"
+      className="size-4"
+    >
+      <polyline points="16 18 22 12 16 6" />
+      <polyline points="8 6 2 12 8 18" />
+    </svg>
+  );
+}
+
+function WheelIcon() {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      strokeLinejoin="round"
+      strokeLinecap="round"
+      strokeWidth="2"
+      fill="none"
+      stroke="currentColor"
+      className="size-4"
+    >
+      <circle cx="12" cy="12" r="8" />
+      <circle cx="12" cy="12" r="2" />
+      <path d="M12 4v2M12 18v2M4 12h2M18 12h2M6.34 6.34l1.42 1.42M16.24 16.24l1.42 1.42M6.34 17.66l1.42-1.42M16.24 7.76l1.42-1.42" />
+    </svg>
+  );
+}
+
+function MegaphoneIcon() {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      strokeLinejoin="round"
+      strokeLinecap="round"
+      strokeWidth="2"
+      fill="none"
+      stroke="currentColor"
+      className="size-4"
+    >
+      <path d="m3 11 18-5v12L3 13v-2z" />
+      <path d="M11.6 16.8a3 3 0 1 1-5.8-1.6" />
+    </svg>
+  );
+}
+
+function BriefcaseIcon() {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      strokeLinejoin="round"
+      strokeLinecap="round"
+      strokeWidth="2"
+      fill="none"
+      stroke="currentColor"
+      className="size-4"
+    >
+      <rect x="2" y="7" width="20" height="14" rx="2" />
+      <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
+      <path d="M2 13h20" />
     </svg>
   );
 }

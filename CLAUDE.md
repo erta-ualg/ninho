@@ -52,6 +52,9 @@ npm run preview  # preview production build
 | `testRuns` | auto-id | car test runs |
 | `systemStatus` | system code | completion % |
 | `softwareReports` | auto-id | SW progress |
+| `budget_entries` | auto-id | manual finance ledger (income/expense) |
+| `milestones` | auto-id | project-wide milestone tracker |
+| `compliance_items` | auto-id | FSG rulebook / admin compliance checklist |
 
 ## Departments
 

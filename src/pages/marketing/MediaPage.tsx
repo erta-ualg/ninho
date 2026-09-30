@@ -10,6 +10,8 @@ import {
 import { canEditMarketing } from "../../lib/auth";
 import { useAuth } from "../../lib/authContext";
 import { safeHref } from "../../lib/url";
+import { SortableTh } from "../../components/SortableTh";
+import { useSort } from "../../lib/useSort";
 
 export default function MediaPage() {
   const auth = useAuth();
@@ -29,6 +31,11 @@ export default function MediaPage() {
   useEffect(() => {
     void reload();
   }, []);
+  const { sorted, sortKey, sortDir, toggleSort } = useSort<MediaAsset>(
+    rows,
+    (asset, key) =>
+      key === "createdAt" ? asset.createdAt.getTime() : asset[key as keyof MediaAsset],
+  );
   async function addAsset() {
     if (!name.trim() || !url.trim() || !editable || auth.state !== "authorized")
       return;
@@ -131,10 +138,10 @@ export default function MediaPage() {
             <table className="table table-zebra table-sm">
               <thead>
                 <tr>
-                  <th>Name</th>
-                  <th>Kind</th>
-                  <th>Uploaded by</th>
-                  <th>Date</th>
+                  <SortableTh label="Name" sortKey="name" activeKey={sortKey} direction={sortDir} onSort={toggleSort} />
+                  <SortableTh label="Kind" sortKey="kind" activeKey={sortKey} direction={sortDir} onSort={toggleSort} />
+                  <SortableTh label="Uploaded by" sortKey="uploadedBy" activeKey={sortKey} direction={sortDir} onSort={toggleSort} />
+                  <SortableTh label="Date" sortKey="createdAt" activeKey={sortKey} direction={sortDir} onSort={toggleSort} />
                   {editable && <th />}
                 </tr>
               </thead>
@@ -158,7 +165,7 @@ export default function MediaPage() {
                     </td>
                   </tr>
                 ) : (
-                  rows.map((asset) => (
+                  sorted.map((asset) => (
                     <tr key={asset.id}>
                       <td>
                         <a
