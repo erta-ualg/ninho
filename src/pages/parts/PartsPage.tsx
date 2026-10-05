@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { getParts, type Part } from "../../lib/parts";
 import PartFormModal from "../../components/PartFormModal";
 import { SortableTh } from "../../components/SortableTh";
+import { CommentCell } from "../../components/CommentCell";
 import { useSort } from "../../lib/useSort";
 
 type PartsPageProps = {
@@ -296,7 +297,7 @@ export default function PartsPage({ page, onNavigate }: PartsPageProps) {
                     </td>
                     <td className="font-medium">{part.displayName}</td>
                     <td className="max-w-[240px] text-sm text-base-content/60">
-                      {part.comments || "—"}
+                      <CommentCell text={part.comments} />
                     </td>
                     <td>{part.system}</td>
                     <td className="text-sm text-base-content/70">

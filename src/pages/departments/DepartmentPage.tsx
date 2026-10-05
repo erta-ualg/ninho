@@ -6,6 +6,7 @@ import { canWriteSystem, DEPARTMENT_TO_PAGE } from "../../lib/auth";
 import { useAuth } from "../../lib/authContext";
 import SystemCompletionCard from "../../components/SystemCompletionCard";
 import TasksCard from "../../components/TasksCard";
+import { CommentCell } from "../../components/CommentCell";
 import { expandSystemReportAreas } from "../../lib/reportDefinitions";
 import { SortableTh } from "../../components/SortableTh";
 import { useSort } from "../../lib/useSort";
@@ -335,7 +336,7 @@ export default function DepartmentPage({
                                     {p.displayName}
                                   </td>
                                   <td className="max-w-[220px] text-sm text-base-content/60">
-                                    {p.comments || "—"}
+                                    <CommentCell text={p.comments} />
                                   </td>
                                   <td>{p.system}</td>
                                   <td className="text-right font-mono">
