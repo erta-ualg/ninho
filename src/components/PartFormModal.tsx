@@ -72,6 +72,13 @@ export default function PartFormModal({ part, existingIds, onClose, onSaved }: P
       : { ...empty },
   )
   const [newId, setNewId] = useState('')
+  // Comma-separated fields keep their raw text: deriving the input value from the
+  // parsed array would strip the separator the moment it is typed.
+  const [listText, setListText] = useState(() => ({
+    processes: form.processes.join(', '),
+    fasteners: form.fasteners.join(', '),
+    certifications: form.certifications.join(', '),
+  }))
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -79,16 +86,20 @@ export default function PartFormModal({ part, existingIds, onClose, onSaved }: P
     setForm(prev => ({ ...prev, [key]: value }))
   }
 
-  // Split a comma-separated input into a trimmed list, for array fields.
-  function setList<K extends 'processes' | 'fasteners' | 'certifications'>(
-    key: K,
-    raw: string,
-  ) {
-    const list = raw
+  function parseList(raw: string): string[] {
+    return raw
       .split(',')
       .map(s => s.trim())
       .filter(Boolean)
-    setForm(prev => ({ ...prev, [key]: list }))
+  }
+
+  function savedForm(): PartInput {
+    return {
+      ...form,
+      processes: parseList(listText.processes),
+      fasteners: parseList(listText.fasteners),
+      certifications: parseList(listText.certifications),
+    }
   }
 
   async function handleSave() {
@@ -96,11 +107,12 @@ export default function PartFormModal({ part, existingIds, onClose, onSaved }: P
     setSaving(true)
     setError(null)
     try {
+      const payload = savedForm()
       if (part) {
-        await updatePart(part.id, form)
+        await updatePart(part.id, payload)
       } else {
         const id = newId.trim() || nextPartId(form.system_code, existingIds)
-        await addPart(id, form)
+        await addPart(id, payload)
       }
       onSaved()
     } catch (e) {
@@ -255,17 +267,17 @@ export default function PartFormModal({ part, existingIds, onClose, onSaved }: P
 
           <div>
             <label className="label text-sm pb-1">Processes <span className="text-base-content/40">(comma-separated)</span></label>
-            <input type="text" value={form.processes.join(', ')} onChange={e => setList('processes', e.target.value)} placeholder="CNC 3-Axis, Waterjet" className="input input-bordered input-sm w-full" />
+            <input type="text" value={listText.processes} onChange={e => setListText(prev => ({ ...prev, processes: e.target.value }))} placeholder="CNC 3-Axis, Waterjet" className="input input-bordered input-sm w-full" />
           </div>
 
           <div>
             <label className="label text-sm pb-1">Fasteners <span className="text-base-content/40">(comma-separated)</span></label>
-            <input type="text" value={form.fasteners.join(', ')} onChange={e => setList('fasteners', e.target.value)} placeholder="M6x1.0 Bolt x4, M6 Nyloc x4" className="input input-bordered input-sm w-full" />
+            <input type="text" value={listText.fasteners} onChange={e => setListText(prev => ({ ...prev, fasteners: e.target.value }))} placeholder="M6x1.0 Bolt x4, M6 Nyloc x4" className="input input-bordered input-sm w-full" />
           </div>
 
           <div>
             <label className="label text-sm pb-1">Certifications <span className="text-base-content/40">(comma-separated)</span></label>
-            <input type="text" value={form.certifications.join(', ')} onChange={e => setList('certifications', e.target.value)} placeholder="UL94 V-0" className="input input-bordered input-sm w-full" />
+            <input type="text" value={listText.certifications} onChange={e => setListText(prev => ({ ...prev, certifications: e.target.value }))} placeholder="UL94 V-0" className="input input-bordered input-sm w-full" />
           </div>
 
           {error && (
