@@ -196,9 +196,13 @@ export function canWriteSystems(department: Department): boolean {
   return allowed;
 }
 
-/** Whether the department may edit the Marketing tools (Marketing + all-access). */
+/** Whether the department may edit the Marketing tools
+ *  (Marketing, Management, and all-access). */
 export function canEditMarketing(department: Department): boolean {
-  const allowed = department === "marketing" || hasAllAccess(department);
+  const allowed =
+    department === "marketing" ||
+    department === "management" ||
+    hasAllAccess(department);
   console.log(
     `[auth:perm] canEditMarketing(department=${department}) → ${allowed}`,
   );
