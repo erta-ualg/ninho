@@ -54,7 +54,10 @@ jobs:
       - name: Deploy preview to Vercel
         id: deploy
         run: |
-          url=$(npx --yes vercel@latest deploy --yes --json | jq -r '.deployment.url')
+          set -o pipefail
+          log=$(mktemp)
+          npx --yes vercel@latest deploy --yes 2>&1 | tee "$log"
+          url=$(grep -oE 'https://[A-Za-z0-9._-]+\.vercel\.app' "$log" | tail -1)
           test -n "$url"
           echo "url=$url" >> "$GITHUB_OUTPUT"
       - name: Alias dev domain
