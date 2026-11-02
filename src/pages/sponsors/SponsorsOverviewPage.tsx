@@ -145,7 +145,7 @@ export default function SponsorsOverviewPage({ onNavigate }: Props) {
             <p className="mt-4 text-xs text-base-content/50">
               {editable
                 ? 'Click any sponsor card to view details, edit info, or add notes.'
-                : 'Sponsor details are view-only outside Marketing and Software.'}
+                : 'Sponsor details are view-only outside Marketing, Management, and Software.'}
             </p>
           </div>
         </div>

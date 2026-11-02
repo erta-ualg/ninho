@@ -129,9 +129,10 @@ service cloud.firestore {
             || url.matches('^https://ssl\\.gstatic\\.com/.*'));
     }
 
-    // Whether the department may edit the Marketing tools (Marketing + all-access).
+    // Whether the department may edit the Marketing tools
+    // (Marketing, Management, and all-access).
     function deptEditsMarketing(dept) {
-      return dept == 'marketing' || hasAllAccess(dept);
+      return dept == 'marketing' || dept == 'management' || hasAllAccess(dept);
     }
 
     // Whether the department may edit Management tools — finance, milestones,
@@ -221,7 +222,7 @@ service cloud.firestore {
     }
 
     // ---------------------------------------------------------------
-    // SPONSORS (roster-gated reads; Marketing + all-access writes)
+    // SPONSORS (roster-gated reads; Marketing/Management + all-access writes)
     // ---------------------------------------------------------------
     match /sponsors/{sponsorId} {
       allow read: if isTeamMember();
