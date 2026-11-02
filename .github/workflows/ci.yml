@@ -3,7 +3,7 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, dev]
 
 jobs:
   CI:
@@ -35,3 +35,27 @@ jobs:
           cache: npm
       - name: Deploy to Vercel
         run: npx --yes vercel@latest deploy --prod --yes
+
+  deploy-dev:
+    needs: CI
+    if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
+    runs-on: ubuntu-latest
+    environment: Preview
+    env:
+      VERCEL_ORG_ID: team_ewYigToUyK05GVjA9TAP8261
+      VERCEL_PROJECT_ID: prj_HFa680GJqUmLYzsz8WjilqKGx0NN
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Deploy preview to Vercel
+        id: deploy
+        run: |
+          url=$(npx --yes vercel@latest deploy --yes --json | jq -r '.deployment.url')
+          test -n "$url"
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+      - name: Alias dev domain
+        run: npx --yes vercel@latest alias set "${{ steps.deploy.outputs.url }}" dev.ninho.fs-erta.com --scope brnfrnds-projects
