@@ -32,7 +32,7 @@ Requires Node 24 (see `.nvmrc`).
 
 New to the team? Read [**CONTRIBUTING.md**](CONTRIBUTING.md) for setup, the branch/PR
 workflow, and the checks every change must pass. The full technical docs live in the
-[**wiki**](https://github.com/brnfrnds/meganinho.wiki).
+[**wiki**](https://github.com/erta-ualg/ninho.wiki).
 
 ## Deployment
 

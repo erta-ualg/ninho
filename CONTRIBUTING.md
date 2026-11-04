@@ -14,7 +14,7 @@ npm run dev       # start the dev server → http://localhost:5173
 
 **Sign-in note:** to get past the login wall locally, your email needs a `users` document
 in Firestore, and `localhost` must be an authorized domain for Google sign-in. See
-[**Firebase Setup**](https://github.com/brnfrnds/meganinho.wiki) → Firebase-Setup for details.
+[**Firebase Setup**](https://github.com/erta-ualg/ninho.wiki) → Firebase-Setup for details.
 
 ## How changes flow
 
@@ -56,7 +56,7 @@ There is **no test runner** in this project — verify behavior in the dev serve
 - **`firestore.rules`** — security rules (deployed separately, see below).
 - **`meganinho.wiki/`** — a Git submodule; the full documentation lives there.
 
-The wiki is the deep reference: [**Development**](https://github.com/brnfrnds/meganinho.wiki) →
+The wiki is the deep reference: [**Development**](https://github.com/erta-ualg/ninho.wiki) →
 Development, Tech-Overview, Data-Model, Auth-and-Permissions, Security-Rules.
 
 ## Adding a new page
