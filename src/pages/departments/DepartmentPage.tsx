@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { getParts, type Part } from "../../lib/parts";
 import { getSystemStatuses, type SystemStatus } from "../../lib/systemStatus";
 import { getScratchpad, saveScratchpad } from "../../lib/scratchpad";
-import { canWriteSystem, DEPARTMENT_TO_PAGE } from "../../lib/auth";
+import { canWriteSystem, DEPARTMENT_TO_PAGE, isAdmin } from "../../lib/auth";
 import { useAuth } from "../../lib/authContext";
 import SystemCompletionCard from "../../components/SystemCompletionCard";
 import TasksCard from "../../components/TasksCard";
@@ -41,12 +41,11 @@ export default function DepartmentPage({
     systemCodes.length > 0 &&
     (DEPARTMENT_TO_PAGE[myDepartment] === pageKey ||
       systemCodes.every((code) => canWriteSystem(myDepartment, code)));
-  // A user manages tasks on this page if it's their own department, or they have all-access
-  // (Software / Team Leader).
+  // A user manages tasks on this page if it's their own department, or they
+  // have admin access (Software, Team Leader, Technical Directors).
   const canManageTasks =
     myDepartment !== null &&
-    (myDepartment === "software" ||
-      myDepartment === "teamleader" ||
+    (isAdmin(myDepartment) ||
       DEPARTMENT_TO_PAGE[myDepartment] === pageKey);
   const username = auth.state === "authorized" ? auth.profile.username : "";
   const [scratchpad, setScratchpad] = useState("");

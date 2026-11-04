@@ -7,7 +7,7 @@ import { getSponsors, type Sponsor } from '../../lib/sponsors'
 import { getMilestones, type Milestone } from '../../lib/milestones'
 import { getComplianceItems, type ComplianceItem } from '../../lib/compliance'
 import { useAuth } from '../../lib/authContext'
-import { DEPARTMENT_TO_PAGE } from '../../lib/auth'
+	import { DEPARTMENT_TO_PAGE, isAdmin } from '../../lib/auth'
 import { DEPARTMENT_SYSTEM_CODES, departmentDisplay } from '../../lib/departments'
 import SystemCompletionCard from '../../components/SystemCompletionCard'
 
@@ -113,7 +113,7 @@ export default function HomePage({ onNavigate }: HomePageProps) {
 				openTasks: myOpenTasks,
 			}
 		}
-		if (me.department === 'software' || me.department === 'teamleader') {
+		if (isAdmin(me.department)) {
 			const reported = SOFTWARE_AREAS.filter(a => softwareReports.has(a.code))
 			const completion = reported.length === 0 ? null : Math.round(reported.reduce((acc, a) => acc + softwareReports.get(a.code)!.completion, 0) / reported.length)
 			return {
@@ -183,7 +183,7 @@ export default function HomePage({ onNavigate }: HomePageProps) {
 			{ label: 'Parts BOM', detail: 'Full bill of materials', page: 'parts-active' },
 			{ label: 'Test Runs', detail: 'Session results', page: 'test-runs' },
 			{ label: 'Timeline', detail: 'Project chronology', page: 'timeline' },
-			{ label: 'Sponsors', detail: 'Roster & outreach funnel', page: 'sponsors-overview' },
+			{ label: 'Sponsors', detail: 'Active sponsors & outreach funnel', page: 'sponsors-overview' },
 			{ label: 'TVSD', detail: 'Submission readiness', page: 'tvsd' },
 		)
 		return list

@@ -23,7 +23,7 @@ const COLLECTION = 'events'
 
 export const EVENT_STATUSES: EventStatus[] = ['planned', 'confirmed', 'done']
 
-export const EVENT_TYPES = ['Demo', 'Sponsor day', 'Competition', 'Workshop', 'Recruitment', 'Other']
+export const EVENT_TYPES = ['Demo', 'Sponsor day', 'Competition', 'Workshop', 'Presentation', 'Recruitment', 'Other']
 
 export const EVENT_VISIBILITIES = ['public', 'private']
 
@@ -36,7 +36,14 @@ export type EventViewer = {
 
 export function eventAudience(visibility: EventVisibility, createdBy: string): string[] {
   return visibility === 'private'
-    ? ['management', 'teamleader', 'software', createdBy]
+    ? [
+        'management',
+        'teamleader',
+        'software',
+        'mechtechdir',
+        'electechdir',
+        createdBy,
+      ]
     : ['public']
 }
 

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useAuth } from '../../lib/authContext'
+import { isAdmin } from '../../lib/auth'
 import { getUsers, type RosterUser } from '../../lib/users'
 import { safePhotoUrl } from '../../lib/accessRequests'
 import { DEPARTMENT_DISPLAY, departmentDisplay } from '../../lib/departments'
@@ -12,6 +13,8 @@ const DEPT_ORDER = [
   'powtelec',
   'software',
   'teamleader',
+  'mechtechdir',
+  'electechdir',
   'marketing',
   'management',
 ]
@@ -66,14 +69,14 @@ export default function UsersRosterPage() {
 
   const showEmail =
     auth.state === 'authorized' &&
-    (auth.profile.department === 'software' ||
-      auth.profile.department === 'teamleader')
+    (isAdmin(auth.profile.department) ||
+      auth.profile.department === 'management')
   const canListRoster = showEmail
 
   useEffect(() => {
     if (!canListRoster) {
       setUsers([])
-      setError('Roster is currently restricted to Software and Team Leader members.')
+      setError('Roster is currently restricted to Software, Team Leader, Technical Director and Management members.')
       setLoading(false)
       return
     }

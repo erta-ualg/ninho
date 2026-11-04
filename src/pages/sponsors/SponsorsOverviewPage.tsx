@@ -138,7 +138,7 @@ export default function SponsorsOverviewPage({ onNavigate }: Props) {
             <h2 className="card-title text-lg">Sponsor tools</h2>
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
               <button className="flex flex-col gap-1 rounded-box border border-base-300 px-4 py-3 text-left transition-colors hover:bg-base-200" onClick={() => onNavigate('sponsors-roster')}>
-                <span className="text-sm font-medium">Roster</span>
+                <span className="text-sm font-medium">Active</span>
                 <span className="text-xs text-base-content/50">Full directory, sortable</span>
               </button>
             </div>

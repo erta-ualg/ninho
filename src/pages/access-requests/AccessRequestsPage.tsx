@@ -7,7 +7,7 @@ import {
   safePhotoUrl,
   type AccessRequest,
 } from "../../lib/accessRequests";
-import { isValidUsername, type Department } from "../../lib/auth";
+import { isAdmin, isValidUsername, type Department } from "../../lib/auth";
 import { DEPARTMENT_DISPLAY } from "../../lib/departments";
 import { useAuth } from "../../lib/authContext";
 import { SortableTh } from "../../components/SortableTh";
@@ -19,6 +19,8 @@ const DEPARTMENTS: Department[] = [
   "powtelec",
   "software",
   "teamleader",
+  "mechtechdir",
+  "electechdir",
   "marketing",
   "management",
 ];
@@ -95,9 +97,7 @@ export default function AccessRequestsPage() {
   }
 
   const canAccess =
-    auth.state === "authorized" &&
-    (auth.profile.department === "software" ||
-      auth.profile.department === "teamleader");
+    auth.state === "authorized" && isAdmin(auth.profile.department);
   if (!canAccess) return null;
 
   return (

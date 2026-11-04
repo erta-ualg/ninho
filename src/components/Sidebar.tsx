@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "../lib/authContext";
-import { signOut, type Department } from "../lib/auth";
+import { isAdmin, signOut, type Department } from "../lib/auth";
 import { safePhotoUrl } from "../lib/accessRequests";
 import { departmentDisplay } from "../lib/departments";
 import UserSettingsModal from "./UserSettingsModal";
@@ -405,7 +405,7 @@ function Sidebar({
                     className="transition-all duration-200"
                     onClick={() => onNavigate("sponsors-roster")}
                   >
-                    Roster
+                    Active
                   </button>
                 </li>
               </ul>
@@ -499,9 +499,7 @@ function Sidebar({
             </button>
           </li>
 
-          {profile &&
-            (profile.department === "software" ||
-              profile.department === "teamleader") && (
+          {profile && isAdmin(profile.department) && (
               <li
                 className={
                   "rounded-box " +

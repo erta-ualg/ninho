@@ -54,7 +54,7 @@ const FAQ: { q: string; a: string }[] = [
   },
   {
     q: "What's the Sponsors funnel?",
-    a: 'Outreach tracks a sponsor conversation through stages — lead, contacted, signed — and an outcome once they\'ve replied. Once a sponsorship is confirmed, it also shows up in the Sponsors Roster with tier, contribution, and contact details.',
+    a: 'Outreach tracks a sponsor conversation through stages — lead, contacted, signed — and an outcome once they\'ve replied. Once a sponsorship is confirmed, it also shows up in the Active sponsors page with tier, contribution, and contact details.',
   },
   {
     q: "Why can't I edit another department's page?",

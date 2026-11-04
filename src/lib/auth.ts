@@ -15,6 +15,8 @@ export type Department =
   | "powtelec"
   | "software"
   | "teamleader"
+  | "mechtechdir"
+  | "electechdir"
   | "marketing"
   | "management";
 
@@ -25,6 +27,8 @@ export const DEPARTMENT_TO_PAGE: Record<Department, string> = {
   powtelec: "deps-powtelec",
   software: "deps-software",
   teamleader: "deps-software",
+  mechtechdir: "deps-software",
+  electechdir: "deps-software",
   marketing: "deps-marketing",
   management: "deps-management",
 };
@@ -149,16 +153,27 @@ export async function updateUsername(
 }
 
 /**
- * Whether a department has all-access (writes everything).
- * Software and Team Leader both do.
+ * Admin access over engineering: every system, software reports, access
+ * requests and the users roster emails. Software, Team Leader and the
+ * Technical Directors have it.
  */
+export function isAdmin(department: Department): boolean {
+  return (
+    department === "software" ||
+    department === "teamleader" ||
+    department === "mechtechdir" ||
+    department === "electechdir"
+  );
+}
+
+/** Full admin: everything isAdmin covers plus Marketing and Management tools. */
 function hasAllAccess(department: Department): boolean {
   return department === "software" || department === "teamleader";
 }
 
 /**
  * Whether a department may write a given system code.
- * All-access departments (Software, Team Leader) may write everything;
+ * Admin departments (see isAdmin) may write everything;
  * other departments only their owned codes.
  */
 export function canWriteSystem(
@@ -166,7 +181,7 @@ export function canWriteSystem(
   systemCode: string,
 ): boolean {
   const allowed =
-    hasAllAccess(department) ||
+    isAdmin(department) ||
     (DEPARTMENT_SYSTEM_CODES[DEPARTMENT_TO_PAGE[department]]?.includes(
       systemCode,
     ) ??
@@ -177,9 +192,9 @@ export function canWriteSystem(
   return allowed;
 }
 
-/** Whether the department may write software reports (all-access only). */
+/** Whether the department may write software reports (admin only). */
 export function canWriteSoftware(department: Department): boolean {
-  const allowed = hasAllAccess(department);
+  const allowed = isAdmin(department);
   console.log(
     `[auth:perm] canWriteSoftware(department=${department}) → ${allowed}`,
   );
@@ -189,7 +204,7 @@ export function canWriteSoftware(department: Department): boolean {
 /** Whether the department may write system completion reports at all. */
 export function canWriteSystems(department: Department): boolean {
   const owned = DEPARTMENT_SYSTEM_CODES[DEPARTMENT_TO_PAGE[department]];
-  const allowed = (owned?.length ?? 0) > 0 || hasAllAccess(department);
+  const allowed = (owned?.length ?? 0) > 0 || isAdmin(department);
   console.log(
     `[auth:perm] canWriteSystems(department=${department}) → ${allowed} (owned=[${(owned ?? []).join(", ")}])`,
   );

@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { SortableTh } from "../../components/SortableTh";
-import { useSort } from "../../lib/useSort";
+import { useSort, type SortDirection } from "../../lib/useSort";
 
 export type MarketingField = {
   key: string;
@@ -9,6 +9,7 @@ export type MarketingField = {
   type?: "text" | "date" | "time" | "number" | "textarea" | "select";
   options?: readonly string[];
   required?: boolean;
+  placeholder?: string;
 };
 
 type Row = { id: string };
@@ -25,6 +26,8 @@ type Props<T extends Row> = {
   getSearchText: (row: T) => string;
   formatCell?: (row: T, key: string) => ReactNode;
   header?: ReactNode;
+  defaultSort?: { key: string; dir: SortDirection };
+  checkDuplicate?: (values: Record<string, string | number>) => T | null;
   onSave: (values: Record<string, string | number>, row?: T) => Promise<void>;
   onDelete: (row: T) => Promise<void>;
 };
@@ -41,6 +44,8 @@ export default function MarketingListPage<T extends Row>({
   getSearchText,
   formatCell,
   header,
+  defaultSort,
+  checkDuplicate,
   onSave,
   onDelete,
 }: Props<T>) {
@@ -49,15 +54,21 @@ export default function MarketingListPage<T extends Row>({
   const [adding, setAdding] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [duplicate, setDuplicate] = useState<{
+    row: T;
+    values: Record<string, string | number>;
+  } | null>(null);
   const filtered = rows.filter((row) =>
     getSearchText(row).toLowerCase().includes(query.trim().toLowerCase()),
   );
   const { sorted, sortKey, sortDir, toggleSort } = useSort<T>(
     filtered,
     (row, key) => (row as Record<string, unknown>)[key],
+    defaultSort?.key ?? "",
+    defaultSort?.dir ?? "asc",
   );
 
-  async function save(values: Record<string, string | number>) {
+  async function doSave(values: Record<string, string | number>) {
     setBusy(true);
     setError(null);
     try {
@@ -69,6 +80,18 @@ export default function MarketingListPage<T extends Row>({
     } finally {
       setBusy(false);
     }
+  }
+
+  async function save(values: Record<string, string | number>) {
+    if (!editing && checkDuplicate) {
+      const match = checkDuplicate(values);
+      if (match) {
+        setError(null);
+        setDuplicate({ row: match, values });
+        return;
+      }
+    }
+    await doSave(values);
   }
 
   async function remove(row: T) {
@@ -223,7 +246,69 @@ export default function MarketingListPage<T extends Row>({
           onSave={(values) => void save(values)}
         />
       )}
+      {duplicate && (
+        <DuplicateModal
+          newLabel={String(duplicate.values[columns[0]?.key] ?? "this record")}
+          existingLabel={String(
+            (duplicate.row as Record<string, unknown>)[columns[0]?.key] ??
+              "an existing record",
+          )}
+          onClose={() => setDuplicate(null)}
+          onUpdateExisting={() => {
+            const row = duplicate.row;
+            setDuplicate(null);
+            setAdding(false);
+            setError(null);
+            setEditing(row);
+          }}
+          onCreateAnyway={() => {
+            const values = duplicate.values;
+            setDuplicate(null);
+            void doSave(values);
+          }}
+        />
+      )}
     </div>
+  );
+}
+
+function DuplicateModal({
+  newLabel,
+  existingLabel,
+  onClose,
+  onUpdateExisting,
+  onCreateAnyway,
+}: {
+  newLabel: string;
+  existingLabel: string;
+  onClose: () => void;
+  onUpdateExisting: () => void;
+  onCreateAnyway: () => void;
+}) {
+  return createPortal(
+    <div className="modal modal-open" data-theme="meganinho">
+      <div className="modal-box text-base-content">
+        <h3 className="text-lg font-bold">Possible duplicate</h3>
+        <p className="py-4 text-sm">
+          <span className="font-semibold">{newLabel}</span> may already exist
+          as <span className="font-semibold">{existingLabel}</span>. Update the
+          existing record instead of creating a new one?
+        </p>
+        <div className="modal-action">
+          <button className="btn btn-ghost" onClick={onClose}>
+            Cancel
+          </button>
+          <button className="btn btn-warning" onClick={onCreateAnyway}>
+            Create anyway
+          </button>
+          <button className="btn btn-primary" onClick={onUpdateExisting}>
+            Update existing record
+          </button>
+        </div>
+      </div>
+      <div className="modal-backdrop" onClick={onClose} />
+    </div>,
+    document.body,
   );
 }
 
@@ -262,6 +347,7 @@ function MarketingForm({
               {field.type === "textarea" ? (
                 <textarea
                   className="textarea textarea-bordered min-h-24 w-full"
+                  placeholder={field.placeholder}
                   value={String(values[field.key] ?? "")}
                   onChange={(e) => set(field.key, e.target.value)}
                 />
@@ -281,6 +367,7 @@ function MarketingForm({
                 <input
                   className="input input-bordered input-sm w-full"
                   type={field.type ?? "text"}
+                  placeholder={field.placeholder}
                   value={String(values[field.key] ?? "")}
                   onChange={(e) =>
                     set(

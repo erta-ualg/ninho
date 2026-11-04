@@ -177,7 +177,7 @@ function pageToCrumbs(page: string): { label: string; navigate?: string }[] {
       return [
         { label: "Home", navigate: "home" },
         { label: "Sponsors" },
-        { label: "Roster" },
+        { label: "Active" },
       ];
     case "mkt-outreach":
       return [

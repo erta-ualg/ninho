@@ -33,6 +33,8 @@ export const DEPARTMENT_DISPLAY: Record<string, string> = {
   powtelec: 'PowT / Elec',
   software: 'Software',
   teamleader: 'Team Leader',
+  mechtechdir: 'Mechanical Technical Director',
+  electechdir: 'Electrical Technical Director',
   marketing: 'Marketing',
   management: 'Management',
 }

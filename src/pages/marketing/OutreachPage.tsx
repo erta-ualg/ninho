@@ -3,6 +3,7 @@ import MarketingListPage, { type MarketingField } from "./MarketingListPage";
 import {
   addOutreach,
   deleteOutreach,
+  findPotentialDuplicate,
   getOutreach,
   OUTREACH_OUTCOMES,
   OUTREACH_STAGES,
@@ -22,7 +23,7 @@ const fields: readonly MarketingField[] = [
   { key: "services", label: "Services", type: "textarea" },
   { key: "dateOfContact", label: "Date of contact", type: "date" },
   { key: "contact", label: "Contact name" },
-  { key: "responsible", label: "Responsible" },
+  { key: "responsible", label: "Responsible", placeholder: "Who is currently in contact with them" },
   { key: "contacts", label: "Contacts", type: "textarea" },
   { key: "region", label: "Region" },
   { key: "category", label: "Category" },
@@ -125,6 +126,7 @@ export default function OutreachPage() {
       header={header}
       columns={[
         { key: "company", label: "Company" },
+        { key: "dateOfContact", label: "Contact date" },
         { key: "stage", label: "Stage" },
         { key: "outcome", label: "Outcome" },
         { key: "services", label: "Services" },
@@ -134,6 +136,10 @@ export default function OutreachPage() {
         { key: "category", label: "Category" },
         { key: "notes", label: "Notes" },
       ]}
+      defaultSort={{ key: "dateOfContact", dir: "desc" }}
+      checkDuplicate={(v) =>
+        findPotentialDuplicate(rows, String(v.company ?? ""))
+      }
       getSearchText={(r) =>
         `${r.company} ${r.contact} ${r.responsible} ${r.region} ${r.category} ${r.services}`
       }
@@ -142,6 +148,8 @@ export default function OutreachPage() {
           <StageBadge stage={r.stage} />
         ) : key === "outcome" ? (
           <OutcomeBadge outcome={r.outcome} stage={r.stage} />
+        ) : key === "dateOfContact" ? (
+          r.dateOfContact || "—"
         ) : (
           String((r as unknown as Record<string, unknown>)[key] ?? "—")
         )
