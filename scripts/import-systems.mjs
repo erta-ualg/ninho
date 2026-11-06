@@ -61,9 +61,12 @@ const SYSTEMS = [
 
   // Software tracks are not in the Gantt export, so they carry no planned
   // window; reporters set their own window when they file the report.
-  ['sw-electronics-programming', SOFTWARE, 'Electronics Programming', '', ''],
-  ['sw-telemetry', SOFTWARE, 'Telemetry', '', ''],
-  ['sw-software-project', SOFTWARE, 'Software Project', '', ''],
+  ['sw-beamng-car', SOFTWARE, 'BeamNG car model', '', ''],
+  ['sw-beamng-scenes', SOFTWARE, 'BeamNG scenes & test scenarios', '', ''],
+  ['sw-telemetry-package', SOFTWARE, 'Onboard telemetry package', '', ''],
+  ['sw-telemetry-integration', SOFTWARE, 'Telemetry integration', '', ''],
+  ['sw-electronics-programming', SOFTWARE, 'Electronics programming', '', ''],
+  ['sw-software-project', SOFTWARE, 'Software tooling', '', ''],
 ].map(([code, department, label, startDate, endDate], index) => ({
   code,
   department,

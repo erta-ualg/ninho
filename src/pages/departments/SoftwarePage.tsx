@@ -235,8 +235,8 @@ export default function SoftwarePage({
         <h1 className="text-3xl font-semibold">Software & IT</h1>
         <div className="badge badge-outline badge-info">Department</div>
         <span className="text-sm italic text-base-content/50">
-          Dashboards, data tools, telemetry pipelines, and automation work sit
-          in this lane.
+          Simulation, onboard telemetry, dashboards, and automation work sit in
+          this lane.
         </span>
       </div>
 
@@ -575,9 +575,9 @@ export default function SoftwarePage({
             <div className="card-body">
               <h2 className="card-title text-lg">Current focus</h2>
               <ul className="mt-2 list-disc pl-5 text-sm text-base-content/70 space-y-1.5">
-                <li>UI work</li>
-                <li>Data tooling</li>
-                <li>Automation scripts</li>
+                <li>BeamNG car &amp; scenes</li>
+                <li>Onboard telemetry package</li>
+                <li>Sensor &amp; system integration</li>
               </ul>
             </div>
           </div>
