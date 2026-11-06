@@ -10,53 +10,38 @@ import type {
   GanttResource,
 } from "@/components/ui/reui-gantt-utils/gantt-types";
 import { getSoftwareReports, type SoftwareReport } from "@/lib/softwareReports";
-import { getSystemStatuses, type SystemStatus } from "@/lib/systemStatus";
+import { getSystemStatuses } from "@/lib/systemStatus";
 import { getAllTasks, type DepartmentTask } from "@/lib/tasks";
-import {
-  expandSystemReportAreas,
-  SOFTWARE_REPORT_AREAS,
-} from "@/lib/reportDefinitions";
+import { SOFTWARE_REPORT_AREAS } from "@/lib/reportDefinitions";
+import { getSystems, type SystemDefinition } from "@/lib/systems";
 import { SortableTh } from "@/components/SortableTh";
 import { useSort } from "@/lib/useSort";
 
-const REPORT_GROUPS = [
+// The three departments that report against the curated Gantt plan. Their
+// system list lives in Firestore (`systems`), not in this file.
+const SYSTEM_GROUPS = [
   {
     department: "deps-dynamics",
     label: "Dynamics",
     color: "var(--color-blue-500)",
-    areas: expandSystemReportAreas([
-      { code: "SU", label: "Suspension" },
-      { code: "ST", label: "Steering" },
-      { code: "BR", label: "Brakes" },
-      { code: "WT", label: "Wheels & tires" },
-    ]),
   },
   {
     department: "deps-cha6aero",
     label: "Chassis / Aero",
     color: "var(--color-orange-500)",
-    areas: expandSystemReportAreas([
-      { code: "FR", label: "Frame" },
-      { code: "MS", label: "Mechanical systems" },
-    ]),
   },
   {
     department: "deps-powtelec",
     label: "PowT / Elec",
     color: "var(--color-emerald-500)",
-    areas: expandSystemReportAreas([
-      { code: "ET", label: "Electronics" },
-      { code: "LV", label: "Low voltage" },
-      { code: "DT", label: "Data telemetry" },
-    ]),
-  },
-  {
-    department: "deps-software",
-    label: "Software",
-    color: "var(--color-violet-500)",
-    areas: SOFTWARE_REPORT_AREAS,
   },
 ] as const;
+
+const SOFTWARE_GROUP = {
+  department: "deps-software",
+  label: "Software",
+  color: "var(--color-violet-500)",
+} as const;
 
 const TASK_DEPARTMENTS = [
   { key: "deps-cha6aero", label: "Chassis / Aero" },
@@ -104,29 +89,37 @@ type TimelineItem =
       note: string;
     };
 
-function reportResources(): GanttResource[] {
+function reportResources(
+  systemsByDept: Record<string, SystemDefinition[]>,
+): GanttResource[] {
   return [
-    ...REPORT_GROUPS,
-    {
-      department: "deps-marketing",
-      label: "Marketing",
-      color: "var(--color-pink-500)",
-      areas: [],
-    },
-    {
-      department: "deps-management",
-      label: "Management",
-      color: "var(--color-slate-500)",
-      areas: [],
-    },
-  ].map((group) => ({
-    id: group.department,
-    title: group.label,
-    children: group.areas.map((area) => ({
-      id: `${group.department}-${area.code}`,
-      title: area.label,
+    ...SYSTEM_GROUPS.map((group) => ({
+      id: group.department,
+      title: group.label,
+      children: (systemsByDept[group.department] ?? []).map((system) => ({
+        id: `${group.department}-${system.code}`,
+        title: system.label,
+      })),
     })),
-  }));
+    {
+      id: SOFTWARE_GROUP.department,
+      title: SOFTWARE_GROUP.label,
+      children: SOFTWARE_REPORT_AREAS.map((area) => ({
+        id: `${SOFTWARE_GROUP.department}-${area.code}`,
+        title: area.label,
+      })),
+    },
+    {
+      id: "deps-marketing",
+      title: "Marketing",
+      children: [],
+    },
+    {
+      id: "deps-management",
+      title: "Management",
+      children: [],
+    },
+  ];
 }
 
 function parseDateKey(value: string, fallback: Date): Date {
@@ -178,9 +171,14 @@ export default function TimelinePage({
 }) {
   const [tasks, setTasks] = useState<DepartmentTask[]>([]);
   const [reports, setReports] = useState<ProgressReport[]>([]);
+  const [planned, setPlanned] = useState<ProgressReport[]>([]);
+  const [systemsByDept, setSystemsByDept] = useState<
+    Record<string, SystemDefinition[]>
+  >({});
   const [loadingTasks, setLoadingTasks] = useState(true);
   const [loadingReports, setLoadingReports] = useState(true);
   const [taskError, setTaskError] = useState<string | null>(null);
+  const [reportError, setReportError] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -202,33 +200,75 @@ export default function TimelinePage({
 
   useEffect(() => {
     let cancelled = false;
-    Promise.all([getSystemStatuses(), getSoftwareReports()])
-      .then(([systemStatuses, softwareReports]) => {
+    // The planned systems and their completion reports are independent
+    // sources; load them together so one render picks up both.
+    const systemLists = Promise.all(
+      SYSTEM_GROUPS.map((group) => getSystems(group.department)),
+    );
+    Promise.all([getSystemStatuses(), getSoftwareReports(), systemLists])
+      .then(([systemStatuses, softwareReports, lists]) => {
         if (cancelled) return;
-        const next: ProgressReport[] = [];
-        for (const group of REPORT_GROUPS) {
-          for (const area of group.areas) {
-            const report =
-              group.department === "deps-software"
-                ? (softwareReports.get(area.code) as SoftwareReport | undefined)
-                : (systemStatuses.get(area.code) as SystemStatus | undefined);
-            if (!report) continue;
-            next.push({
-              id: `report-${group.department}-${area.code}`,
+
+        const byDept: Record<string, SystemDefinition[]> = {};
+        SYSTEM_GROUPS.forEach((group, index) => {
+          byDept[group.department] = lists[index];
+        });
+        setSystemsByDept(byDept);
+
+        const reported: ProgressReport[] = [];
+        const plannedReports: ProgressReport[] = [];
+
+        for (const group of SYSTEM_GROUPS) {
+          for (const system of byDept[group.department] ?? []) {
+            const status = systemStatuses.get(system.code);
+            const entry: ProgressReport = {
+              id: `report-${group.department}-${system.code}`,
               department: group.department,
               departmentLabel: group.label,
-              areaLabel: area.label,
-              completion: report.completion,
-              note: report.note,
-              reportedBy: report.reportedBy,
-              startDate: report.startDate,
-              endDate: report.endDate,
+              areaLabel: system.label,
+              completion: status?.completion ?? 0,
+              note: status?.note ?? "",
+              reportedBy: status?.reportedBy ?? "",
+              // The plan owns the window; a report may not move it.
+              startDate: system.startDate || status?.startDate || "",
+              endDate: system.endDate || status?.endDate || "",
               color: group.color,
-              resourceId: `${group.department}-${area.code}`,
-            });
+              resourceId: `${group.department}-${system.code}`,
+            };
+            // Unreported systems still belong on the timeline, at 0%.
+            (status ? reported : plannedReports).push(entry);
           }
         }
-        setReports(next.sort((a, b) => b.startDate.localeCompare(a.startDate)));
+
+        for (const area of SOFTWARE_REPORT_AREAS) {
+          const report = softwareReports.get(area.code) as
+            | SoftwareReport
+            | undefined;
+          if (!report) continue;
+          reported.push({
+            id: `report-${SOFTWARE_GROUP.department}-${area.code}`,
+            department: SOFTWARE_GROUP.department,
+            departmentLabel: SOFTWARE_GROUP.label,
+            areaLabel: area.label,
+            completion: report.completion,
+            note: report.note,
+            reportedBy: report.reportedBy,
+            startDate: report.startDate,
+            endDate: report.endDate,
+            color: SOFTWARE_GROUP.color,
+            resourceId: `${SOFTWARE_GROUP.department}-${area.code}`,
+          });
+        }
+
+        const byStart = (a: ProgressReport, b: ProgressReport) =>
+          b.startDate.localeCompare(a.startDate);
+        setReports(reported.sort(byStart));
+        setPlanned(plannedReports.sort(byStart));
+        setReportError(null);
+      })
+      .catch((error) => {
+        if (!cancelled)
+          setReportError(error instanceof Error ? error.message : String(error));
       })
       .finally(() => {
         if (!cancelled) setLoadingReports(false);
@@ -238,8 +278,14 @@ export default function TimelinePage({
     };
   }, []);
 
-  const resources = useMemo(reportResources, []);
-  const events = useMemo(() => reportEvents(reports, tasks), [reports, tasks]);
+  const resources = useMemo(
+    () => reportResources(systemsByDept),
+    [systemsByDept],
+  );
+  const events = useMemo(
+    () => reportEvents([...reports, ...planned], tasks),
+    [reports, planned, tasks],
+  );
   const items = useMemo<TimelineItem[]>(
     () =>
       [
@@ -298,6 +344,12 @@ export default function TimelinePage({
           {loadingReports ? "—" : `${reports.length} reports`}
         </div>
       </div>
+
+      {reportError && (
+        <div className="alert alert-error mb-4 py-2 text-sm">
+          <span>Failed to load progress reports: {reportError}</span>
+        </div>
+      )}
 
       <div className="overflow-hidden rounded-box border border-base-300 bg-base-100">
         <Gantt
