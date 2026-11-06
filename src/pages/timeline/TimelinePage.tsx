@@ -9,16 +9,14 @@ import type {
   GanttEvent,
   GanttResource,
 } from "@/components/ui/reui-gantt-utils/gantt-types";
-import { getSoftwareReports, type SoftwareReport } from "@/lib/softwareReports";
 import { getSystemStatuses } from "@/lib/systemStatus";
 import { getAllTasks, type DepartmentTask } from "@/lib/tasks";
-import { SOFTWARE_REPORT_AREAS } from "@/lib/reportDefinitions";
 import { getSystems, type SystemDefinition } from "@/lib/systems";
 import { SortableTh } from "@/components/SortableTh";
 import { useSort } from "@/lib/useSort";
 
-// The three departments that report against the curated Gantt plan. Their
-// system list lives in Firestore (`systems`), not in this file.
+// The departments that report against the curated Gantt plan. Their system
+// list lives in Firestore (`systems`), not in this file.
 const SYSTEM_GROUPS = [
   {
     department: "deps-dynamics",
@@ -35,13 +33,12 @@ const SYSTEM_GROUPS = [
     label: "PowT / Elec",
     color: "var(--color-emerald-500)",
   },
+  {
+    department: "deps-software",
+    label: "Software",
+    color: "var(--color-violet-500)",
+  },
 ] as const;
-
-const SOFTWARE_GROUP = {
-  department: "deps-software",
-  label: "Software",
-  color: "var(--color-violet-500)",
-} as const;
 
 const TASK_DEPARTMENTS = [
   { key: "deps-cha6aero", label: "Chassis / Aero" },
@@ -101,14 +98,6 @@ function reportResources(
         title: system.label,
       })),
     })),
-    {
-      id: SOFTWARE_GROUP.department,
-      title: SOFTWARE_GROUP.label,
-      children: SOFTWARE_REPORT_AREAS.map((area) => ({
-        id: `${SOFTWARE_GROUP.department}-${area.code}`,
-        title: area.label,
-      })),
-    },
     {
       id: "deps-marketing",
       title: "Marketing",
@@ -205,8 +194,8 @@ export default function TimelinePage({
     const systemLists = Promise.all(
       SYSTEM_GROUPS.map((group) => getSystems(group.department)),
     );
-    Promise.all([getSystemStatuses(), getSoftwareReports(), systemLists])
-      .then(([systemStatuses, softwareReports, lists]) => {
+    Promise.all([getSystemStatuses(), systemLists])
+      .then(([systemStatuses, lists]) => {
         if (cancelled) return;
 
         const byDept: Record<string, SystemDefinition[]> = {};
@@ -235,29 +224,14 @@ export default function TimelinePage({
               color: group.color,
               resourceId: `${group.department}-${system.code}`,
             };
-            // Unreported systems still belong on the timeline, at 0%.
-            (status ? reported : plannedReports).push(entry);
+            // Unreported systems still belong on the timeline, at 0% — but
+            // only when the plan gives them a window to draw.
+            if (status) {
+              reported.push(entry);
+            } else if (system.startDate && system.endDate) {
+              plannedReports.push(entry);
+            }
           }
-        }
-
-        for (const area of SOFTWARE_REPORT_AREAS) {
-          const report = softwareReports.get(area.code) as
-            | SoftwareReport
-            | undefined;
-          if (!report) continue;
-          reported.push({
-            id: `report-${SOFTWARE_GROUP.department}-${area.code}`,
-            department: SOFTWARE_GROUP.department,
-            departmentLabel: SOFTWARE_GROUP.label,
-            areaLabel: area.label,
-            completion: report.completion,
-            note: report.note,
-            reportedBy: report.reportedBy,
-            startDate: report.startDate,
-            endDate: report.endDate,
-            color: SOFTWARE_GROUP.color,
-            resourceId: `${SOFTWARE_GROUP.department}-${area.code}`,
-          });
         }
 
         const byStart = (a: ProgressReport, b: ProgressReport) =>

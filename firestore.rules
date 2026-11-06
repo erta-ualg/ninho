@@ -208,14 +208,8 @@ service cloud.firestore {
     }
 
     // ---------------------------------------------------------------
-    // SOFTWARE PROJECT REPORTS (Software-only writes)
-    // ---------------------------------------------------------------
-    match /software_status/{track} {
-      allow read: if isTeamMember();
-      allow write: if isSignedIn() && deptWritesSoftware(userDepartment());
-    }
-
     // SOFTWARE REPOSITORIES (readable by team members; Software-only writes)
+    // ---------------------------------------------------------------
     match /repos/{id} {
       allow read: if isTeamMember();
       allow write: if isSignedIn() && deptWritesSoftware(userDepartment());

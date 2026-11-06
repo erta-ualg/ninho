@@ -1,6 +1,8 @@
 /**
  * Seed the curated `systems` collection — the per-department system completion
- * plan derived from the team leader's Gantt export (gantt_schedule.csv).
+ * plan. The engineering tracks come from the team leader's Gantt export
+ * (gantt_schedule.csv); the Software tracks are added by hand because they are
+ * not in that export, and carry no planned window.
  *
  * Each document id is a stable slug that doubles as the `system_status` report
  * id, so re-running this script never orphans a completion report.
@@ -19,8 +21,9 @@ const keyPath = keyIdx >= 0 ? args[keyIdx + 1] : null
 const DYNAMICS = 'deps-dynamics'
 const CHA6AERO = 'deps-cha6aero'
 const POWTELEC = 'deps-powtelec'
+const SOFTWARE = 'deps-software'
 
-/** [slug, department, label, planned start, planned end] — CSV order preserved. */
+/** [slug, department, label, planned start, planned end] — Gantt order, then Software. */
 const SYSTEMS = [
   ['dyn-vehicle-dynamics-basics', DYNAMICS, 'Vehicle Dynamics and basic structure', '2026-09-29', '2027-02-26'],
   ['dyn-tire-definition', DYNAMICS, 'Tire definition', '2026-09-29', '2026-10-14'],
@@ -55,6 +58,12 @@ const SYSTEMS = [
   ['powt-cooling-systems', POWTELEC, 'Fluid Dynamics & Cooling Systems', '2026-11-02', '2027-02-26'],
   ['powt-motor-inverter-cooling', POWTELEC, 'Motor & Inverter cooling definition', '2026-11-02', '2026-12-15'],
   ['elec-accumulator-cooling', POWTELEC, 'Accumulator cooling definition', '2026-12-01', '2027-01-29'],
+
+  // Software tracks are not in the Gantt export, so they carry no planned
+  // window; reporters set their own window when they file the report.
+  ['sw-electronics-programming', SOFTWARE, 'Electronics Programming', '', ''],
+  ['sw-telemetry', SOFTWARE, 'Telemetry', '', ''],
+  ['sw-software-project', SOFTWARE, 'Software Project', '', ''],
 ].map(([code, department, label, startDate, endDate], index) => ({
   code,
   department,
@@ -66,7 +75,7 @@ const SYSTEMS = [
 
 async function main() {
   console.log(`Systems: ${SYSTEMS.length}`)
-  for (const dept of [DYNAMICS, CHA6AERO, POWTELEC]) {
+  for (const dept of [DYNAMICS, CHA6AERO, POWTELEC, SOFTWARE]) {
     console.log(`  ${dept}: ${SYSTEMS.filter((s) => s.department === dept).length}`)
   }
 

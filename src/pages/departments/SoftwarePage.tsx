@@ -1,19 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { getScratchpad, saveScratchpad } from "../../lib/scratchpad";
-import {
-  getSoftwareReports,
-  SOFTWARE_AREAS,
-  type SoftwareReport,
-} from "../../lib/softwareReports";
 import { canWriteSoftware } from "../../lib/auth";
 import { useAuth } from "../../lib/authContext";
-import SoftwareReportsCard from "../../components/SoftwareReportsCard";
+import { getSystems, type SystemDefinition } from "../../lib/systems";
+import { getSystemStatuses, type SystemStatus } from "../../lib/systemStatus";
+import SystemCompletionCard from "../../components/SystemCompletionCard";
 import TasksCard from "../../components/TasksCard";
 import RepoFormModal from "../../components/RepoFormModal";
 import { getTestRuns, type TestRun } from "../../lib/testRuns";
 import { deleteRepo, getRepos, type Repo } from "../../lib/repos";
 import { getParts, type Part } from "../../lib/parts";
-import { SOFTWARE_REPORT_AREAS } from "../../lib/reportDefinitions";
 import { safeHref } from "../../lib/url";
 
 const PAGE_KEY = "deps-software";
@@ -47,10 +43,12 @@ export default function SoftwarePage({
   >("idle");
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const [reports, setReports] = useState<Map<string, SoftwareReport>>(
+  const [systems, setSystems] = useState<SystemDefinition[]>([]);
+  const [statuses, setStatuses] = useState<Map<string, SystemStatus>>(
     new Map(),
   );
   const [loadingReports, setLoadingReports] = useState(true);
+  const [reportError, setReportError] = useState<string | null>(null);
   const [recentRuns, setRecentRuns] = useState<TestRun[]>([]);
   const [loadingRuns, setLoadingRuns] = useState(true);
   const [repos, setRepos] = useState<Repo[]>([]);
@@ -149,14 +147,17 @@ export default function SoftwarePage({
 
   useEffect(() => {
     let cancelled = false;
-    getSoftwareReports()
-      .then((map) => {
+    Promise.all([getSystems(PAGE_KEY), getSystemStatuses()])
+      .then(([systemList, statusMap]) => {
         if (cancelled) return;
-        setReports(map);
+        setSystems(systemList);
+        setStatuses(statusMap);
+        setReportError(null);
         setLoadingReports(false);
       })
-      .catch(() => {
+      .catch((error) => {
         if (cancelled) return;
+        setReportError(error instanceof Error ? error.message : String(error));
         setLoadingReports(false);
       });
     return () => {
@@ -165,17 +166,17 @@ export default function SoftwarePage({
   }, []);
 
   const avgCompletion = useMemo(() => {
-    const vals = SOFTWARE_REPORT_AREAS.map((a) => reports.get(a.code)).filter(
-      Boolean,
-    ) as SoftwareReport[];
+    const vals = systems
+      .map((system) => statuses.get(system.code))
+      .filter(Boolean) as SystemStatus[];
     if (vals.length === 0) return null;
     return Math.round(
-      vals.reduce((acc, r) => acc + r.completion, 0) / vals.length,
+      vals.reduce((acc, status) => acc + status.completion, 0) / vals.length,
     );
-  }, [reports]);
+  }, [systems, statuses]);
 
-  const reportedCount = SOFTWARE_REPORT_AREAS.filter((a) =>
-    reports.has(a.code),
+  const reportedCount = systems.filter((system) =>
+    statuses.has(system.code),
   ).length;
 
   const electronicsParts = useMemo(
@@ -253,7 +254,9 @@ export default function SoftwarePage({
               <div className="mt-3 stats shadow">
                 <div className="stat">
                   <div className="stat-title">Tracks</div>
-                  <div className="stat-value">{SOFTWARE_AREAS.length}</div>
+                  <div className="stat-value">
+                    {loadingReports ? "—" : systems.length}
+                  </div>
                   <div className="stat-desc">
                     Electronics / Telemetry / Software
                   </div>
@@ -264,7 +267,7 @@ export default function SoftwarePage({
                     {loadingReports ? "—" : reportedCount}
                   </div>
                   <div className="stat-desc">
-                    of {SOFTWARE_REPORT_AREAS.length} reports
+                    of {systems.length} tracks
                   </div>
                 </div>
                 <div className="stat">
@@ -282,6 +285,12 @@ export default function SoftwarePage({
             </div>
           </div>
 
+          {reportError && (
+            <div className="alert alert-error py-2 text-sm">
+              <span>Failed to load reports: {reportError}</span>
+            </div>
+          )}
+
           {loadingReports ? (
             <div className="card bg-base-100 border border-base-300 rounded-box">
               <div className="card-body">
@@ -290,12 +299,17 @@ export default function SoftwarePage({
               </div>
             </div>
           ) : (
-            <SoftwareReportsCard
-              reports={reports}
+            <SystemCompletionCard
+              systems={systems.map((system) => ({
+                code: system.code,
+                label: system.label,
+                plannedStart: system.startDate || undefined,
+                plannedEnd: system.endDate || undefined,
+              }))}
+              statuses={statuses}
               readOnly={!canEdit}
-              areas={SOFTWARE_REPORT_AREAS}
               onSaved={(code, next) =>
-                setReports((prev) => new Map(prev).set(code, next))
+                setStatuses((prev) => new Map(prev).set(code, next))
               }
             />
           )}
