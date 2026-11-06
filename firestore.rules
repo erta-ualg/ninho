@@ -107,9 +107,9 @@ service cloud.firestore {
     function deptWritesSystem(dept, code) {
       let baseCode = code.split('__')[0];
       return hasAllAccess(dept)
-        || (dept == 'dynamics'  && baseCode in ['SU','ST','BR','WT'])
-        || (dept == 'cha6aero'  && baseCode in ['FR','MS'])
-        || (dept == 'powtelec'  && baseCode in ['ET','LV','DT']);
+        || (dept == 'dynamics'  && (baseCode in ['SU','ST','BR','WT'] || baseCode.matches('dyn-.*')))
+        || (dept == 'cha6aero'  && (baseCode in ['FR','MS'] || baseCode.matches('(cha|aero)-.*')))
+        || (dept == 'powtelec'  && (baseCode in ['ET','LV','DT'] || baseCode.matches('(powt|elec)-.*')));
     }
 
     // Whether the department may write software reports (all-access only).
@@ -189,6 +189,14 @@ service cloud.firestore {
         && validPhotoUrl(request.resource.data.photoURL)
         && !exists(/databases/$(database)/documents/users/$(request.resource.data.email.lower()));
       allow update, delete: if isSignedIn() && hasAllAccess(userDepartment());
+    }
+
+    // ---------------------------------------------------------------
+    // CURATED SYSTEM PLAN (Gantt-derived, read-only in the app)
+    // ---------------------------------------------------------------
+    match /systems/{code} {
+      allow read: if isTeamMember();
+      allow write: if isSignedIn() && hasAllAccess(userDepartment());
     }
 
     // ---------------------------------------------------------------

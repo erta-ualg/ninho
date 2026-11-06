@@ -7,7 +7,7 @@ import { useAuth } from "../../lib/authContext";
 import SystemCompletionCard from "../../components/SystemCompletionCard";
 import TasksCard from "../../components/TasksCard";
 import { CommentCell } from "../../components/CommentCell";
-import { expandSystemReportAreas } from "../../lib/reportDefinitions";
+import { getSystems, type SystemDefinition } from "../../lib/systems";
 import { SortableTh } from "../../components/SortableTh";
 import { useSort } from "../../lib/useSort";
 
@@ -59,6 +59,7 @@ export default function DepartmentPage({
   const [statuses, setStatuses] = useState<Map<string, SystemStatus>>(
     new Map(),
   );
+  const [systemDefs, setSystemDefs] = useState<SystemDefinition[]>([]);
   const [loading, setLoading] = useState(Boolean(systemCodes?.length));
   const [error, setError] = useState<string | null>(null);
 
@@ -106,11 +107,12 @@ export default function DepartmentPage({
   useEffect(() => {
     if (!systemCodes || systemCodes.length === 0) return;
     let cancelled = false;
-    Promise.all([getParts(), getSystemStatuses()])
-      .then(([partDocs, statusMap]) => {
+    Promise.all([getParts(), getSystemStatuses(), getSystems(pageKey)])
+      .then(([partDocs, statusMap, defs]) => {
         if (cancelled) return;
         setParts(partDocs);
         setStatuses(statusMap);
+        setSystemDefs(defs);
         setLoading(false);
       })
       .catch((err) => {
@@ -121,27 +123,20 @@ export default function DepartmentPage({
     return () => {
       cancelled = true;
     };
-  }, [systemCodes]);
+  }, [systemCodes, pageKey]);
 
-  // Derive system labels for this department's codes from the parts docs.
-  const systems = useMemo(() => {
-    if (!systemCodes || systemCodes.length === 0) return [];
-    const labelByCode = new Map<string, string>();
-    for (const p of parts) {
-      if (
-        systemCodes.includes(p.system_code) &&
-        !labelByCode.has(p.system_code)
-      ) {
-        labelByCode.set(p.system_code, p.system || p.system_code);
-      }
-    }
-    // Preserve the department's declared order.
-    return expandSystemReportAreas(
-      systemCodes
-        .filter((code) => labelByCode.has(code))
-        .map((code) => ({ code, label: labelByCode.get(code)! })),
-    );
-  }, [parts, systemCodes]);
+  // The curated plan for this department (Gantt-derived, stored in Firestore).
+  // Planned dates travel with each system so the reporter cannot drift them.
+  const systems = useMemo(
+    () =>
+      systemDefs.map((def) => ({
+        code: def.code,
+        label: def.label,
+        plannedStart: def.startDate,
+        plannedEnd: def.endDate,
+      })),
+    [systemDefs],
+  );
 
   // Department-scoped live data (when the dept owns systems).
   const hasOwnedSystems = Boolean(systemCodes && systemCodes.length > 0);

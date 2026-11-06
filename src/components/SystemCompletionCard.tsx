@@ -3,7 +3,13 @@ import { saveSystemStatus, type SystemStatus } from "../lib/systemStatus";
 import { useAuth } from "../lib/authContext";
 
 type SystemCompletionCardProps = {
-  systems: { code: string; label: string }[];
+  systems: {
+    code: string;
+    label: string;
+    /** Planned window from the curated plan; hides the date inputs when set. */
+    plannedStart?: string;
+    plannedEnd?: string;
+  }[];
   statuses: Map<string, SystemStatus>;
   /** Called after a successful write with the optimistic local status. */
   onSaved?: (code: string, status: SystemStatus) => void;
@@ -35,6 +41,20 @@ function defaultDateRange() {
   };
 }
 
+/** Render a YYYY-MM-DD plan date without timezone drift. */
+function formatPlanDate(value: string): string {
+  const parts = value.split("-").map(Number);
+  if (parts.length !== 3 || parts.some((n) => !Number.isFinite(n))) {
+    return value;
+  }
+  const [year, month, day] = parts;
+  return new Date(year, month - 1, day).toLocaleDateString("en-GB", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
+}
+
 export default function SystemCompletionCard({
   systems,
   statuses,
@@ -46,6 +66,8 @@ export default function SystemCompletionCard({
   const [editing, setEditing] = useState<{
     code: string;
     label: string;
+    plannedStart?: string;
+    plannedEnd?: string;
   } | null>(null);
   const [completion, setCompletion] = useState(0);
   const [note, setNote] = useState("");
@@ -54,14 +76,22 @@ export default function SystemCompletionCard({
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
 
-  function openEditor(code: string, label: string) {
-    const existing = statuses.get(code);
-    setEditing({ code, label });
+  function openEditor(system: {
+    code: string;
+    label: string;
+    plannedStart?: string;
+    plannedEnd?: string;
+  }) {
+    const existing = statuses.get(system.code);
+    setEditing(system);
     setCompletion(existing?.completion ?? 0);
     setNote(existing?.note ?? "");
     const fallback = defaultDateRange();
-    setStartDate(existing?.startDate || fallback.start);
-    setEndDate(existing?.endDate || fallback.end);
+    // The curated plan owns the window; a report may not move it.
+    setStartDate(
+      system.plannedStart || existing?.startDate || fallback.start,
+    );
+    setEndDate(system.plannedEnd || existing?.endDate || fallback.end);
     setSaveError(null);
   }
 
@@ -153,9 +183,7 @@ export default function SystemCompletionCard({
                         {!readOnly && (
                           <button
                             className="btn btn-ghost btn-xs"
-                            onClick={() =>
-                              openEditor(system.code, system.label)
-                            }
+                            onClick={() => openEditor(system)}
                             aria-label={`Edit ${system.label} report`}
                           >
                             <svg
@@ -179,7 +207,7 @@ export default function SystemCompletionCard({
                       !readOnly && (
                         <button
                           className="btn btn-outline btn-xs"
-                          onClick={() => openEditor(system.code, system.label)}
+                          onClick={() => openEditor(system)}
                         >
                           Report
                         </button>
@@ -258,26 +286,36 @@ export default function SystemCompletionCard({
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="label text-sm pb-1">Planned start</label>
-                  <input
-                    type="date"
-                    value={startDate}
-                    onChange={(e) => setStartDate(e.target.value)}
-                    className="input input-bordered input-sm w-full"
-                  />
+              {editing.plannedStart && editing.plannedEnd ? (
+                <div className="flex items-center justify-between rounded-box bg-base-200/50 px-3 py-2 text-sm">
+                  <span className="text-base-content/60">Planned window</span>
+                  <span className="font-mono text-xs">
+                    {formatPlanDate(editing.plannedStart)} →{" "}
+                    {formatPlanDate(editing.plannedEnd)}
+                  </span>
                 </div>
-                <div>
-                  <label className="label text-sm pb-1">Planned end</label>
-                  <input
-                    type="date"
-                    value={endDate}
-                    onChange={(e) => setEndDate(e.target.value)}
-                    className="input input-bordered input-sm w-full"
-                  />
+              ) : (
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="label text-sm pb-1">Planned start</label>
+                    <input
+                      type="date"
+                      value={startDate}
+                      onChange={(e) => setStartDate(e.target.value)}
+                      className="input input-bordered input-sm w-full"
+                    />
+                  </div>
+                  <div>
+                    <label className="label text-sm pb-1">Planned end</label>
+                    <input
+                      type="date"
+                      value={endDate}
+                      onChange={(e) => setEndDate(e.target.value)}
+                      className="input input-bordered input-sm w-full"
+                    />
+                  </div>
                 </div>
-              </div>
+              )}
 
               <div>
                 <label className="label text-sm pb-1">
