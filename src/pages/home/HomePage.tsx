@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { getParts, type Part } from '../../lib/parts'
 import { getSystemStatuses, type SystemStatus } from '../../lib/systemStatus'
-import { getSoftwareReports, SOFTWARE_AREAS, type SoftwareReport } from '../../lib/softwareReports'
+import { getSystems, type SystemDefinition } from '../../lib/systems'
 import { getAllTasks, type DepartmentTask } from '../../lib/tasks'
 import { getSponsors, type Sponsor } from '../../lib/sponsors'
 import { getMilestones, type Milestone } from '../../lib/milestones'
@@ -23,7 +23,7 @@ export default function HomePage({ onNavigate }: HomePageProps) {
 	const auth = useAuth()
 	const [parts, setParts] = useState<Part[]>([])
 	const [statuses, setStatuses] = useState<Map<string, SystemStatus>>(new Map())
-	const [softwareReports, setSoftwareReports] = useState<Map<string, SoftwareReport>>(new Map())
+	const [softwareSystems, setSoftwareSystems] = useState<SystemDefinition[]>([])
 	const [tasks, setTasks] = useState<DepartmentTask[]>([])
 	const [sponsors, setSponsors] = useState<Sponsor[]>([])
 	const [milestones, setMilestones] = useState<Milestone[]>([])
@@ -35,17 +35,17 @@ export default function HomePage({ onNavigate }: HomePageProps) {
 		Promise.all([
 			getParts(),
 			getSystemStatuses(),
-			getSoftwareReports(),
+			getSystems('deps-software'),
 			getAllTasks(),
 			getSponsors(),
 			getMilestones(),
 			getComplianceItems(),
 		])
-			.then(([partDocs, statusMap, softwareMap, taskList, sponsorList, milestoneList, complianceList]) => {
+			.then(([partDocs, statusMap, softwareSystemList, taskList, sponsorList, milestoneList, complianceList]) => {
 				if (cancelled) return
 				setParts(partDocs)
 				setStatuses(statusMap)
-				setSoftwareReports(softwareMap)
+				setSoftwareSystems(softwareSystemList)
 				setTasks(taskList)
 				setSponsors(sponsorList)
 				setMilestones(milestoneList)
@@ -114,12 +114,12 @@ export default function HomePage({ onNavigate }: HomePageProps) {
 			}
 		}
 		if (isAdmin(me.department)) {
-			const reported = SOFTWARE_AREAS.filter(a => softwareReports.has(a.code))
-			const completion = reported.length === 0 ? null : Math.round(reported.reduce((acc, a) => acc + softwareReports.get(a.code)!.completion, 0) / reported.length)
+			const reported = softwareSystems.filter(s => statuses.has(s.code))
+			const completion = reported.length === 0 ? null : Math.round(reported.reduce((acc, s) => acc + statuses.get(s.code)!.completion, 0) / reported.length)
 			return {
 				kind: 'software' as const,
 				completion,
-				reportedOf: `${reported.length}/${SOFTWARE_AREAS.length} tracks reported`,
+				reportedOf: `${reported.length}/${softwareSystems.length} tracks reported`,
 				openTasks: myOpenTasks,
 			}
 		}
@@ -138,7 +138,7 @@ export default function HomePage({ onNavigate }: HomePageProps) {
 			overdueTotal,
 			openTasks: myOpenTasks,
 		}
-	}, [me, myPage, tasks, statuses, softwareReports, sponsors, confirmedIncome, totalCost, overdueTotal])
+	}, [me, myPage, tasks, statuses, softwareSystems, sponsors, confirmedIncome, totalCost, overdueTotal])
 
 	const actions = [
 		{

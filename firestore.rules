@@ -107,9 +107,9 @@ service cloud.firestore {
     function deptWritesSystem(dept, code) {
       let baseCode = code.split('__')[0];
       return hasAllAccess(dept)
-        || (dept == 'dynamics'  && baseCode in ['SU','ST','BR','WT'])
-        || (dept == 'cha6aero'  && baseCode in ['FR','MS'])
-        || (dept == 'powtelec'  && baseCode in ['ET','LV','DT']);
+        || (dept == 'dynamics'  && (baseCode in ['SU','ST','BR','WT'] || baseCode.matches('dyn-.*')))
+        || (dept == 'cha6aero'  && (baseCode in ['FR','MS'] || baseCode.matches('(cha|aero)-.*')))
+        || (dept == 'powtelec'  && (baseCode in ['ET','LV','DT'] || baseCode.matches('(powt|elec)-.*')));
     }
 
     // Whether the department may write software reports (all-access only).
@@ -192,6 +192,14 @@ service cloud.firestore {
     }
 
     // ---------------------------------------------------------------
+    // CURATED SYSTEM PLAN (Gantt-derived, read-only in the app)
+    // ---------------------------------------------------------------
+    match /systems/{code} {
+      allow read: if isTeamMember();
+      allow write: if isSignedIn() && hasAllAccess(userDepartment());
+    }
+
+    // ---------------------------------------------------------------
     // SYSTEM COMPLETION REPORTS (department-scoped writes)
     // ---------------------------------------------------------------
     match /system_status/{code} {
@@ -200,14 +208,8 @@ service cloud.firestore {
     }
 
     // ---------------------------------------------------------------
-    // SOFTWARE PROJECT REPORTS (Software-only writes)
-    // ---------------------------------------------------------------
-    match /software_status/{track} {
-      allow read: if isTeamMember();
-      allow write: if isSignedIn() && deptWritesSoftware(userDepartment());
-    }
-
     // SOFTWARE REPOSITORIES (readable by team members; Software-only writes)
+    // ---------------------------------------------------------------
     match /repos/{id} {
       allow read: if isTeamMember();
       allow write: if isSignedIn() && deptWritesSoftware(userDepartment());
