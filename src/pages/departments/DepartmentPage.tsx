@@ -146,6 +146,7 @@ export default function DepartmentPage({
   async function reloadSystems() {
     try {
       setSystemDefs(await getSystems(pageKey));
+      setError(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     }

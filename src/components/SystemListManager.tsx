@@ -54,6 +54,7 @@ export default function SystemListManager({
           </h2>
           <button
             className="btn btn-primary btn-sm"
+            disabled={busy}
             onClick={() => setAdding(true)}
           >
             Add system
@@ -88,6 +89,7 @@ export default function SystemListManager({
                 <div className="flex items-center gap-2">
                   <button
                     className="btn btn-ghost btn-xs"
+                    disabled={busy}
                     onClick={() => setEditing(system)}
                   >
                     Edit

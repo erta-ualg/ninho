@@ -6,6 +6,7 @@ import {
   getDocs,
   query,
   setDoc,
+  updateDoc,
   where,
 } from "firebase/firestore";
 import { db } from "./firebase";
@@ -71,10 +72,23 @@ export function slugifyLabel(label: string): string {
 }
 
 /**
+ * Department slug prefixes. The Firestore rules let non-admin members file
+ * system_status reports only against codes matching their department's
+ * prefix regex (dyn-.* / (cha|aero)-.* / (powt|elec)-.*), so every generated
+ * code MUST carry its department's prefix to be reportable by that
+ * department's members. Software has no prefix (its reporters are admins).
+ */
+const DEPARTMENT_SLUG_PREFIXES: Record<string, string> = {
+  "deps-dynamics": "dyn-",
+  "deps-cha6aero": "cha-",
+  "deps-powtelec": "powt-",
+};
+
+/**
  * Create a system for `department` (page key, e.g. "deps-dynamics") at
- * display position `order`. The code is a unique slug of the label; an
- * existing doc is never overwritten — collisions append -2, -3, ….
- * Returns the generated code.
+ * display position `order`. The code is the department's prefix followed by
+ * a unique slug of the label; an existing doc is never overwritten —
+ * collisions append -2, -3, …. Returns the generated code.
  */
 export async function createSystem(input: {
   department: string;
@@ -83,7 +97,8 @@ export async function createSystem(input: {
   endDate: string;
   order: number;
 }): Promise<string> {
-  const base = slugifyLabel(input.label) || "system";
+  const prefix = DEPARTMENT_SLUG_PREFIXES[input.department] ?? "";
+  const base = prefix + (slugifyLabel(input.label) || "system");
   let code = base;
   for (let n = 2; ; n++) {
     const snap = await getDoc(doc(db, "systems", code));
@@ -100,22 +115,20 @@ export async function createSystem(input: {
   return code;
 }
 
-/** Update an existing system's display fields; `code` is immutable. */
+/** Update an existing system's display fields; `code` is immutable.
+ *  updateDoc (not setDoc-merge) so editing a concurrently deleted system
+ *  fails loudly instead of resurrecting a partial, invisible doc. */
 export async function updateSystem(input: {
   code: string;
   label: string;
   startDate: string;
   endDate: string;
 }): Promise<void> {
-  await setDoc(
-    doc(db, "systems", input.code),
-    {
-      label: input.label.trim(),
-      startDate: input.startDate,
-      endDate: input.endDate,
-    },
-    { merge: true },
-  );
+  await updateDoc(doc(db, "systems", input.code), {
+    label: input.label.trim(),
+    startDate: input.startDate,
+    endDate: input.endDate,
+  });
 }
 
 /**

@@ -227,6 +227,7 @@ export default function SoftwarePage({
   async function reloadSystems() {
     try {
       setSystems(await getSystems(PAGE_KEY));
+      setReportError(null);
     } catch (err) {
       setReportError(err instanceof Error ? err.message : String(err));
     }
