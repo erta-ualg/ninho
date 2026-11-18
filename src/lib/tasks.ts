@@ -7,6 +7,7 @@ import {
   query,
   serverTimestamp,
   setDoc,
+  updateDoc,
   where,
 } from "firebase/firestore";
 import { db } from "./firebase";
@@ -116,6 +117,22 @@ export async function addTask(
 
 export async function deleteTask(id: string): Promise<void> {
   await deleteDoc(doc(db, COLLECTION, id));
+}
+
+/** Edit a task's title and dates. Uses updateDoc so a concurrently
+ *  deleted task fails loudly instead of being resurrected as a partial
+ *  doc. Never touches createdBy/createdAt/completed fields. */
+export async function updateTask(
+  id: string,
+  title: string,
+  startDate: string,
+  endDate: string,
+): Promise<void> {
+  await updateDoc(doc(db, COLLECTION, id), {
+    title: title.trim(),
+    startDate,
+    endDate,
+  });
 }
 
 /** Set a task's completed state; records completedAt when completing. */
