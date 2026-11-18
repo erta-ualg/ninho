@@ -51,6 +51,7 @@ export default function TasksCard({ department, canManage, username }: Props) {
   }
 
   function cancelEdit() {
+    setError(null);
     setEditingId(null);
   }
 
@@ -59,6 +60,16 @@ export default function TasksCard({ department, canManage, username }: Props) {
     !editDraft.startDate ||
     !editDraft.endDate ||
     editDraft.endDate < editDraft.startDate;
+
+  /** Firestore's terse codes read badly for non-technical managers; map the
+   *  common not-found race (someone deleted the task mid-edit) to a sentence. */
+  function friendlyEditError(err: unknown): string {
+    const message = err instanceof Error ? err.message : String(err);
+    if (/No document to update|not-found/i.test(message)) {
+      return "This task was deleted by someone else.";
+    }
+    return `Edit failed: ${message}`;
+  }
 
   async function handleEditSave() {
     if (editingId === null || editInvalid || busy) return;
@@ -71,13 +82,16 @@ export default function TasksCard({ department, canManage, username }: Props) {
         editDraft.startDate,
         editDraft.endDate,
       );
-      setEditingId(null);
-      await reload();
     } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
+      setError(friendlyEditError(err));
+      return;
     } finally {
       setBusy(false);
     }
+    // The edit is saved; clear edit mode before refetching so a failed or
+    // slow reload can't read as a failed save.
+    setEditingId(null);
+    await reload();
   }
 
   useEffect(() => {
@@ -97,6 +111,7 @@ export default function TasksCard({ department, canManage, username }: Props) {
   async function handleAdd() {
     if (!canManage || draft.trim() === "" || busy) return;
     setBusy(true);
+    setError(null);
     try {
       await addTask(department, draft.trim(), username, startDate, endDate);
       setDraft("");
@@ -109,6 +124,7 @@ export default function TasksCard({ department, canManage, username }: Props) {
   async function handleToggle(task: DepartmentTask) {
     if (!canManage || busy) return;
     setBusy(true);
+    setError(null);
     try {
       await setTaskCompleted(task.id, !task.completed);
       await reload();
@@ -120,6 +136,7 @@ export default function TasksCard({ department, canManage, username }: Props) {
   async function handleDelete(id: string) {
     if (!canManage || busy) return;
     setBusy(true);
+    setError(null);
     try {
       await deleteTask(id);
       await reload();
@@ -237,7 +254,7 @@ export default function TasksCard({ department, canManage, username }: Props) {
                           startDate: e.target.value,
                         }))
                       }
-                      aria-label="Task start date"
+                      aria-label="Edit start date"
                     />
                     <input
                       type="date"
@@ -249,7 +266,7 @@ export default function TasksCard({ department, canManage, username }: Props) {
                           endDate: e.target.value,
                         }))
                       }
-                      aria-label="Task end date"
+                      aria-label="Edit end date"
                     />
                     <button
                       className="btn btn-primary btn-sm"
@@ -328,6 +345,7 @@ export default function TasksCard({ department, canManage, username }: Props) {
                         className="btn btn-ghost btn-xs text-base-content/50"
                         onClick={() => handleDelete(task.id)}
                         title="Delete task"
+                        disabled={busy}
                       >
                         <svg
                           xmlns="http://www.w3.org/2000/svg"
