@@ -4,6 +4,7 @@ import {
   deleteTask,
   getTasks,
   setTaskCompleted,
+  updateTask,
   type DepartmentTask,
 } from "../lib/tasks";
 
@@ -25,10 +26,58 @@ export default function TasksCard({ department, canManage, username }: Props) {
     new Date(Date.now() + 86_400_000).toISOString().slice(0, 10),
   );
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editDraft, setEditDraft] = useState({
+    title: "",
+    startDate: "",
+    endDate: "",
+  });
 
   async function reload() {
     setTasks(await getTasks(department));
     setLoading(false);
+  }
+
+  function startEdit(task: DepartmentTask) {
+    if (!canManage || busy) return;
+    setError(null);
+    setEditingId(task.id);
+    setEditDraft({
+      title: task.title,
+      startDate: task.startDate,
+      endDate: task.endDate,
+    });
+  }
+
+  function cancelEdit() {
+    setEditingId(null);
+  }
+
+  const editInvalid =
+    editDraft.title.trim() === "" ||
+    !editDraft.startDate ||
+    !editDraft.endDate ||
+    editDraft.endDate < editDraft.startDate;
+
+  async function handleEditSave() {
+    if (editingId === null || editInvalid || busy) return;
+    setBusy(true);
+    setError(null);
+    try {
+      await updateTask(
+        editingId,
+        editDraft.title,
+        editDraft.startDate,
+        editDraft.endDate,
+      );
+      setEditingId(null);
+      await reload();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setBusy(false);
+    }
   }
 
   useEffect(() => {
@@ -133,72 +182,174 @@ export default function TasksCard({ department, canManage, username }: Props) {
           </div>
         )}
 
+        {error && (
+          <div className="alert alert-error py-2 text-sm">
+            <span>{error}</span>
+          </div>
+        )}
+
         <div className="mt-2 space-y-2">
           {loading ? (
             <p className="text-sm text-base-content/50">Loading…</p>
           ) : tasks.length === 0 ? (
             <p className="text-sm text-base-content/50">No tasks yet.</p>
           ) : (
-            tasks.map((task) => (
-              <div
-                key={task.id}
-                className="flex items-center gap-3 rounded-box border border-base-300 bg-base-200/40 px-3 py-2"
-              >
-                <label className="flex items-center gap-2 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    className="checkbox checkbox-sm"
-                    checked={task.completed}
-                    disabled={!canManage}
-                    onChange={() => handleToggle(task)}
-                  />
-                </label>
-                <div className="min-w-0 flex-1">
-                  <div
-                    className={
-                      "text-sm " +
-                      (task.completed
-                        ? "text-base-content/40 line-through"
-                        : "")
-                    }
-                  >
-                    {task.title}
+            tasks.map((task) =>
+              task.id === editingId && canManage ? (
+                <div
+                  key={task.id}
+                  className="rounded-box border border-base-300 bg-base-200/40 px-3 py-2"
+                >
+                  <div className="flex items-center gap-2">
+                    <label className="flex items-center gap-2 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        className="checkbox checkbox-sm"
+                        checked={task.completed}
+                        disabled={busy}
+                        onChange={() => handleToggle(task)}
+                      />
+                    </label>
+                    <input
+                      type="text"
+                      value={editDraft.title}
+                      onChange={(e) =>
+                        setEditDraft((prev) => ({
+                          ...prev,
+                          title: e.target.value,
+                        }))
+                      }
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") handleEditSave();
+                      }}
+                      className="input input-bordered input-sm min-w-0 flex-1"
+                      aria-label="Task title"
+                    />
                   </div>
-                  <div className="text-[11px] text-base-content/40">
-                    {task.createdBy} · {task.startDate} → {task.endDate}
-                    {task.createdAt.getTime()
-                      ? ` · added ${task.createdAt.toLocaleDateString()}`
-                      : ""}
-                    {task.completed && task.completedAt
-                      ? ` · done ${task.completedAt.toLocaleDateString()}`
-                      : ""}
+                  <div className="mt-2 grid gap-2 sm:grid-cols-[1fr_1fr_auto_auto]">
+                    <input
+                      type="date"
+                      className="input input-bordered input-sm"
+                      value={editDraft.startDate}
+                      onChange={(e) =>
+                        setEditDraft((prev) => ({
+                          ...prev,
+                          startDate: e.target.value,
+                        }))
+                      }
+                      aria-label="Task start date"
+                    />
+                    <input
+                      type="date"
+                      className="input input-bordered input-sm"
+                      value={editDraft.endDate}
+                      onChange={(e) =>
+                        setEditDraft((prev) => ({
+                          ...prev,
+                          endDate: e.target.value,
+                        }))
+                      }
+                      aria-label="Task end date"
+                    />
+                    <button
+                      className="btn btn-primary btn-sm"
+                      onClick={handleEditSave}
+                      disabled={editInvalid || busy}
+                    >
+                      Save
+                    </button>
+                    <button
+                      className="btn btn-ghost btn-sm"
+                      onClick={cancelEdit}
+                      disabled={busy}
+                    >
+                      Cancel
+                    </button>
                   </div>
                 </div>
-                {canManage && (
-                  <button
-                    className="btn btn-ghost btn-xs text-base-content/50"
-                    onClick={() => handleDelete(task.id)}
-                    title="Delete task"
-                  >
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      width="14"
-                      height="14"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
+              ) : (
+                <div
+                  key={task.id}
+                  className="flex items-center gap-3 rounded-box border border-base-300 bg-base-200/40 px-3 py-2"
+                >
+                  <label className="flex items-center gap-2 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      className="checkbox checkbox-sm"
+                      checked={task.completed}
+                      disabled={!canManage}
+                      onChange={() => handleToggle(task)}
+                    />
+                  </label>
+                  <div className="min-w-0 flex-1">
+                    <div
+                      className={
+                        "text-sm " +
+                        (task.completed
+                          ? "text-base-content/40 line-through"
+                          : "")
+                      }
                     >
-                      <path d="M3 6h18" />
-                      <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
-                      <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-                    </svg>
-                  </button>
-                )}
-              </div>
-            ))
+                      {task.title}
+                    </div>
+                    <div className="text-[11px] text-base-content/40">
+                      {task.createdBy} · {task.startDate} → {task.endDate}
+                      {task.createdAt.getTime()
+                        ? ` · added ${task.createdAt.toLocaleDateString()}`
+                        : ""}
+                      {task.completed && task.completedAt
+                        ? ` · done ${task.completedAt.toLocaleDateString()}`
+                        : ""}
+                    </div>
+                  </div>
+                  {canManage && (
+                    <>
+                      <button
+                        className="btn btn-ghost btn-xs text-base-content/50"
+                        onClick={() => startEdit(task)}
+                        title="Edit task"
+                        disabled={busy}
+                      >
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          width="14"
+                          height="14"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        >
+                          <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
+                        </svg>
+                      </button>
+                      <button
+                        className="btn btn-ghost btn-xs text-base-content/50"
+                        onClick={() => handleDelete(task.id)}
+                        title="Delete task"
+                      >
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          width="14"
+                          height="14"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        >
+                          <path d="M3 6h18" />
+                          <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
+                          <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                        </svg>
+                      </button>
+                    </>
+                  )}
+                </div>
+              ),
+            )
           )}
         </div>
       </div>
