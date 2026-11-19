@@ -4,9 +4,20 @@ import {
   signOut as fbSignOut,
   type User,
 } from "firebase/auth";
-import { doc, getDoc, serverTimestamp, setDoc } from "firebase/firestore";
+import {
+  collection,
+  doc,
+  getDoc,
+  getDocs,
+  query,
+  serverTimestamp,
+  setDoc,
+  where,
+  writeBatch,
+} from "firebase/firestore";
 import { auth, db } from "./firebase";
 import { DEPARTMENT_SYSTEM_CODES } from "./departments";
+import { deleteMember, upsertMember } from "./members";
 
 /** Canonical department keys stored in the `users` collection. */
 export type Department =
@@ -134,7 +145,9 @@ export async function signOut(): Promise<void> {
   }
 }
 
-/** Update the signed-in user's username in their users/{docId} document. */
+/** Update the signed-in user's username in their users/{docId} document.
+ *  Also migrates the members mirror and re-points tasks assigned to the
+ *  old username (task updates only enforce createdBy immutability). */
 export async function updateUsername(
   docId: string,
   username: string,
@@ -144,8 +157,45 @@ export async function updateUsername(
     `${AUTH_LOG} updateUsername(docId=${docId}, username=${username})`,
   );
   try {
+    const before = await getDoc(doc(db, "users", docId));
+    const oldData = before.data() as
+      | { username?: unknown; department?: unknown; photoURL?: unknown }
+      | undefined;
+    const oldUsername =
+      typeof oldData?.username === "string" ? oldData.username : "";
+    const department =
+      typeof oldData?.department === "string" ? oldData.department : "";
+    const photoURL =
+      typeof oldData?.photoURL === "string" ? oldData.photoURL : "";
     await setDoc(doc(db, "users", docId), { username }, { merge: true });
     console.log(`${AUTH_LOG} users/${docId} username updated OK`);
+    if (username.trim() !== "" && username.trim() !== oldUsername) {
+      await upsertMember({
+        username: username.trim(),
+        department,
+        photoURL,
+      });
+      if (oldUsername !== "") {
+        try {
+          await deleteMember(oldUsername);
+        } catch (err) {
+          // A missing old member doc is fine (mirror drift); anything else
+          // is logged but must not fail the username change itself.
+          console.warn(`${AUTH_LOG} members/${oldUsername} cleanup:`, err);
+        }
+        // Re-point tasks assigned to the old username.
+        const snap = await getDocs(
+          query(collection(db, "tasks"), where("assignee", "==", oldUsername)),
+        );
+        if (!snap.empty) {
+          const batch = writeBatch(db);
+          for (const taskDoc of snap.docs) {
+            batch.update(taskDoc.ref, { assignee: username.trim() });
+          }
+          await batch.commit();
+        }
+      }
+    }
   } catch (err) {
     console.error(`${AUTH_LOG} updateUsername() FAILED:`, err);
     throw err;

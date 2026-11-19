@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useAuth } from '../../lib/authContext'
 import { isAdmin } from '../../lib/auth'
 import { getUsers, type RosterUser } from '../../lib/users'
+import { syncMembers } from '../../lib/members'
 import { safePhotoUrl } from '../../lib/accessRequests'
 import { DEPARTMENT_DISPLAY, departmentDisplay } from '../../lib/departments'
 import { SortableTh } from '../../components/SortableTh'
@@ -66,12 +67,30 @@ export default function UsersRosterPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [view, setView] = useState<View>('list')
+  const [syncing, setSyncing] = useState(false)
+  const [syncMessage, setSyncMessage] = useState<string | null>(null)
 
   const showEmail =
     auth.state === 'authorized' &&
     (isAdmin(auth.profile.department) ||
       auth.profile.department === 'management')
   const canListRoster = showEmail
+  const canSyncMembers =
+    auth.state === 'authorized' && isAdmin(auth.profile.department)
+
+  async function handleSyncMembers() {
+    if (!canSyncMembers || syncing) return
+    setSyncing(true)
+    setSyncMessage(null)
+    try {
+      await syncMembers(users)
+      setSyncMessage('Members mirror updated.')
+    } catch {
+      setSyncMessage('Could not update the members mirror.')
+    } finally {
+      setSyncing(false)
+    }
+  }
 
   useEffect(() => {
     if (!canListRoster) {
@@ -158,7 +177,26 @@ export default function UsersRosterPage() {
         >
           Departments
         </button>
+        {canSyncMembers && (
+          <button
+            className="btn btn-outline btn-sm ml-auto self-center"
+            onClick={() => void handleSyncMembers()}
+            disabled={syncing}
+            title="Rewrite the members mirror from this roster (adds missing, prunes stale)"
+          >
+            {syncing ? 'Syncing…' : 'Sync members'}
+          </button>
+        )}
       </div>
+
+      {syncMessage && (
+        <div
+          role="status"
+          className={'alert py-2 text-sm ' + (syncMessage.startsWith('Could not') ? 'alert-error' : 'alert-success')}
+        >
+          <span>{syncMessage}</span>
+        </div>
+      )}
 
       {error ? (
         <div role="alert" className="alert alert-error">

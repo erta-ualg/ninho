@@ -9,6 +9,7 @@ import {
 } from "firebase/firestore";
 import { db } from "./firebase";
 import type { Department } from "./auth";
+import { upsertMember } from "./members";
 
 export interface AccessRequest {
   id: string;
@@ -111,6 +112,13 @@ export async function approveAccessRequest(
     },
     { merge: true },
   );
+  // Mirror the safe fields into members so assignment pickers can list this
+  // member without exposing the roster's emails.
+  await upsertMember({
+    username: username.trim(),
+    department,
+    photoURL: request.photoURL,
+  });
   await deleteDoc(doc(db, COLLECTION, request.id));
 }
 
