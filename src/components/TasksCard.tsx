@@ -5,6 +5,9 @@ import {
   setTaskCompleted,
   type DepartmentTask,
 } from "../lib/tasks";
+import { getMembers, type Member } from "../lib/members";
+import { DEPARTMENT_TO_PAGE, type Department } from "../lib/auth";
+import { safePhotoUrl } from "../lib/accessRequests";
 import TaskFormModal from "./TaskFormModal";
 
 type Props = {
@@ -14,12 +17,44 @@ type Props = {
   username: string;
 };
 
+/** Avatar + username badge for a task's assignee; degrades to plain text
+ *  when the member lookup misses (e.g. username changed mid-flight). */
+function AssigneeBadge({
+  task,
+  members,
+}: {
+  task: DepartmentTask;
+  members: Member[];
+}) {
+  const member = members.find((m) => m.username === task.assignee);
+  const photo = member ? safePhotoUrl(member.photoURL) : null;
+  return (
+    <div className="flex shrink-0 items-center gap-1.5" title="Assignee">
+      {photo ? (
+        <img
+          src={photo}
+          alt=""
+          referrerPolicy="no-referrer"
+          loading="lazy"
+          className="size-6 rounded-full object-cover"
+        />
+      ) : member ? (
+        <div className="grid size-6 place-items-center rounded-full bg-primary/15 text-[10px] font-medium">
+          {member.username.slice(0, 1).toUpperCase()}
+        </div>
+      ) : null}
+      <span className="text-[11px] text-base-content/60">{task.assignee}</span>
+    </div>
+  );
+}
+
 export default function TasksCard({ department, canManage, username }: Props) {
   const [tasks, setTasks] = useState<DepartmentTask[]>([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [adding, setAdding] = useState(false);
   const [editingTask, setEditingTask] = useState<DepartmentTask | null>(null);
+  const [members, setMembers] = useState<Member[]>([]);
 
   async function reload() {
     setTasks(await getTasks(department));
@@ -33,6 +68,26 @@ export default function TasksCard({ department, canManage, username }: Props) {
       setTasks(list);
       setLoading(false);
     });
+    return () => {
+      cancelled = true;
+    };
+  }, [department]);
+
+  // The safe roster mirror (team-readable), scoped to the departments that
+  // map to this page.
+  useEffect(() => {
+    let cancelled = false;
+    getMembers()
+      .then((all) => {
+        if (cancelled) return;
+        setMembers(
+          all.filter(
+            (m) =>
+              DEPARTMENT_TO_PAGE[m.department as Department] === department,
+          ),
+        );
+      })
+      .catch(() => undefined);
     return () => {
       cancelled = true;
     };
@@ -123,6 +178,7 @@ export default function TasksCard({ department, canManage, username }: Props) {
                       : ""}
                   </div>
                 </div>
+                {task.assignee !== "" && <AssigneeBadge task={task} members={members} />}
                 {canManage && (
                   <>
                     <button
@@ -179,6 +235,7 @@ export default function TasksCard({ department, canManage, username }: Props) {
           department={department}
           username={username}
           task={editingTask}
+          members={members}
           onClose={() => {
             setAdding(false);
             setEditingTask(null);

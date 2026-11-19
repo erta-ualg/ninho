@@ -21,6 +21,8 @@ export interface DepartmentTask {
   endDate: string;
   completed: boolean;
   createdBy: string;
+  /** Username of the assigned member, or "" when unassigned. */
+  assignee: string;
   createdAt: Date;
   completedAt: Date | null;
 }
@@ -57,6 +59,7 @@ function mapDoc(d: {
     endDate: typeof data.endDate === "string" ? data.endDate : fallbackEnd,
     completed: Boolean(data.completed),
     createdBy: typeof data.createdBy === "string" ? data.createdBy : "",
+    assignee: typeof data.assignee === "string" ? data.assignee : "",
     createdAt,
     completedAt: data.completedAt ? toDate(data.completedAt) : null,
   };
@@ -102,14 +105,16 @@ export async function addTask(
   createdBy: string,
   startDate: string,
   endDate: string,
+  assignee: string,
 ): Promise<void> {
   await addDoc(collection(db, COLLECTION), {
     department,
-    title,
+    title: title.trim(),
     startDate,
     endDate,
     completed: false,
     createdBy,
+    assignee: assignee.trim(),
     createdAt: serverTimestamp(),
     completedAt: null,
   });
@@ -119,19 +124,21 @@ export async function deleteTask(id: string): Promise<void> {
   await deleteDoc(doc(db, COLLECTION, id));
 }
 
-/** Edit a task's title and dates. Uses updateDoc so a concurrently
- *  deleted task fails loudly instead of being resurrected as a partial
- *  doc. Never touches createdBy/createdAt/completed fields. */
+/** Edit a task's title, dates, and assignee. Uses updateDoc so a
+ *  concurrently deleted task fails loudly instead of being resurrected as
+ *  a partial doc. Never touches createdBy/createdAt/completed fields. */
 export async function updateTask(
   id: string,
   title: string,
   startDate: string,
   endDate: string,
+  assignee: string,
 ): Promise<void> {
   await updateDoc(doc(db, COLLECTION, id), {
     title: title.trim(),
     startDate,
     endDate,
+    assignee: assignee.trim(),
   });
 }
 

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { createPortal } from "react-dom";
 import { addTask, updateTask, type DepartmentTask } from "../lib/tasks";
+import type { Member } from "../lib/members";
 
 type Props = {
   /** Page key the task list belongs to, e.g. "deps-dynamics". */
@@ -9,6 +10,8 @@ type Props = {
   username: string;
   /** The task being edited, or null to create a new one. */
   task: DepartmentTask | null;
+  /** Safe roster mirror to pick an assignee from. */
+  members: Member[];
   onClose: () => void;
   onSaved: () => void;
 };
@@ -41,18 +44,32 @@ export default function TaskFormModal({
   department,
   username,
   task,
+  members,
   onClose,
   onSaved,
 }: Props) {
-  const [form, setForm] = useState<FormState>(
+  const [form, setForm] = useState<FormState & { assignee: string }>(
     task
-      ? { title: task.title, startDate: task.startDate, endDate: task.endDate }
-      : { title: "", startDate: todayKey(), endDate: tomorrowKey() },
+      ? {
+          title: task.title,
+          startDate: task.startDate,
+          endDate: task.endDate,
+          assignee: task.assignee,
+        }
+      : {
+          title: "",
+          startDate: todayKey(),
+          endDate: tomorrowKey(),
+          assignee: "",
+        },
   );
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  function set<K extends keyof FormState>(key: K, value: FormState[K]) {
+  function set<K extends keyof (FormState & { assignee: string })>(
+    key: K,
+    value: (FormState & { assignee: string })[K],
+  ) {
     setForm((prev) => ({ ...prev, [key]: value }));
   }
 
@@ -69,9 +86,22 @@ export default function TaskFormModal({
     setError(null);
     try {
       if (task) {
-        await updateTask(task.id, form.title, form.startDate, form.endDate);
+        await updateTask(
+          task.id,
+          form.title,
+          form.startDate,
+          form.endDate,
+          form.assignee,
+        );
       } else {
-        await addTask(department, form.title.trim(), username, form.startDate, form.endDate);
+        await addTask(
+          department,
+          form.title.trim(),
+          username,
+          form.startDate,
+          form.endDate,
+          form.assignee,
+        );
       }
       onSaved();
     } catch (e) {
@@ -134,6 +164,28 @@ export default function TaskFormModal({
                 End date must be on or after the start date.
               </p>
             )}
+          <div>
+            <label className="label pb-1 text-sm">Assignee</label>
+            <select
+              className="select select-bordered select-sm w-full"
+              value={form.assignee}
+              onChange={(e) => set("assignee", e.target.value)}
+            >
+              <option value="">Unassigned</option>
+              {members.map((member) => (
+                <option key={member.username} value={member.username}>
+                  {member.username}
+                </option>
+              ))}
+              {/* Keep a task's current assignee selectable even when their
+                  membership no longer maps to this page. */}
+              {task &&
+                task.assignee !== "" &&
+                !members.some((m) => m.username === task.assignee) && (
+                  <option value={task.assignee}>{task.assignee}</option>
+                )}
+            </select>
+          </div>
           {error && (
             <div className="alert alert-error py-2 text-sm">
               <span>{error}</span>
