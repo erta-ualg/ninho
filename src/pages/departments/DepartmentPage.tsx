@@ -21,6 +21,8 @@ type DepartmentPageProps = {
   pageKey: string;
   /** System codes this department owns; renders the completion report widget when set. */
   systemCodes?: string[];
+  /** Navigate helper, used to open a task's detail page. */
+  onNavigate?: (page: string) => void;
 };
 
 export default function DepartmentPage({
@@ -30,6 +32,7 @@ export default function DepartmentPage({
   highlights,
   pageKey,
   systemCodes,
+  onNavigate,
 }: DepartmentPageProps) {
   const auth = useAuth();
   const myDepartment =
@@ -414,6 +417,9 @@ export default function DepartmentPage({
             department={pageKey}
             canManage={canManageTasks}
             username={username}
+            onOpenTask={
+              onNavigate ? (id) => onNavigate(`task/${id}`) : undefined
+            }
           />
 
           <div className="card bg-base-100 border border-base-300 rounded-box">

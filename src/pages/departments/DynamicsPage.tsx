@@ -1,7 +1,11 @@
 import DepartmentPage from './DepartmentPage'
 import { DEPARTMENT_SYSTEM_CODES } from '../../lib/departments'
 
-export default function DynamicsPage() {
+export default function DynamicsPage({
+  onNavigate,
+}: {
+  onNavigate: (page: string) => void
+}) {
   return (
     <DepartmentPage
       title="Vehicle Dynamics"
@@ -14,6 +18,7 @@ export default function DynamicsPage() {
         { label: 'Recent commits', value: '5' },
       ]}
       highlights={['Lap analysis', 'Simulation notes', 'Setup tuning']}
+      onNavigate={onNavigate}
     />
   )
 }

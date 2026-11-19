@@ -338,16 +338,24 @@ function App() {
               )}
               {page === "timeline" && <TimelinePage onNavigate={navigate} />}
               {page === "about" && <AboutPage onNavigate={navigate} />}
-              {page === "deps-cha6aero" && <ChassisAeroPage />}
-              {page === "deps-powtelec" && <PowTelecPage />}
+              {page === "deps-cha6aero" && (
+                <ChassisAeroPage onNavigate={navigate} />
+              )}
+              {page === "deps-powtelec" && (
+                <PowTelecPage onNavigate={navigate} />
+              )}
               {page === "deps-software" && (
                 <SoftwarePage onNavigate={navigate} />
               )}
-              {page === "deps-dynamics" && <DynamicsPage />}
+              {page === "deps-dynamics" && (
+                <DynamicsPage onNavigate={navigate} />
+              )}
               {page === "deps-marketing" && (
                 <MarketingPage onNavigate={navigate} />
               )}
-              {page === "deps-management" && <ManagementPage />}
+              {page === "deps-management" && (
+                <ManagementPage onNavigate={navigate} />
+              )}
               {page === "config-theoretical" && <ConfigPage page={page} />}
               {page === "config-real" && <ConfigPage page={page} />}
               {page === "config-compare" && <ComparePage />}
@@ -368,7 +376,9 @@ function App() {
               {page === "access-requests" && <AccessRequestsPage />}
               {page === "users-roster" && <UsersRosterPage />}
               {page === "whiteboard" && <WhiteboardPage />}
-              {page === "todo" && <TodoPage />}
+              {page === "todo" && (
+                <TodoPage onOpenTask={(id) => navigate(`task/${id}`)} />
+              )}
               {page.startsWith("chat/") && (
                 <ChatPage topic={page.slice(5)} onNavigate={navigate} />
               )}

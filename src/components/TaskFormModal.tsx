@@ -2,6 +2,7 @@ import { useState } from "react";
 import { createPortal } from "react-dom";
 import { addTask, updateTask, type DepartmentTask } from "../lib/tasks";
 import type { Member } from "../lib/members";
+import AssigneePicker from "./AssigneePicker";
 
 type Props = {
   /** Page key the task list belongs to, e.g. "deps-dynamics". */
@@ -166,28 +167,12 @@ export default function TaskFormModal({
             )}
           <div>
             <label className="label pb-1 text-sm">Assignees</label>
-            <select
-              className="select select-bordered select-sm w-full"
-              value={form.assignees[0] ?? ""}
-              onChange={(e) => set("assignees", e.target.value === "" ? [] : [e.target.value])}
-            >
-              <option value="">Unassigned</option>
-              {members.map((member) => (
-                <option key={member.username} value={member.username}>
-                  {member.username}
-                </option>
-              ))}
-              {/* Keep a task's current assignees selectable even when their
-                  membership no longer maps to this page. */}
-              {task &&
-                task.assignees
-                  .filter((name) => !members.some((m) => m.username === name))
-                  .map((name) => (
-                    <option key={name} value={name}>
-                      {name}
-                    </option>
-                  ))}
-            </select>
+            <AssigneePicker
+              members={members}
+              selected={form.assignees}
+              onChange={(next) => set("assignees", next)}
+              disabled={saving}
+            />
           </div>
           {error && (
             <div className="alert alert-error py-2 text-sm">

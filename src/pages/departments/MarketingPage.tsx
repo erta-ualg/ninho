@@ -304,6 +304,7 @@ export default function MarketingPage({ onNavigate }: Props) {
             department="deps-marketing"
             canManage={canManageTasks}
             username={username}
+            onOpenTask={(id) => onNavigate(`task/${id}`)}
           />
         </div>
       </div>

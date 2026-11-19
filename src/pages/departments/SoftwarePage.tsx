@@ -592,6 +592,7 @@ export default function SoftwarePage({
             department={PAGE_KEY}
             canManage={canEdit}
             username={username}
+            onOpenTask={(id) => onNavigate(`task/${id}`)}
           />
 
           <div className="card bg-base-100 border border-base-300 rounded-box">

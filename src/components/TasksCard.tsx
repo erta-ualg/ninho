@@ -6,7 +6,6 @@ import {
   type DepartmentTask,
 } from "../lib/tasks";
 import { getMembers, type Member } from "../lib/members";
-import { DEPARTMENT_TO_PAGE, type Department } from "../lib/auth";
 import { safePhotoUrl } from "../lib/accessRequests";
 import TaskFormModal from "./TaskFormModal";
 
@@ -15,45 +14,62 @@ type Props = {
   /** Whether the signed-in user may add/complete/delete tasks here. */
   canManage: boolean;
   username: string;
+  /** Opens a task's detail page; rows become clickable when provided. */
+  onOpenTask?: (id: string) => void;
 };
 
-/** Avatar + username badge for a task's assignee; degrades to plain text
- *  when the member lookup misses (e.g. username changed mid-flight). */
-function AssigneeBadge({
+/** Avatar stack for a task's assignees (up to 3 circles + overflow count);
+ *  degrades to initial circles when lookups miss. */
+function AssigneeStack({
   task,
   members,
 }: {
   task: DepartmentTask;
   members: Member[];
 }) {
-  const primary = task.assignees[0] ?? "";
-  const member = members.find((m) => m.username === primary);
-  const photo = member ? safePhotoUrl(member.photoURL) : null;
-  if (primary === "") return null;
+  if (task.assignees.length === 0) return null;
+  const shown = task.assignees.slice(0, 3);
+  const overflow = task.assignees.length - shown.length;
   return (
-    <div className="flex shrink-0 items-center gap-1.5" title="Assignee">
-      {photo ? (
-        <img
-          src={photo}
-          alt=""
-          referrerPolicy="no-referrer"
-          loading="lazy"
-          className="size-6 rounded-full object-cover"
-        />
-      ) : member ? (
-        <div className="grid size-6 place-items-center rounded-full bg-primary/15 text-[10px] font-medium">
-          {member.username.slice(0, 1).toUpperCase()}
-        </div>
-      ) : null}
-      <span className="text-[11px] text-base-content/60">
-        {primary}
-        {task.assignees.length > 1 ? ` +${task.assignees.length - 1}` : ""}
-      </span>
+    <div
+      className="flex shrink-0 items-center -space-x-1"
+      title={`Assignees: ${task.assignees.join(", ")}`}
+    >
+      {shown.map((name) => {
+        const member = members.find((m) => m.username === name);
+        const photo = member ? safePhotoUrl(member.photoURL) : null;
+        return photo ? (
+          <img
+            key={name}
+            src={photo}
+            alt={name}
+            referrerPolicy="no-referrer"
+            loading="lazy"
+            className="size-6 rounded-full border border-base-100 object-cover"
+          />
+        ) : (
+          <div
+            key={name}
+            className="grid size-6 place-items-center rounded-full border border-base-100 bg-primary/15 text-[10px] font-medium"
+            title={name}
+          >
+            {name.slice(0, 1).toUpperCase()}
+          </div>
+        );
+      })}
+      {overflow > 0 && (
+        <span className="badge badge-ghost badge-sm">+{overflow}</span>
+      )}
     </div>
   );
 }
 
-export default function TasksCard({ department, canManage, username }: Props) {
+export default function TasksCard({
+  department,
+  canManage,
+  username,
+  onOpenTask,
+}: Props) {
   const [tasks, setTasks] = useState<DepartmentTask[]>([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -78,25 +94,20 @@ export default function TasksCard({ department, canManage, username }: Props) {
     };
   }, [department]);
 
-  // The safe roster mirror (team-readable), scoped to the departments that
-  // map to this page.
+  // The safe roster mirror (team-readable). The FULL team is loaded so the
+  // assignee picker can offer everyone; filtering is client-side.
   useEffect(() => {
     let cancelled = false;
     getMembers()
       .then((all) => {
         if (cancelled) return;
-        setMembers(
-          all.filter(
-            (m) =>
-              DEPARTMENT_TO_PAGE[m.department as Department] === department,
-          ),
-        );
+        setMembers(all);
       })
       .catch(() => undefined);
     return () => {
       cancelled = true;
     };
-  }, [department]);
+  }, []);
 
   const open = tasks.filter((t) => !t.completed).length;
 
@@ -151,9 +162,16 @@ export default function TasksCard({ department, canManage, username }: Props) {
             tasks.map((task) => (
               <div
                 key={task.id}
-                className="flex items-center gap-3 rounded-box border border-base-300 bg-base-200/40 px-3 py-2"
+                className={
+                  "flex items-center gap-3 rounded-box border border-base-300 bg-base-200/40 px-3 py-2" +
+                  (onOpenTask ? " cursor-pointer hover:border-primary/40" : "")
+                }
+                onClick={onOpenTask ? () => onOpenTask(task.id) : undefined}
               >
-                <label className="flex items-center gap-2 cursor-pointer">
+                <label
+                  className="flex items-center gap-2 cursor-pointer"
+                  onClick={(e) => e.stopPropagation()}
+                >
                   <input
                     type="checkbox"
                     className="checkbox checkbox-sm"
@@ -168,7 +186,8 @@ export default function TasksCard({ department, canManage, username }: Props) {
                       "text-sm " +
                       (task.completed
                         ? "text-base-content/40 line-through"
-                        : "")
+                        : "") +
+                      (onOpenTask ? " group-hover:underline" : "")
                     }
                   >
                     {task.title}
@@ -183,11 +202,12 @@ export default function TasksCard({ department, canManage, username }: Props) {
                       : ""}
                   </div>
                 </div>
-                {task.assignees.length > 0 && (
-                  <AssigneeBadge task={task} members={members} />
-                )}
+                <AssigneeStack task={task} members={members} />
                 {canManage && (
-                  <>
+                  <div
+                    className="flex items-center gap-1"
+                    onClick={(e) => e.stopPropagation()}
+                  >
                     <button
                       className="btn btn-ghost btn-xs text-base-content/50"
                       onClick={() => setEditingTask(task)}
@@ -230,7 +250,7 @@ export default function TasksCard({ department, canManage, username }: Props) {
                         <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
                       </svg>
                     </button>
-                  </>
+                  </div>
                 )}
               </div>
             ))

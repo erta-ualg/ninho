@@ -11,7 +11,11 @@ import TasksCard from "../../components/TasksCard";
 
 const PAGE_KEY = "deps-management";
 
-export default function ManagementPage() {
+export default function ManagementPage({
+  onNavigate,
+}: {
+  onNavigate?: (page: string) => void;
+}) {
   const auth = useAuth();
   const canEdit =
     auth.state === "authorized" && canEditManagement(auth.profile.department);
@@ -133,7 +137,12 @@ export default function ManagementPage() {
             </div>
           </div>
 
-          <TasksCard department={PAGE_KEY} canManage={canEdit} username={username} />
+          <TasksCard
+            department={PAGE_KEY}
+            canManage={canEdit}
+            username={username}
+            onOpenTask={onNavigate ? (id) => onNavigate(`task/${id}`) : undefined}
+          />
         </div>
       </div>
     </div>
