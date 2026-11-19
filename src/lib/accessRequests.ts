@@ -4,8 +4,10 @@ import {
   doc,
   getDoc,
   getDocs,
+  query,
   serverTimestamp,
   setDoc,
+  where,
 } from "firebase/firestore";
 import { db } from "./firebase";
 import type { Department } from "./auth";
@@ -99,6 +101,16 @@ export async function approveAccessRequest(
   if (status.approved) {
     throw new Error(
       `A user with email ${email} already exists with department ${status.department ?? "unknown"}. Discard this request.`,
+    );
+  }
+  // Usernames key the members mirror and task attribution; a duplicate
+  // would silently overwrite another member's mirror doc.
+  const nameClash = await getDocs(
+    query(collection(db, "users"), where("username", "==", username.trim())),
+  );
+  if (!nameClash.empty) {
+    throw new Error(
+      `The username ${username.trim()} is already taken by another team member. Choose a different one.`,
     );
   }
   await setDoc(

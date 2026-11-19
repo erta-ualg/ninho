@@ -80,6 +80,10 @@ export default function UsersRosterPage() {
 
   async function handleSyncMembers() {
     if (!canSyncMembers || syncing) return
+    if (users.length === 0) {
+      setSyncMessage('Roster is empty — nothing to sync.')
+      return
+    }
     setSyncing(true)
     setSyncMessage(null)
     try {
@@ -181,7 +185,7 @@ export default function UsersRosterPage() {
           <button
             className="btn btn-outline btn-sm ml-auto self-center"
             onClick={() => void handleSyncMembers()}
-            disabled={syncing}
+            disabled={syncing || loading || error !== null || users.length === 0}
             title="Rewrite the members mirror from this roster (adds missing, prunes stale)"
           >
             {syncing ? 'Syncing…' : 'Sync members'}

@@ -167,6 +167,21 @@ export async function updateUsername(
       typeof oldData?.department === "string" ? oldData.department : "";
     const photoURL =
       typeof oldData?.photoURL === "string" ? oldData.photoURL : "";
+    // Usernames key the members mirror and task attribution; a duplicate
+    // would silently overwrite another member's mirror doc.
+    if (username.trim() !== "" && username.trim() !== oldUsername) {
+      const nameClash = await getDocs(
+        query(
+          collection(db, "users"),
+          where("username", "==", username.trim()),
+        ),
+      );
+      if (nameClash.docs.some((d) => d.id !== docId)) {
+        throw new Error(
+          `The username ${username.trim()} is already taken by another team member. Choose a different one.`,
+        );
+      }
+    }
     await setDoc(doc(db, "users", docId), { username }, { merge: true });
     console.log(`${AUTH_LOG} users/${docId} username updated OK`);
     if (username.trim() !== "" && username.trim() !== oldUsername) {
