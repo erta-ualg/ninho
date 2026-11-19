@@ -26,8 +26,10 @@ function AssigneeBadge({
   task: DepartmentTask;
   members: Member[];
 }) {
-  const member = members.find((m) => m.username === task.assignee);
+  const primary = task.assignees[0] ?? "";
+  const member = members.find((m) => m.username === primary);
   const photo = member ? safePhotoUrl(member.photoURL) : null;
+  if (primary === "") return null;
   return (
     <div className="flex shrink-0 items-center gap-1.5" title="Assignee">
       {photo ? (
@@ -43,7 +45,10 @@ function AssigneeBadge({
           {member.username.slice(0, 1).toUpperCase()}
         </div>
       ) : null}
-      <span className="text-[11px] text-base-content/60">{task.assignee}</span>
+      <span className="text-[11px] text-base-content/60">
+        {primary}
+        {task.assignees.length > 1 ? ` +${task.assignees.length - 1}` : ""}
+      </span>
     </div>
   );
 }
@@ -178,7 +183,9 @@ export default function TasksCard({ department, canManage, username }: Props) {
                       : ""}
                   </div>
                 </div>
-                {task.assignee !== "" && <AssigneeBadge task={task} members={members} />}
+                {task.assignees.length > 0 && (
+                  <AssigneeBadge task={task} members={members} />
+                )}
                 {canManage && (
                   <>
                     <button

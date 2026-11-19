@@ -6,6 +6,7 @@ import {
 } from "firebase/auth";
 import {
   collection,
+  deleteField,
   doc,
   getDoc,
   getDocs,
@@ -198,14 +199,71 @@ export async function updateUsername(
           // is logged but must not fail the username change itself.
           console.warn(`${AUTH_LOG} members/${oldUsername} cleanup:`, err);
         }
-        // Re-point tasks assigned to the old username.
-        const snap = await getDocs(
-          query(collection(db, "tasks"), where("assignee", "==", oldUsername)),
-        );
-        if (!snap.empty) {
+        // Re-point tasks assigned to the old username — both field shapes:
+        // the assignees array (current) and the legacy single assignee.
+        // One update per doc: Firestore batches reject duplicate writes to
+        // the same document.
+        const [arraySnap, legacySnap] = await Promise.all([
+          getDocs(
+            query(
+              collection(db, "tasks"),
+              where("assignees", "array-contains", oldUsername),
+            ),
+          ),
+          getDocs(
+            query(
+              collection(db, "tasks"),
+              where("assignee", "==", oldUsername),
+            ),
+          ),
+        ]);
+        const touched = new Map<
+          string,
+          { ref: any; hasArray: boolean; hasLegacy: boolean; data: any }
+        >();
+        for (const taskDoc of arraySnap.docs) {
+          touched.set(taskDoc.id, {
+            ref: taskDoc.ref,
+            hasArray: true,
+            hasLegacy: false,
+            data: taskDoc.data(),
+          });
+        }
+        for (const taskDoc of legacySnap.docs) {
+          const seen = touched.get(taskDoc.id);
+          if (seen) {
+            seen.hasLegacy = true;
+          } else {
+            touched.set(taskDoc.id, {
+              ref: taskDoc.ref,
+              hasArray: false,
+              hasLegacy: true,
+              data: taskDoc.data(),
+            });
+          }
+        }
+        if (touched.size > 0) {
           const batch = writeBatch(db);
-          for (const taskDoc of snap.docs) {
-            batch.update(taskDoc.ref, { assignee: username.trim() });
+          for (const { ref, hasArray, hasLegacy, data } of touched.values()) {
+            const current: string[] = Array.isArray(data.assignees)
+              ? (data.assignees as unknown[]).filter(
+                  (name): name is string =>
+                    typeof name === "string" && name !== "",
+                )
+              : [];
+            const next: string[] = hasArray
+              ? [
+                  ...new Set(
+                    current.map((name) =>
+                      name === oldUsername ? username.trim() : name,
+                    ),
+                  ),
+                ]
+              : [username.trim()];
+            const payload = hasLegacy
+              ? { assignees: next, assignee: deleteField() }
+              : { assignees: next };
+            batch.update(ref, payload);
           }
           await batch.commit();
         }

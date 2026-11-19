@@ -2,7 +2,9 @@ import {
   addDoc,
   collection,
   deleteDoc,
+  deleteField,
   doc,
+  getDoc,
   getDocs,
   query,
   serverTimestamp,
@@ -21,8 +23,9 @@ export interface DepartmentTask {
   endDate: string;
   completed: boolean;
   createdBy: string;
-  /** Username of the assigned member, or "" when unassigned. */
-  assignee: string;
+  /** Assigned member usernames; empty when unassigned. Legacy docs carry a
+   *  single `assignee` string instead — mapDoc folds it in. */
+  assignees: string[];
   createdAt: Date;
   completedAt: Date | null;
 }
@@ -59,7 +62,13 @@ function mapDoc(d: {
     endDate: typeof data.endDate === "string" ? data.endDate : fallbackEnd,
     completed: Boolean(data.completed),
     createdBy: typeof data.createdBy === "string" ? data.createdBy : "",
-    assignee: typeof data.assignee === "string" ? data.assignee : "",
+    assignees: Array.isArray(data.assignees)
+      ? data.assignees.filter(
+          (name): name is string => typeof name === "string" && name !== "",
+        )
+      : typeof data.assignee === "string" && data.assignee !== ""
+        ? [data.assignee]
+        : [],
     createdAt,
     completedAt: data.completedAt ? toDate(data.completedAt) : null,
   };
@@ -99,13 +108,19 @@ export async function getOpenTasks(): Promise<DepartmentTask[]> {
     .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
 }
 
+/** Fetch one task by id; null when missing or deleted. */
+export async function getTask(id: string): Promise<DepartmentTask | null> {
+  const snap = await getDoc(doc(db, COLLECTION, id));
+  return snap.exists() ? mapDoc(snap) : null;
+}
+
 export async function addTask(
   department: string,
   title: string,
   createdBy: string,
   startDate: string,
   endDate: string,
-  assignee: string,
+  assignees: string[],
 ): Promise<void> {
   await addDoc(collection(db, COLLECTION), {
     department,
@@ -114,7 +129,7 @@ export async function addTask(
     endDate,
     completed: false,
     createdBy,
-    assignee: assignee.trim(),
+    assignees: assignees.map((name) => name.trim()).filter((name) => name !== ""),
     createdAt: serverTimestamp(),
     completedAt: null,
   });
@@ -124,21 +139,27 @@ export async function deleteTask(id: string): Promise<void> {
   await deleteDoc(doc(db, COLLECTION, id));
 }
 
-/** Edit a task's title, dates, and assignee. Uses updateDoc so a
+/** Edit a task's title, dates, and assignees. Uses updateDoc so a
  *  concurrently deleted task fails loudly instead of being resurrected as
- *  a partial doc. Never touches createdBy/createdAt/completed fields. */
+ *  a partial doc. Never touches createdBy/createdAt/completed fields.
+ *  Writes the assignees array and removes the legacy single assignee field
+ *  so legacy docs converge on edit. */
 export async function updateTask(
   id: string,
   title: string,
   startDate: string,
   endDate: string,
-  assignee: string,
+  assignees: string[],
 ): Promise<void> {
+  const names = [...new Set(assignees.map((name) => name.trim()))].filter(
+    (name) => name !== "",
+  );
   await updateDoc(doc(db, COLLECTION, id), {
     title: title.trim(),
     startDate,
     endDate,
-    assignee: assignee.trim(),
+    assignees: names,
+    assignee: deleteField(),
   });
 }
 

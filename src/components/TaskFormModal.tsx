@@ -48,27 +48,27 @@ export default function TaskFormModal({
   onClose,
   onSaved,
 }: Props) {
-  const [form, setForm] = useState<FormState & { assignee: string }>(
+  const [form, setForm] = useState<FormState & { assignees: string[] }>(
     task
       ? {
           title: task.title,
           startDate: task.startDate,
           endDate: task.endDate,
-          assignee: task.assignee,
+          assignees: task.assignees,
         }
       : {
           title: "",
           startDate: todayKey(),
           endDate: tomorrowKey(),
-          assignee: "",
+          assignees: [],
         },
   );
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  function set<K extends keyof (FormState & { assignee: string })>(
+  function set<K extends keyof (FormState & { assignees: string[] })>(
     key: K,
-    value: (FormState & { assignee: string })[K],
+    value: (FormState & { assignees: string[] })[K],
   ) {
     setForm((prev) => ({ ...prev, [key]: value }));
   }
@@ -91,7 +91,7 @@ export default function TaskFormModal({
           form.title,
           form.startDate,
           form.endDate,
-          form.assignee,
+          form.assignees,
         );
       } else {
         await addTask(
@@ -100,7 +100,7 @@ export default function TaskFormModal({
           username,
           form.startDate,
           form.endDate,
-          form.assignee,
+          form.assignees,
         );
       }
       onSaved();
@@ -165,11 +165,11 @@ export default function TaskFormModal({
               </p>
             )}
           <div>
-            <label className="label pb-1 text-sm">Assignee</label>
+            <label className="label pb-1 text-sm">Assignees</label>
             <select
               className="select select-bordered select-sm w-full"
-              value={form.assignee}
-              onChange={(e) => set("assignee", e.target.value)}
+              value={form.assignees[0] ?? ""}
+              onChange={(e) => set("assignees", e.target.value === "" ? [] : [e.target.value])}
             >
               <option value="">Unassigned</option>
               {members.map((member) => (
@@ -177,13 +177,16 @@ export default function TaskFormModal({
                   {member.username}
                 </option>
               ))}
-              {/* Keep a task's current assignee selectable even when their
+              {/* Keep a task's current assignees selectable even when their
                   membership no longer maps to this page. */}
               {task &&
-                task.assignee !== "" &&
-                !members.some((m) => m.username === task.assignee) && (
-                  <option value={task.assignee}>{task.assignee}</option>
-                )}
+                task.assignees
+                  .filter((name) => !members.some((m) => m.username === name))
+                  .map((name) => (
+                    <option key={name} value={name}>
+                      {name}
+                    </option>
+                  ))}
             </select>
           </div>
           {error && (
