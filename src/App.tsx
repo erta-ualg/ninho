@@ -31,6 +31,7 @@ import AccessRequestsPage from "./pages/access-requests/AccessRequestsPage";
 import UsersRosterPage from "./pages/team/UsersRosterPage";
 import WhiteboardPage from "./pages/team/WhiteboardPage";
 import TodoPage from "./pages/tasks/TodoPage";
+import TaskDetailPage from "./pages/tasks/TaskDetailPage";
 import ChatPage from "./pages/chat/ChatPage";
 import Sidebar from "./components/Sidebar";
 
@@ -76,6 +77,13 @@ function pageToCrumbs(page: string): { label: string; navigate?: string }[] {
       { label: "Home", navigate: "home" },
       { label: "Test Runs", navigate: "test-runs" },
       { label: "Run" },
+    ];
+  }
+  if (page.startsWith("task/")) {
+    return [
+      { label: "Home", navigate: "home" },
+      { label: "TODO", navigate: "todo" },
+      { label: "Task" },
     ];
   }
   switch (page) {
@@ -279,6 +287,7 @@ function hashToPage(hash: string): string {
   if (isValidPage(raw)) return raw;
   if (raw.startsWith("run/")) return raw;
   if (raw.startsWith("chat/")) return raw;
+  if (raw.startsWith("task/")) return raw;
   return "home";
 }
 
@@ -335,6 +344,9 @@ function App() {
               {page === "test-runs" && <TestRunsPage onNavigate={navigate} />}
               {page.startsWith("run/") && (
                 <RunDetailPage runId={page.slice(4)} onNavigate={navigate} />
+              )}
+              {page.startsWith("task/") && (
+                <TaskDetailPage taskId={page.slice(5)} onNavigate={navigate} />
               )}
               {page === "timeline" && <TimelinePage onNavigate={navigate} />}
               {page === "about" && <AboutPage onNavigate={navigate} />}
