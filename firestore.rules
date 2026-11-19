@@ -228,6 +228,15 @@ service cloud.firestore {
     }
 
     // ---------------------------------------------------------------
+    // MEMBERS (safe roster mirror for assignment pickers — no emails;
+    // readable by every team member, writable by admin departments)
+    // ---------------------------------------------------------------
+    match /members/{username} {
+      allow read: if isTeamMember();
+      allow write: if isSignedIn() && isAdminDept(userDepartment());
+    }
+
+    // ---------------------------------------------------------------
     // SCRATCHPADS (team members only — roster-gated reads and writes)
     // ---------------------------------------------------------------
     match /scratchpads/{page} {
