@@ -294,6 +294,28 @@ function hasAllAccess(department: Department): boolean {
   return department === "software" || department === "teamleader";
 }
 
+/** Whether a department may manage the tasks shown on a department page —
+ *  exactly the gates the department cards use, shared with the task detail
+ *  page so the affordances never diverge. */
+export function canManageTasksOnPage(
+  department: Department,
+  pageKey: string,
+): boolean {
+  if (pageKey === "deps-management") {
+    // Management's card: Management, Software, Team Leader (TDs excluded —
+    // matches canEditManagement).
+    return department === "management" || hasAllAccess(department);
+  }
+  if (pageKey === "deps-marketing") {
+    // Marketing's card: Marketing, Software, Team Leader (TDs excluded —
+    // matches deptEditsMarketing minus management).
+    return department === "marketing" || hasAllAccess(department);
+  }
+  // Department pages: own department or admin (Software, Team Leader,
+  // Technical Directors).
+  return isAdmin(department) || DEPARTMENT_TO_PAGE[department] === pageKey;
+}
+
 /**
  * Whether a department may write a given system code.
  * Admin departments (see isAdmin) may write everything;

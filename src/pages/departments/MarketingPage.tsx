@@ -6,7 +6,7 @@ import { getMediaAssets, type MediaAsset } from "../../lib/mediaAssets";
 import { getOutreach, type OutreachItem } from "../../lib/outreach";
 import { getSponsors, type Sponsor } from "../../lib/sponsors";
 import { getScratchpad, saveScratchpad } from "../../lib/scratchpad";
-import { DEPARTMENT_TO_PAGE } from "../../lib/auth";
+import { canManageTasksOnPage } from "../../lib/auth";
 import { useAuth } from "../../lib/authContext";
 import TasksCard from "../../components/TasksCard";
 
@@ -58,9 +58,7 @@ export default function MarketingPage({ onNavigate }: Props) {
       : { department: "", username: "" };
   const canManageTasks =
     department !== null &&
-    (department === "software" ||
-      department === "teamleader" ||
-      DEPARTMENT_TO_PAGE[department] === "deps-marketing");
+    canManageTasksOnPage(department, "deps-marketing");
 
   const [outreach, setOutreach] = useState<OutreachItem[]>([]);
   const [content, setContent] = useState<ContentItem[]>([]);

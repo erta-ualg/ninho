@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { getParts, type Part } from "../../lib/parts";
 import { getSystemStatuses, type SystemStatus } from "../../lib/systemStatus";
 import { getScratchpad, saveScratchpad } from "../../lib/scratchpad";
-import { canWriteSystem, DEPARTMENT_TO_PAGE, isAdmin } from "../../lib/auth";
+import { canWriteSystem, DEPARTMENT_TO_PAGE, isAdmin, canManageTasksOnPage } from "../../lib/auth";
 import { useAuth } from "../../lib/authContext";
 import SystemCompletionCard from "../../components/SystemCompletionCard";
 import SystemListManager from "../../components/SystemListManager";
@@ -48,9 +48,7 @@ export default function DepartmentPage({
   // A user manages tasks on this page if it's their own department, or they
   // have admin access (Software, Team Leader, Technical Directors).
   const canManageTasks =
-    myDepartment !== null &&
-    (isAdmin(myDepartment) ||
-      DEPARTMENT_TO_PAGE[myDepartment] === pageKey);
+    myDepartment !== null && canManageTasksOnPage(myDepartment, pageKey);
   // Technical Directors and up manage the systems list on any department
   // page (role gate, matching the rules' isAdminDept — not page ownership).
   const canManageSystems = myDepartment !== null && isAdmin(myDepartment);

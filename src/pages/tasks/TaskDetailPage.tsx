@@ -1,11 +1,7 @@
 import { useEffect, useState } from "react";
 import { getMembers, type Member } from "../../lib/members";
+import { canManageTasksOnPage } from "../../lib/auth";
 import { getTask, deleteTask, setTaskCompleted, type DepartmentTask } from "../../lib/tasks";
-import {
-  DEPARTMENT_TO_PAGE,
-  isAdmin,
-  type Department,
-} from "../../lib/auth";
 import { useAuth } from "../../lib/authContext";
 import { DEPARTMENT_LABELS } from "../../lib/departments";
 import { safePhotoUrl } from "../../lib/accessRequests";
@@ -86,8 +82,7 @@ export default function TaskDetailPage({ taskId, onNavigate }: Props) {
   const canManage =
     task !== null &&
     myDepartment !== null &&
-    (isAdmin(myDepartment) ||
-      DEPARTMENT_TO_PAGE[myDepartment as Department] === task.department);
+    canManageTasksOnPage(myDepartment, task.department);
 
   return (
     <div className="max-w-3xl space-y-6">
