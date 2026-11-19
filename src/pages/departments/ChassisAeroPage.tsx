@@ -1,7 +1,11 @@
 import DepartmentPage from './DepartmentPage'
 import { DEPARTMENT_SYSTEM_CODES } from '../../lib/departments'
 
-export default function ChassisAeroPage() {
+export default function ChassisAeroPage({
+  onNavigate,
+}: {
+  onNavigate: (page: string) => void
+}) {
   return (
     <DepartmentPage
       title="Chassis / Aero"
@@ -14,6 +18,7 @@ export default function ChassisAeroPage() {
         { label: 'Recent commits', value: '9' },
       ]}
       highlights={['Geometry updates', 'CAD reviews', 'Aero package changes']}
+      onNavigate={onNavigate}
     />
   )
 }

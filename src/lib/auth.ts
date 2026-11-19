@@ -4,9 +4,21 @@ import {
   signOut as fbSignOut,
   type User,
 } from "firebase/auth";
-import { doc, getDoc, serverTimestamp, setDoc } from "firebase/firestore";
+import {
+  collection,
+  deleteField,
+  doc,
+  getDoc,
+  getDocs,
+  query,
+  serverTimestamp,
+  setDoc,
+  where,
+  writeBatch,
+} from "firebase/firestore";
 import { auth, db } from "./firebase";
 import { DEPARTMENT_SYSTEM_CODES } from "./departments";
+import { deleteMember, upsertMember } from "./members";
 
 /** Canonical department keys stored in the `users` collection. */
 export type Department =
@@ -134,7 +146,9 @@ export async function signOut(): Promise<void> {
   }
 }
 
-/** Update the signed-in user's username in their users/{docId} document. */
+/** Update the signed-in user's username in their users/{docId} document.
+ *  Also migrates the members mirror and re-points tasks assigned to the
+ *  old username (task updates only enforce createdBy immutability). */
 export async function updateUsername(
   docId: string,
   username: string,
@@ -144,8 +158,117 @@ export async function updateUsername(
     `${AUTH_LOG} updateUsername(docId=${docId}, username=${username})`,
   );
   try {
+    const before = await getDoc(doc(db, "users", docId));
+    const oldData = before.data() as
+      | { username?: unknown; department?: unknown; photoURL?: unknown }
+      | undefined;
+    const oldUsername =
+      typeof oldData?.username === "string" ? oldData.username : "";
+    const department =
+      typeof oldData?.department === "string" ? oldData.department : "";
+    const photoURL =
+      typeof oldData?.photoURL === "string" ? oldData.photoURL : "";
+    // Usernames key the members mirror and task attribution; a duplicate
+    // would silently overwrite another member's mirror doc.
+    if (username.trim() !== "" && username.trim() !== oldUsername) {
+      const nameClash = await getDocs(
+        query(
+          collection(db, "users"),
+          where("username", "==", username.trim()),
+        ),
+      );
+      if (nameClash.docs.some((d) => d.id !== docId)) {
+        throw new Error(
+          `The username ${username.trim()} is already taken by another team member. Choose a different one.`,
+        );
+      }
+    }
     await setDoc(doc(db, "users", docId), { username }, { merge: true });
     console.log(`${AUTH_LOG} users/${docId} username updated OK`);
+    if (username.trim() !== "" && username.trim() !== oldUsername) {
+      await upsertMember({
+        username: username.trim(),
+        department,
+        photoURL,
+      });
+      if (oldUsername !== "") {
+        try {
+          await deleteMember(oldUsername);
+        } catch (err) {
+          // A missing old member doc is fine (mirror drift); anything else
+          // is logged but must not fail the username change itself.
+          console.warn(`${AUTH_LOG} members/${oldUsername} cleanup:`, err);
+        }
+        // Re-point tasks assigned to the old username — both field shapes:
+        // the assignees array (current) and the legacy single assignee.
+        // One update per doc: Firestore batches reject duplicate writes to
+        // the same document.
+        const [arraySnap, legacySnap] = await Promise.all([
+          getDocs(
+            query(
+              collection(db, "tasks"),
+              where("assignees", "array-contains", oldUsername),
+            ),
+          ),
+          getDocs(
+            query(
+              collection(db, "tasks"),
+              where("assignee", "==", oldUsername),
+            ),
+          ),
+        ]);
+        const touched = new Map<
+          string,
+          { ref: any; hasArray: boolean; hasLegacy: boolean; data: any }
+        >();
+        for (const taskDoc of arraySnap.docs) {
+          touched.set(taskDoc.id, {
+            ref: taskDoc.ref,
+            hasArray: true,
+            hasLegacy: false,
+            data: taskDoc.data(),
+          });
+        }
+        for (const taskDoc of legacySnap.docs) {
+          const seen = touched.get(taskDoc.id);
+          if (seen) {
+            seen.hasLegacy = true;
+          } else {
+            touched.set(taskDoc.id, {
+              ref: taskDoc.ref,
+              hasArray: false,
+              hasLegacy: true,
+              data: taskDoc.data(),
+            });
+          }
+        }
+        if (touched.size > 0) {
+          const batch = writeBatch(db);
+          for (const { ref, hasArray, hasLegacy, data } of touched.values()) {
+            const current: string[] = Array.isArray(data.assignees)
+              ? (data.assignees as unknown[]).filter(
+                  (name): name is string =>
+                    typeof name === "string" && name !== "",
+                )
+              : [];
+            const next: string[] = hasArray
+              ? [
+                  ...new Set(
+                    current.map((name) =>
+                      name === oldUsername ? username.trim() : name,
+                    ),
+                  ),
+                ]
+              : [username.trim()];
+            const payload = hasLegacy
+              ? { assignees: next, assignee: deleteField() }
+              : { assignees: next };
+            batch.update(ref, payload);
+          }
+          await batch.commit();
+        }
+      }
+    }
   } catch (err) {
     console.error(`${AUTH_LOG} updateUsername() FAILED:`, err);
     throw err;
@@ -169,6 +292,28 @@ export function isAdmin(department: Department): boolean {
 /** Full admin: everything isAdmin covers plus Marketing and Management tools. */
 function hasAllAccess(department: Department): boolean {
   return department === "software" || department === "teamleader";
+}
+
+/** Whether a department may manage the tasks shown on a department page —
+ *  exactly the gates the department cards use, shared with the task detail
+ *  page so the affordances never diverge. */
+export function canManageTasksOnPage(
+  department: Department,
+  pageKey: string,
+): boolean {
+  if (pageKey === "deps-management") {
+    // Management's card: Management, Software, Team Leader (TDs excluded —
+    // matches canEditManagement).
+    return department === "management" || hasAllAccess(department);
+  }
+  if (pageKey === "deps-marketing") {
+    // Marketing's card: Marketing, Software, Team Leader (TDs excluded —
+    // matches deptEditsMarketing minus management).
+    return department === "marketing" || hasAllAccess(department);
+  }
+  // Department pages: own department or admin (Software, Team Leader,
+  // Technical Directors).
+  return isAdmin(department) || DEPARTMENT_TO_PAGE[department] === pageKey;
 }
 
 /**

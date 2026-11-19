@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { getScratchpad, saveScratchpad } from "../../lib/scratchpad";
 import { getSponsors, type Sponsor } from "../../lib/sponsors";
 import { getParts, type Part } from "../../lib/parts";
-import { canEditManagement } from "../../lib/auth";
+import { canEditManagement, canManageTasksOnPage } from "../../lib/auth";
 import { useAuth } from "../../lib/authContext";
 import FinanceCard from "../../components/FinanceCard";
 import MilestonesCard from "../../components/MilestonesCard";
@@ -11,10 +11,17 @@ import TasksCard from "../../components/TasksCard";
 
 const PAGE_KEY = "deps-management";
 
-export default function ManagementPage() {
+export default function ManagementPage({
+  onNavigate,
+}: {
+  onNavigate?: (page: string) => void;
+}) {
   const auth = useAuth();
   const canEdit =
     auth.state === "authorized" && canEditManagement(auth.profile.department);
+  const canManageTasks =
+    auth.state === "authorized" &&
+    canManageTasksOnPage(auth.profile.department, PAGE_KEY);
   const username = auth.state === "authorized" ? auth.profile.username : "";
 
   const [scratchpad, setScratchpad] = useState("");
@@ -133,7 +140,12 @@ export default function ManagementPage() {
             </div>
           </div>
 
-          <TasksCard department={PAGE_KEY} canManage={canEdit} username={username} />
+          <TasksCard
+            department={PAGE_KEY}
+            canManage={canManageTasks}
+            username={username}
+            onOpenTask={onNavigate ? (id) => onNavigate(`task/${id}`) : undefined}
+          />
         </div>
       </div>
     </div>

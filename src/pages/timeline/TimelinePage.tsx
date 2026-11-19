@@ -329,7 +329,7 @@ export default function TimelinePage({
         <Gantt
           events={events}
           resources={resources}
-          defaultScale="month"
+          defaultScale="year"
           treePanel={{ width: 240 }}
           className="h-[560px] w-full"
         >

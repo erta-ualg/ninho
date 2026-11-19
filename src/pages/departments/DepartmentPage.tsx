@@ -2,9 +2,10 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { getParts, type Part } from "../../lib/parts";
 import { getSystemStatuses, type SystemStatus } from "../../lib/systemStatus";
 import { getScratchpad, saveScratchpad } from "../../lib/scratchpad";
-import { canWriteSystem, DEPARTMENT_TO_PAGE, isAdmin } from "../../lib/auth";
+import { canWriteSystem, DEPARTMENT_TO_PAGE, isAdmin, canManageTasksOnPage } from "../../lib/auth";
 import { useAuth } from "../../lib/authContext";
 import SystemCompletionCard from "../../components/SystemCompletionCard";
+import SystemListManager from "../../components/SystemListManager";
 import TasksCard from "../../components/TasksCard";
 import { CommentCell } from "../../components/CommentCell";
 import { getSystems, type SystemDefinition } from "../../lib/systems";
@@ -20,6 +21,8 @@ type DepartmentPageProps = {
   pageKey: string;
   /** System codes this department owns; renders the completion report widget when set. */
   systemCodes?: string[];
+  /** Navigate helper, used to open a task's detail page. */
+  onNavigate?: (page: string) => void;
 };
 
 export default function DepartmentPage({
@@ -29,6 +32,7 @@ export default function DepartmentPage({
   highlights,
   pageKey,
   systemCodes,
+  onNavigate,
 }: DepartmentPageProps) {
   const auth = useAuth();
   const myDepartment =
@@ -44,9 +48,10 @@ export default function DepartmentPage({
   // A user manages tasks on this page if it's their own department, or they
   // have admin access (Software, Team Leader, Technical Directors).
   const canManageTasks =
-    myDepartment !== null &&
-    (isAdmin(myDepartment) ||
-      DEPARTMENT_TO_PAGE[myDepartment] === pageKey);
+    myDepartment !== null && canManageTasksOnPage(myDepartment, pageKey);
+  // Technical Directors and up manage the systems list on any department
+  // page (role gate, matching the rules' isAdminDept — not page ownership).
+  const canManageSystems = myDepartment !== null && isAdmin(myDepartment);
   const username = auth.state === "authorized" ? auth.profile.username : "";
   const [scratchpad, setScratchpad] = useState("");
   const [scratchpadLoaded, setScratchpadLoaded] = useState(false);
@@ -125,8 +130,9 @@ export default function DepartmentPage({
     };
   }, [systemCodes, pageKey]);
 
-  // The curated plan for this department (Gantt-derived, stored in Firestore).
-  // Planned dates travel with each system so the reporter cannot drift them.
+  // The systems list for this department (maintained in-app by Technical
+  // Directors and up). Planned dates travel with each system so the
+  // reporter cannot drift them.
   const systems = useMemo(
     () =>
       systemDefs.map((def) => ({
@@ -137,6 +143,15 @@ export default function DepartmentPage({
       })),
     [systemDefs],
   );
+
+  async function reloadSystems() {
+    try {
+      setSystemDefs(await getSystems(pageKey));
+      setError(null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    }
+  }
 
   // Department-scoped live data (when the dept owns systems).
   const hasOwnedSystems = Boolean(systemCodes && systemCodes.length > 0);
@@ -289,6 +304,13 @@ export default function DepartmentPage({
                 </div>
               ) : !error ? (
                 <>
+                  {canManageSystems && (
+                    <SystemListManager
+                      department={pageKey}
+                      systems={systemDefs}
+                      onChanged={() => void reloadSystems()}
+                    />
+                  )}
                   <SystemCompletionCard
                     systems={systems}
                     statuses={statuses}
@@ -393,6 +415,9 @@ export default function DepartmentPage({
             department={pageKey}
             canManage={canManageTasks}
             username={username}
+            onOpenTask={
+              onNavigate ? (id) => onNavigate(`task/${id}`) : undefined
+            }
           />
 
           <div className="card bg-base-100 border border-base-300 rounded-box">

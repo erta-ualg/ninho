@@ -2,7 +2,11 @@ import { useEffect, useMemo, useState } from "react";
 import { getOpenTasks, type DepartmentTask } from "../../lib/tasks";
 import { DEPARTMENT_LABELS } from "../../lib/departments";
 
-export default function TodoPage() {
+export default function TodoPage({
+  onOpenTask,
+}: {
+  onOpenTask?: (id: string) => void;
+}) {
   const [tasks, setTasks] = useState<DepartmentTask[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -85,7 +89,11 @@ export default function TodoPage() {
                 {group.tasks.map((task) => (
                   <div
                     key={task.id}
-                    className="flex items-center gap-3 rounded-box border border-base-300 bg-base-200/40 px-3 py-2"
+                    className={
+                      "flex items-center gap-3 rounded-box border border-base-300 bg-base-200/40 px-3 py-2" +
+                      (onOpenTask ? " cursor-pointer hover:border-primary/40" : "")
+                    }
+                    onClick={onOpenTask ? () => onOpenTask(task.id) : undefined}
                   >
                     <div className="min-w-0 flex-1">
                       <div className="text-sm">{task.title}</div>

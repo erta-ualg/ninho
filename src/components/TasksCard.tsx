@@ -1,30 +1,81 @@
 import { useEffect, useState } from "react";
 import {
-  addTask,
   deleteTask,
   getTasks,
   setTaskCompleted,
   type DepartmentTask,
 } from "../lib/tasks";
+import { getMembers, type Member } from "../lib/members";
+import { safePhotoUrl } from "../lib/accessRequests";
+import TaskFormModal from "./TaskFormModal";
 
 type Props = {
   department: string;
   /** Whether the signed-in user may add/complete/delete tasks here. */
   canManage: boolean;
   username: string;
+  /** Opens a task's detail page; rows become clickable when provided. */
+  onOpenTask?: (id: string) => void;
 };
 
-export default function TasksCard({ department, canManage, username }: Props) {
+/** Avatar stack for a task's assignees (up to 3 circles + overflow count);
+ *  degrades to initial circles when lookups miss. */
+function AssigneeStack({
+  task,
+  members,
+}: {
+  task: DepartmentTask;
+  members: Member[];
+}) {
+  if (task.assignees.length === 0) return null;
+  const shown = task.assignees.slice(0, 3);
+  const overflow = task.assignees.length - shown.length;
+  return (
+    <div
+      className="flex shrink-0 items-center -space-x-1"
+      title={`Assignees: ${task.assignees.join(", ")}`}
+    >
+      {shown.map((name) => {
+        const member = members.find((m) => m.username === name);
+        const photo = member ? safePhotoUrl(member.photoURL) : null;
+        return photo ? (
+          <img
+            key={name}
+            src={photo}
+            alt={name}
+            referrerPolicy="no-referrer"
+            loading="lazy"
+            className="size-6 rounded-full border border-base-100 object-cover"
+          />
+        ) : (
+          <div
+            key={name}
+            className="grid size-6 place-items-center rounded-full border border-base-100 bg-primary/15 text-[10px] font-medium"
+            title={name}
+          >
+            {name.slice(0, 1).toUpperCase()}
+          </div>
+        );
+      })}
+      {overflow > 0 && (
+        <span className="badge badge-ghost badge-sm">+{overflow}</span>
+      )}
+    </div>
+  );
+}
+
+export default function TasksCard({
+  department,
+  canManage,
+  username,
+  onOpenTask,
+}: Props) {
   const [tasks, setTasks] = useState<DepartmentTask[]>([]);
   const [loading, setLoading] = useState(true);
-  const [draft, setDraft] = useState("");
-  const [startDate, setStartDate] = useState(() =>
-    new Date().toISOString().slice(0, 10),
-  );
-  const [endDate, setEndDate] = useState(() =>
-    new Date(Date.now() + 86_400_000).toISOString().slice(0, 10),
-  );
   const [busy, setBusy] = useState(false);
+  const [adding, setAdding] = useState(false);
+  const [editingTask, setEditingTask] = useState<DepartmentTask | null>(null);
+  const [members, setMembers] = useState<Member[]>([]);
 
   async function reload() {
     setTasks(await getTasks(department));
@@ -43,19 +94,22 @@ export default function TasksCard({ department, canManage, username }: Props) {
     };
   }, [department]);
 
-  const open = tasks.filter((t) => !t.completed).length;
+  // The safe roster mirror (team-readable). The FULL team is loaded so the
+  // assignee picker can offer everyone; filtering is client-side.
+  useEffect(() => {
+    let cancelled = false;
+    getMembers()
+      .then((all) => {
+        if (cancelled) return;
+        setMembers(all);
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
-  async function handleAdd() {
-    if (!canManage || draft.trim() === "" || busy) return;
-    setBusy(true);
-    try {
-      await addTask(department, draft.trim(), username, startDate, endDate);
-      setDraft("");
-      await reload();
-    } finally {
-      setBusy(false);
-    }
-  }
+  const open = tasks.filter((t) => !t.completed).length;
 
   async function handleToggle(task: DepartmentTask) {
     if (!canManage || busy) return;
@@ -84,54 +138,20 @@ export default function TasksCard({ department, canManage, username }: Props) {
       <div className="card-body">
         <div className="flex items-center justify-between gap-3 flex-wrap">
           <h2 className="card-title text-lg">Tasks</h2>
-          <span className="badge badge-ghost">
-            {loading ? "—" : `${open} open`}
-          </span>
-        </div>
-
-        {canManage && (
-          <div className="mt-2 space-y-2">
-            <input
-              type="text"
-              value={draft}
-              onChange={(e) => setDraft(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") handleAdd();
-              }}
-              placeholder="Add a task…"
-              className="input input-bordered input-sm w-full"
-            />
-            <div className="grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
-              <input
-                type="date"
-                className="input input-bordered input-sm"
-                value={startDate}
-                onChange={(e) => setStartDate(e.target.value)}
-                aria-label="Task start date"
-              />
-              <input
-                type="date"
-                className="input input-bordered input-sm"
-                value={endDate}
-                onChange={(e) => setEndDate(e.target.value)}
-                aria-label="Task end date"
-              />
+          <div className="flex items-center gap-2">
+            <span className="badge badge-ghost">
+              {loading ? "—" : `${open} open`}
+            </span>
+            {canManage && (
               <button
                 className="btn btn-primary btn-sm"
-                onClick={handleAdd}
-                disabled={
-                  draft.trim() === "" ||
-                  !startDate ||
-                  !endDate ||
-                  endDate < startDate ||
-                  busy
-                }
+                onClick={() => setAdding(true)}
               >
-                Add
+                Add task
               </button>
-            </div>
+            )}
           </div>
-        )}
+        </div>
 
         <div className="mt-2 space-y-2">
           {loading ? (
@@ -142,14 +162,21 @@ export default function TasksCard({ department, canManage, username }: Props) {
             tasks.map((task) => (
               <div
                 key={task.id}
-                className="flex items-center gap-3 rounded-box border border-base-300 bg-base-200/40 px-3 py-2"
+                className={
+                  "flex items-center gap-3 rounded-box border border-base-300 bg-base-200/40 px-3 py-2" +
+                  (onOpenTask ? " cursor-pointer hover:border-primary/40" : "")
+                }
+                onClick={onOpenTask ? () => onOpenTask(task.id) : undefined}
               >
-                <label className="flex items-center gap-2 cursor-pointer">
+                <label
+                  className="flex items-center gap-2 cursor-pointer"
+                  onClick={(e) => e.stopPropagation()}
+                >
                   <input
                     type="checkbox"
                     className="checkbox checkbox-sm"
                     checked={task.completed}
-                    disabled={!canManage}
+                    disabled={!canManage || busy}
                     onChange={() => handleToggle(task)}
                   />
                 </label>
@@ -159,7 +186,8 @@ export default function TasksCard({ department, canManage, username }: Props) {
                       "text-sm " +
                       (task.completed
                         ? "text-base-content/40 line-through"
-                        : "")
+                        : "") +
+                      (onOpenTask ? " group-hover:underline" : "")
                     }
                   >
                     {task.title}
@@ -174,34 +202,78 @@ export default function TasksCard({ department, canManage, username }: Props) {
                       : ""}
                   </div>
                 </div>
+                <AssigneeStack task={task} members={members} />
                 {canManage && (
-                  <button
-                    className="btn btn-ghost btn-xs text-base-content/50"
-                    onClick={() => handleDelete(task.id)}
-                    title="Delete task"
+                  <div
+                    className="flex items-center gap-1"
+                    onClick={(e) => e.stopPropagation()}
                   >
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      width="14"
-                      height="14"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
+                    <button
+                      className="btn btn-ghost btn-xs text-base-content/50"
+                      onClick={() => setEditingTask(task)}
+                      title="Edit task"
+                      disabled={busy}
                     >
-                      <path d="M3 6h18" />
-                      <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
-                      <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-                    </svg>
-                  </button>
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="14"
+                        height="14"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
+                      </svg>
+                    </button>
+                    <button
+                      className="btn btn-ghost btn-xs text-base-content/50"
+                      onClick={() => handleDelete(task.id)}
+                      title="Delete task"
+                      disabled={busy}
+                    >
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="14"
+                        height="14"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <path d="M3 6h18" />
+                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
+                        <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                      </svg>
+                    </button>
+                  </div>
                 )}
               </div>
             ))
           )}
         </div>
       </div>
+      {(adding || editingTask) && (
+        <TaskFormModal
+          department={department}
+          username={username}
+          task={editingTask}
+          members={members}
+          onClose={() => {
+            setAdding(false);
+            setEditingTask(null);
+          }}
+          onSaved={() => {
+            setAdding(false);
+            setEditingTask(null);
+            void reload();
+          }}
+        />
+      )}
     </div>
   );
 }

@@ -1,7 +1,11 @@
 import DepartmentPage from './DepartmentPage'
 import { DEPARTMENT_SYSTEM_CODES } from '../../lib/departments'
 
-export default function PowTelecPage() {
+export default function PowTelecPage({
+  onNavigate,
+}: {
+  onNavigate: (page: string) => void
+}) {
   return (
     <DepartmentPage
       title="Powertrain / Electronics"
@@ -14,6 +18,7 @@ export default function PowTelecPage() {
         { label: 'Recent commits', value: '6' },
       ]}
       highlights={['HV system', 'Firmware changes', 'Harness reviews']}
+      onNavigate={onNavigate}
     />
   )
 }

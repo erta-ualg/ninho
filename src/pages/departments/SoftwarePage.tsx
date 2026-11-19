@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { getScratchpad, saveScratchpad } from "../../lib/scratchpad";
-import { canWriteSoftware } from "../../lib/auth";
+import { canWriteSoftware, isAdmin } from "../../lib/auth";
 import { useAuth } from "../../lib/authContext";
 import { getSystems, type SystemDefinition } from "../../lib/systems";
 import { getSystemStatuses, type SystemStatus } from "../../lib/systemStatus";
 import SystemCompletionCard from "../../components/SystemCompletionCard";
+import SystemListManager from "../../components/SystemListManager";
 import TasksCard from "../../components/TasksCard";
 import RepoFormModal from "../../components/RepoFormModal";
 import { getTestRuns, type TestRun } from "../../lib/testRuns";
@@ -35,6 +36,10 @@ export default function SoftwarePage({
   const auth = useAuth();
   const canEdit =
     auth.state === "authorized" && canWriteSoftware(auth.profile.department);
+  // Technical Directors and up manage the systems list on this page (role
+  // gate, matching the rules' isAdminDept — not page ownership).
+  const canManageSystems =
+    auth.state === "authorized" && isAdmin(auth.profile.department);
   const username = auth.state === "authorized" ? auth.profile.username : "";
   const [scratchpad, setScratchpad] = useState("");
   const [scratchpadLoaded, setScratchpadLoaded] = useState(false);
@@ -219,6 +224,15 @@ export default function SoftwarePage({
     }
   }
 
+  async function reloadSystems() {
+    try {
+      setSystems(await getSystems(PAGE_KEY));
+      setReportError(null);
+    } catch (err) {
+      setReportError(err instanceof Error ? err.message : String(err));
+    }
+  }
+
   async function removeRepo(repo: Repo) {
     if (!window.confirm(`Delete ${repo.name}?`)) return;
     try {
@@ -299,19 +313,28 @@ export default function SoftwarePage({
               </div>
             </div>
           ) : (
-            <SystemCompletionCard
-              systems={systems.map((system) => ({
-                code: system.code,
-                label: system.label,
-                plannedStart: system.startDate || undefined,
-                plannedEnd: system.endDate || undefined,
-              }))}
-              statuses={statuses}
-              readOnly={!canEdit}
-              onSaved={(code, next) =>
-                setStatuses((prev) => new Map(prev).set(code, next))
-              }
-            />
+            <>
+              {canManageSystems && (
+                <SystemListManager
+                  department={PAGE_KEY}
+                  systems={systems}
+                  onChanged={() => void reloadSystems()}
+                />
+              )}
+              <SystemCompletionCard
+                systems={systems.map((system) => ({
+                  code: system.code,
+                  label: system.label,
+                  plannedStart: system.startDate || undefined,
+                  plannedEnd: system.endDate || undefined,
+                }))}
+                statuses={statuses}
+                readOnly={!canEdit}
+                onSaved={(code, next) =>
+                  setStatuses((prev) => new Map(prev).set(code, next))
+                }
+              />
+            </>
           )}
 
           <div className="card rounded-box border border-base-300 bg-base-100">
@@ -569,6 +592,7 @@ export default function SoftwarePage({
             department={PAGE_KEY}
             canManage={canEdit}
             username={username}
+            onOpenTask={(id) => onNavigate(`task/${id}`)}
           />
 
           <div className="card bg-base-100 border border-base-300 rounded-box">

@@ -4,11 +4,14 @@ import {
   doc,
   getDoc,
   getDocs,
+  query,
   serverTimestamp,
   setDoc,
+  where,
 } from "firebase/firestore";
 import { db } from "./firebase";
 import type { Department } from "./auth";
+import { upsertMember } from "./members";
 
 export interface AccessRequest {
   id: string;
@@ -100,6 +103,16 @@ export async function approveAccessRequest(
       `A user with email ${email} already exists with department ${status.department ?? "unknown"}. Discard this request.`,
     );
   }
+  // Usernames key the members mirror and task attribution; a duplicate
+  // would silently overwrite another member's mirror doc.
+  const nameClash = await getDocs(
+    query(collection(db, "users"), where("username", "==", username.trim())),
+  );
+  if (!nameClash.empty) {
+    throw new Error(
+      `The username ${username.trim()} is already taken by another team member. Choose a different one.`,
+    );
+  }
   await setDoc(
     doc(db, "users", email),
     {
@@ -111,6 +124,13 @@ export async function approveAccessRequest(
     },
     { merge: true },
   );
+  // Mirror the safe fields into members so assignment pickers can list this
+  // member without exposing the roster's emails.
+  await upsertMember({
+    username: username.trim(),
+    department,
+    photoURL: request.photoURL,
+  });
   await deleteDoc(doc(db, COLLECTION, request.id));
 }
 

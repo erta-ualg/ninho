@@ -31,3 +31,6 @@ dist-ssr
 
 # private per-developer files
 private/*
+todo.md
+# Superpowers scratch (plans' workspaces)
+.superpowers

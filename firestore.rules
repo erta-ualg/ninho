@@ -98,23 +98,35 @@ service cloud.firestore {
       return isSignedIn() && userDepartment() != null;
     }
 
-    // Whether a department may write a given system code.
-    // All-access departments (Software, Team Leader) may write everything;
-    // other departments only their owned codes.
+    // Full admin: everything isAdminDept covers plus Marketing and Management
+    // tools. Mirrors hasAllAccess() in src/lib/auth.ts.
     function hasAllAccess(dept) {
       return dept == 'software' || dept == 'teamleader';
     }
+
+    // Admin access over engineering: every system, software reports, access
+    // requests, curated systems and the users roster emails. Mirrors
+    // isAdmin() in src/lib/auth.ts — Software, Team Leader and the
+    // Technical Directors have it (full admin minus mgmt/marketing).
+    function isAdminDept(dept) {
+      return hasAllAccess(dept)
+        || dept == 'mechtechdir' || dept == 'electechdir';
+    }
+
+    // Whether a department may write a given system code.
+    // Admin departments (see isAdminDept) may write everything;
+    // other departments only their owned codes.
     function deptWritesSystem(dept, code) {
       let baseCode = code.split('__')[0];
-      return hasAllAccess(dept)
+      return isAdminDept(dept)
         || (dept == 'dynamics'  && (baseCode in ['SU','ST','BR','WT'] || baseCode.matches('dyn-.*')))
         || (dept == 'cha6aero'  && (baseCode in ['FR','MS'] || baseCode.matches('(cha|aero)-.*')))
         || (dept == 'powtelec'  && (baseCode in ['ET','LV','DT'] || baseCode.matches('(powt|elec)-.*')));
     }
 
-    // Whether the department may write software reports (all-access only).
+    // Whether the department may write software reports (admin only).
     function deptWritesSoftware(dept) {
-      return hasAllAccess(dept);
+      return isAdminDept(dept);
     }
 
     // Whether a photoURL may be stored on access_requests. Access requests carry
@@ -162,17 +174,17 @@ service cloud.firestore {
 
     // ---------------------------------------------------------------
     // USERS (own-doc reads for login lookup; roster listing for members only;
-    // creates/updates restricted to all-access; no deletes)
+    // creates/updates restricted to admin departments; no deletes)
     // ---------------------------------------------------------------
     match /users/{userId} {
-      // Own-doc get for login lookup; all-access users may read any user doc
+      // Own-doc get for login lookup; admin users may read any user doc
       // (approval flow checks whether an applicant already has an account).
       allow get: if isSignedIn() && (
         userId == (request.auth.token.email == null ? '' : request.auth.token.email).lower()
-        || hasAllAccess(userDepartment())
+        || isAdminDept(userDepartment())
       );
-      allow list: if isSignedIn() && hasAllAccess(userDepartment());
-      allow create, update: if isSignedIn() && hasAllAccess(userDepartment());
+      allow list: if isSignedIn() && isAdminDept(userDepartment());
+      allow create, update: if isSignedIn() && isAdminDept(userDepartment());
       allow delete: if false;
     }
 
@@ -183,12 +195,12 @@ service cloud.firestore {
     // to get their department overwritten at approval time.
     // ---------------------------------------------------------------
     match /access_requests/{requestId} {
-      allow read: if isSignedIn() && hasAllAccess(userDepartment());
+      allow read: if isSignedIn() && isAdminDept(userDepartment());
       allow create: if isSignedIn()
         && request.resource.data.email is string
         && validPhotoUrl(request.resource.data.photoURL)
         && !exists(/databases/$(database)/documents/users/$(request.resource.data.email.lower()));
-      allow update, delete: if isSignedIn() && hasAllAccess(userDepartment());
+      allow update, delete: if isSignedIn() && isAdminDept(userDepartment());
     }
 
     // ---------------------------------------------------------------
@@ -196,7 +208,7 @@ service cloud.firestore {
     // ---------------------------------------------------------------
     match /systems/{code} {
       allow read: if isTeamMember();
-      allow write: if isSignedIn() && hasAllAccess(userDepartment());
+      allow write: if isSignedIn() && isAdminDept(userDepartment());
     }
 
     // ---------------------------------------------------------------
@@ -213,6 +225,15 @@ service cloud.firestore {
     match /repos/{id} {
       allow read: if isTeamMember();
       allow write: if isSignedIn() && deptWritesSoftware(userDepartment());
+    }
+
+    // ---------------------------------------------------------------
+    // MEMBERS (safe roster mirror for assignment pickers — no emails;
+    // readable by every team member, writable by admin departments)
+    // ---------------------------------------------------------------
+    match /members/{username} {
+      allow read: if isTeamMember();
+      allow write: if isSignedIn() && isAdminDept(userDepartment());
     }
 
     // ---------------------------------------------------------------
