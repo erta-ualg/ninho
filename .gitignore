@@ -14,6 +14,11 @@ dist-ssr
 
 # Environment (never commit real secrets)
 .env
+.env.local
+
+# Firebase emulator
+emulator-data
+.firebase
 
 # Worktrees
 .worktrees
