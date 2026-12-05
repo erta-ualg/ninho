@@ -13,15 +13,15 @@ npm run preview  # preview production build
 
 ## Tech stack
 
-| Layer | Library |
-|---|---|
-| UI | React 19, TypeScript 6, Vite 8 |
-| Styling | Tailwind CSS v4, DaisyUI v5 |
-| Accessible primitives | @base-ui/react |
-| Backend | Firebase 12 (Firestore + Google Auth) |
-| Dates | date-fns v4, react-day-picker v9 |
-| Linting | oxlint (no ESLint, no Prettier) |
-| Testing | **none** — verify with the dev server |
+| Layer                 | Library                               |
+| --------------------- | ------------------------------------- |
+| UI                    | React 19, TypeScript 6, Vite 8        |
+| Styling               | Tailwind CSS v4, DaisyUI v5           |
+| Accessible primitives | @base-ui/react                        |
+| Backend               | Firebase 12 (Firestore + Google Auth) |
+| Dates                 | date-fns v4, react-day-picker v9      |
+| Linting               | oxlint (no ESLint, no Prettier)       |
+| Testing               | **none** — verify with the dev server |
 
 ## Architecture
 
@@ -35,37 +35,37 @@ npm run preview  # preview production build
 
 ## Firestore collections
 
-| Collection | Doc key | Notes |
-|---|---|---|
-| `parts` | part id (`FS26-SUS-001`) | BOM |
-| `users` | lowercase email | profiles, department |
-| `access_requests` | timestamp string | pending requests |
-| `scratchpads` | route key (`deps-dynamics`) | dept notes |
-| `sponsors` | auto-id | sponsor records |
-| `tasks` | auto-id | dept tasks |
-| `events` | auto-id | team events |
-| `outreach` | auto-id | contacts |
-| `content` | auto-id | marketing content |
-| `media` | auto-id | media assets |
-| `applications` | auto-id | team applications |
-| `repos` | auto-id | software repos |
-| `testRuns` | auto-id | car test runs |
-| `systemStatus` | system code | completion % |
-| `softwareReports` | auto-id | SW progress |
-| `budget_entries` | auto-id | manual finance ledger (income/expense) |
-| `milestones` | auto-id | project-wide milestone tracker |
-| `compliance_items` | auto-id | FSG rulebook / admin compliance checklist |
+| Collection         | Doc key                     | Notes                                     |
+| ------------------ | --------------------------- | ----------------------------------------- |
+| `parts`            | part id (`FS26-SUS-001`)    | BOM                                       |
+| `users`            | lowercase email             | profiles, department                      |
+| `access_requests`  | timestamp string            | pending requests                          |
+| `scratchpads`      | route key (`deps-dynamics`) | dept notes                                |
+| `sponsors`         | auto-id                     | sponsor records                           |
+| `tasks`            | auto-id                     | dept tasks                                |
+| `events`           | auto-id                     | team events                               |
+| `outreach`         | auto-id                     | contacts                                  |
+| `content`          | auto-id                     | marketing content                         |
+| `media`            | auto-id                     | media assets                              |
+| `applications`     | auto-id                     | team applications                         |
+| `repos`            | auto-id                     | software repos                            |
+| `testRuns`         | auto-id                     | car test runs                             |
+| `systemStatus`     | system code                 | completion %                              |
+| `softwareReports`  | auto-id                     | SW progress                               |
+| `budget_entries`   | auto-id                     | manual finance ledger (income/expense)    |
+| `milestones`       | auto-id                     | project-wide milestone tracker            |
+| `compliance_items` | auto-id                     | FSG rulebook / admin compliance checklist |
 
 ## Departments
 
-| Stored value | Route key | Owned system codes |
-|---|---|---|
-| `dynamics` | `deps-dynamics` | SU, ST, BR, WT |
-| `cha6aero` | `deps-cha6aero` | FR, MS |
-| `powtelec` | `deps-powtelec` | ET, LV, DT |
-| `software` / `teamleader` | `deps-software` | all (admin) |
-| `marketing` | `deps-marketing` | — |
-| `management` | `deps-management` | — |
+| Stored value              | Route key         | Owned system codes |
+| ------------------------- | ----------------- | ------------------ |
+| `dynamics`                | `deps-dynamics`   | SU, ST, BR, WT     |
+| `cha6aero`                | `deps-cha6aero`   | FR, MS             |
+| `powtelec`                | `deps-powtelec`   | ET, LV, DT         |
+| `software` / `teamleader` | `deps-software`   | all (admin)        |
+| `marketing`               | `deps-marketing`  | —                  |
+| `management`              | `deps-management` | —                  |
 
 ## Part IDs
 
@@ -74,7 +74,7 @@ Generated by `nextPartId()` in `src/lib/parts.ts`.
 
 ## Key conventions
 
-- No comments unless the *why* is non-obvious.
+- No comments unless the _why_ is non-obvious.
 - Async Firestore calls return typed interfaces; components own loading/error state locally.
 - `normalizePartInput()` pattern: coerce all inputs to safe primitives before writing to Firestore.
 - Username format: PascalCase, no spaces (e.g. `BrunoFernandes`).

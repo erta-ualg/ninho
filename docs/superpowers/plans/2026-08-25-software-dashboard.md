@@ -21,6 +21,7 @@
 ### Task 1: Repository Data Layer and Form
 
 **Files:**
+
 - Create: `src/lib/repos.ts`
 - Create: `src/components/RepoFormModal.tsx`
 
@@ -31,6 +32,7 @@
 ### Task 2: Software Dashboard Widgets
 
 **Files:**
+
 - Modify: `src/pages/departments/SoftwarePage.tsx`
 - Modify: `src/App.tsx`
 
@@ -43,6 +45,7 @@
 ### Task 3: Firestore Rules and Verification
 
 **Files:**
+
 - Modify: `firestore.rules`
 
 - [ ] Add `/repos/{id}` read access for signed-in users and write access through `deptWritesSoftware(userDepartment())`.

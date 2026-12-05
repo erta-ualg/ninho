@@ -57,8 +57,7 @@ export default function MarketingPage({ onNavigate }: Props) {
       ? { department, username }
       : { department: "", username: "" };
   const canManageTasks =
-    department !== null &&
-    canManageTasksOnPage(department, "deps-marketing");
+    department !== null && canManageTasksOnPage(department, "deps-marketing");
 
   const [outreach, setOutreach] = useState<OutreachItem[]>([]);
   const [content, setContent] = useState<ContentItem[]>([]);

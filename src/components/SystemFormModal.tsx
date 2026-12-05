@@ -32,7 +32,11 @@ export default function SystemFormModal({
 }: Props) {
   const [form, setForm] = useState<FormState>(
     system
-      ? { label: system.label, startDate: system.startDate, endDate: system.endDate }
+      ? {
+          label: system.label,
+          startDate: system.startDate,
+          endDate: system.endDate,
+        }
       : { label: "", startDate: "", endDate: "" },
   );
   const [saving, setSaving] = useState(false);

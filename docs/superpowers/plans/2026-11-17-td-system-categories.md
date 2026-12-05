@@ -32,16 +32,18 @@
 ### Task 1: CRUD in `src/lib/systems.ts`
 
 **Files:**
+
 - Modify: `src/lib/systems.ts`
 - Modify: `src/lib/systems.ts:1-48` doc comment (no longer "seeded by the script"; in-app maintained by Technical Directors)
 
 **Interfaces:**
+
 - Consumes: existing imports from `firebase/firestore` (`collection`, `doc`, `getDocs`, `query`, `where` — extend with `deleteDoc`, `getDoc`, `setDoc`, `serverTimestamp` as needed).
 - Produces (used by Tasks 2–4):
 
 ```ts
 /** Slug from a label: lowercase, diacritics folded, non-alphanumerics → dashes. */
-export function slugifyLabel(label: string): string
+export function slugifyLabel(label: string): string;
 
 /** Create a system in `department` (page key, e.g. "deps-dynamics") at `order`.
  *  The code is a unique slug of the label; returns the generated code. */
@@ -51,7 +53,7 @@ export async function createSystem(input: {
   startDate: string;
   endDate: string;
   order: number;
-}): Promise<string>
+}): Promise<string>;
 
 /** Update display fields of an existing system; `code` is immutable. */
 export async function updateSystem(input: {
@@ -59,11 +61,11 @@ export async function updateSystem(input: {
   label: string;
   startDate: string;
   endDate: string;
-}): Promise<void>
+}): Promise<void>;
 
 /** Delete the systems doc. Filed system_status reports are intentionally
  *  left orphaned (per spec). */
-export async function deleteSystem(code: string): Promise<void>
+export async function deleteSystem(code: string): Promise<void>;
 ```
 
 - [ ] **Step 1: Implement `slugifyLabel` and the three functions in `src/lib/systems.ts`**
@@ -93,9 +95,11 @@ git commit -m "feat: add systems CRUD for TD category management"
 ### Task 2: `SystemFormModal` component
 
 **Files:**
+
 - Create: `src/components/SystemFormModal.tsx`
 
 **Interfaces:**
+
 - Consumes: `createSystem`/`updateSystem` (Task 1), `SystemDefinition` (`src/lib/systems.ts:9-20`).
 - Produces (used by Task 3):
 
@@ -137,9 +141,11 @@ git commit -m "feat: add system category form modal"
 ### Task 3: `SystemListManager` component
 
 **Files:**
+
 - Create: `src/components/SystemListManager.tsx`
 
 **Interfaces:**
+
 - Consumes: `SystemFormModal` (Task 2), `deleteSystem` (Task 1), `SystemDefinition`.
 - Produces (used by Task 4):
 
@@ -176,11 +182,13 @@ git commit -m "feat: add system category manager card"
 ### Task 4: Page wiring + script deletion
 
 **Files:**
+
 - Modify: `src/pages/departments/SoftwarePage.tsx`
 - Modify: `src/pages/departments/DepartmentPage.tsx`
 - Delete: `scripts/import-systems.mjs`
 
 **Interfaces:**
+
 - Consumes: `SystemListManager` (Task 3), `isAdmin` (`src/lib/auth.ts:160`), `getSystems` (existing).
 
 - [ ] **Step 1: Wire the manager into `SoftwarePage.tsx`**
@@ -202,13 +210,15 @@ async function reloadSystems() {
 - In the reports branch (the `: (` at line 301), render above `<SystemCompletionCard>`:
 
 ```tsx
-{canManageSystems && (
-  <SystemListManager
-    department={PAGE_KEY}
-    systems={systems}
-    onChanged={() => void reloadSystems()}
-  />
-)}
+{
+  canManageSystems && (
+    <SystemListManager
+      department={PAGE_KEY}
+      systems={systems}
+      onChanged={() => void reloadSystems()}
+    />
+  );
+}
 ```
 
 - [ ] **Step 2: Wire the manager into `DepartmentPage.tsx`**
@@ -241,6 +251,7 @@ git commit -m "feat: TD-managed system categories on report pages, drop Gantt im
 - [ ] **Step 6: Manual verification (signed-in human; app is behind Google auth)**
 
 Start `npm run dev` and check, as a Technical Director (or Software/Team Leader) account:
+
 1. Software page shows the "System categories" card above the report list; a non-TD account sees nothing.
 2. Add "Test category" → appears at the end of the report list and in Firestore `systems`; add the same label again → second doc `test-category-2` created, first doc untouched.
 3. Remove a category that has a filed report → confirm dialog mentions reports staying; card disappears; no error in the alert.

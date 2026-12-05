@@ -238,10 +238,7 @@ function pageToCrumbs(page: string): { label: string; navigate?: string }[] {
       return [{ label: "Home", navigate: "home" }, { label: "TODO" }];
     default:
       if (page.startsWith("chat/")) {
-        return [
-          { label: "Home", navigate: "home" },
-          { label: "Support Chat" },
-        ];
+        return [{ label: "Home", navigate: "home" }, { label: "Support Chat" }];
       }
       return [{ label: "Home" }];
   }

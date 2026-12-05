@@ -1,7 +1,12 @@
 import { useEffect, useState } from "react";
 import { getMembers, type Member } from "../../lib/members";
 import { canManageTasksOnPage } from "../../lib/auth";
-import { getTask, deleteTask, setTaskCompleted, type DepartmentTask } from "../../lib/tasks";
+import {
+  getTask,
+  deleteTask,
+  setTaskCompleted,
+  type DepartmentTask,
+} from "../../lib/tasks";
 import { useAuth } from "../../lib/authContext";
 import { DEPARTMENT_LABELS } from "../../lib/departments";
 import { safePhotoUrl } from "../../lib/accessRequests";
@@ -186,9 +191,7 @@ export default function TaskDetailPage({ taskId, onNavigate }: Props) {
                 ) : (
                   <div className="mt-1 flex flex-wrap gap-2">
                     {task.assignees.map((name: string) => {
-                      const member = members.find(
-                        (m) => m.username === name,
-                      );
+                      const member = members.find((m) => m.username === name);
                       const photo = member
                         ? safePhotoUrl(member.photoURL)
                         : null;

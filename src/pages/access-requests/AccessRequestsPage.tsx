@@ -30,7 +30,9 @@ export default function AccessRequestsPage() {
   const [requests, setRequests] = useState<AccessRequest[]>([]);
   const [loading, setLoading] = useState(true);
   const [selected, setSelected] = useState<AccessRequest | null>(null);
-  const [existingUser, setExistingUser] = useState<{ department: string } | null>(null);
+  const [existingUser, setExistingUser] = useState<{
+    department: string;
+  } | null>(null);
   const [username, setUsername] = useState("");
   const [department, setDepartment] = useState<Department>("dynamics");
   const [busy, setBusy] = useState(false);
@@ -132,10 +134,34 @@ export default function AccessRequestsPage() {
               <table className="table table-zebra">
                 <thead>
                   <tr>
-                    <SortableTh label="Applicant" sortKey="name" activeKey={sortKey} direction={sortDir} onSort={toggleSort} />
-                    <SortableTh label="Email" sortKey="email" activeKey={sortKey} direction={sortDir} onSort={toggleSort} />
-                    <SortableTh label="Code" sortKey="code" activeKey={sortKey} direction={sortDir} onSort={toggleSort} />
-                    <SortableTh label="Requested" sortKey="createdAt" activeKey={sortKey} direction={sortDir} onSort={toggleSort} />
+                    <SortableTh
+                      label="Applicant"
+                      sortKey="name"
+                      activeKey={sortKey}
+                      direction={sortDir}
+                      onSort={toggleSort}
+                    />
+                    <SortableTh
+                      label="Email"
+                      sortKey="email"
+                      activeKey={sortKey}
+                      direction={sortDir}
+                      onSort={toggleSort}
+                    />
+                    <SortableTh
+                      label="Code"
+                      sortKey="code"
+                      activeKey={sortKey}
+                      direction={sortDir}
+                      onSort={toggleSort}
+                    />
+                    <SortableTh
+                      label="Requested"
+                      sortKey="createdAt"
+                      activeKey={sortKey}
+                      direction={sortDir}
+                      onSort={toggleSort}
+                    />
                     <th />
                   </tr>
                 </thead>
@@ -155,39 +181,39 @@ export default function AccessRequestsPage() {
                                 className="size-9 rounded-full object-cover"
                               />
                             ) : (
-                            <div className="grid size-9 place-items-center rounded-full bg-primary/15 font-medium">
-                              {(request.name || request.email)
-                                .slice(0, 1)
-                                .toUpperCase()}
-                            </div>
-                          )}
-                          <span className="font-medium">
-                            {request.name || "Name unavailable"}
-                          </span>
-                        </div>
-                      </td>
-                      <td className="font-mono text-sm">{request.email}</td>
-                      <td className="font-mono">{request.code || "—"}</td>
-                      <td className="whitespace-nowrap">
-                        {request.createdAt.getTime()
-                          ? request.createdAt.toLocaleDateString()
-                          : "—"}
-                      </td>
-                      <td className="whitespace-nowrap text-right">
-                        <button
-                          className="btn btn-primary btn-xs"
-                          onClick={() => openApproval(request)}
-                        >
-                          Approve
-                        </button>
-                        <button
-                          className="btn btn-ghost btn-xs text-error"
-                          onClick={() => void discard(request)}
-                        >
-                          Discard
-                        </button>
-                      </td>
-                    </tr>
+                              <div className="grid size-9 place-items-center rounded-full bg-primary/15 font-medium">
+                                {(request.name || request.email)
+                                  .slice(0, 1)
+                                  .toUpperCase()}
+                              </div>
+                            )}
+                            <span className="font-medium">
+                              {request.name || "Name unavailable"}
+                            </span>
+                          </div>
+                        </td>
+                        <td className="font-mono text-sm">{request.email}</td>
+                        <td className="font-mono">{request.code || "—"}</td>
+                        <td className="whitespace-nowrap">
+                          {request.createdAt.getTime()
+                            ? request.createdAt.toLocaleDateString()
+                            : "—"}
+                        </td>
+                        <td className="whitespace-nowrap text-right">
+                          <button
+                            className="btn btn-primary btn-xs"
+                            onClick={() => openApproval(request)}
+                          >
+                            Approve
+                          </button>
+                          <button
+                            className="btn btn-ghost btn-xs text-error"
+                            onClick={() => void discard(request)}
+                          >
+                            Discard
+                          </button>
+                        </td>
+                      </tr>
                     );
                   })}
                 </tbody>
@@ -256,7 +282,9 @@ export default function AccessRequestsPage() {
               <button
                 className="btn btn-primary"
                 onClick={() => void approve()}
-                disabled={!isValidUsername(username) || busy || existingUser !== null}
+                disabled={
+                  !isValidUsername(username) || busy || existingUser !== null
+                }
               >
                 {busy && (
                   <span className="loading loading-spinner loading-xs" />

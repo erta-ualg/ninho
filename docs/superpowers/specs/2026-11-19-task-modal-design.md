@@ -18,7 +18,7 @@ setups; the card becomes simpler.
   save-disabled rule, Cancel/Save in `modal-action`.
 - **Create mode:** title + start/end dates, defaults today → tomorrow
   (mirroring the removed inline row), calls `addTask(department, title,
-  username, startDate, endDate)`.
+username, startDate, endDate)`.
 - **Edit mode:** same fields prefilled from the task, calls
   `updateTask(task.id, …)` — concurrency (`updateDoc`), attribution
   immutability, and validation guarantees carry over unchanged from
@@ -44,5 +44,5 @@ setups; the card becomes simpler.
   `npm run build` + `npm run lint`, plus a signed-in human check); work
   straight on `dev`; nothing pushed to remote without the user's say-so.
 - After a successful save the modal closes and the card reloads; the edit
-  must close *before* refetching so a slow reload can't read as a failed
+  must close _before_ refetching so a slow reload can't read as a failed
   save (lesson recorded in the 2026-11-18 ledger).

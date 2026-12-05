@@ -107,9 +107,7 @@ export default function ChatPage({ topic, onNavigate }: Props) {
       setMessages((prev) => {
         // If the echo already added a real entry (e.g. echo arrived
         // before this microtask committed), skip the optimistic bubble.
-        const exists = prev.some(
-          (m) => m.mine && m.text === text,
-        );
+        const exists = prev.some((m) => m.mine && m.text === text);
         if (exists) return prev;
         return [
           ...prev,
@@ -154,8 +152,7 @@ export default function ChatPage({ topic, onNavigate }: Props) {
         </div>
         <span
           className={
-            "badge badge-sm " +
-            (connected ? "badge-success" : "badge-warning")
+            "badge badge-sm " + (connected ? "badge-success" : "badge-warning")
           }
         >
           {connected ? "Connected" : "Reconnecting..."}

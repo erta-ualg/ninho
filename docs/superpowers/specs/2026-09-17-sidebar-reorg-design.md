@@ -28,6 +28,7 @@ people) are scattered, so the nav feels disorganized and hard to scan.
 ## Target structure (top → bottom)
 
 **HOME & TEAM**
+
 - Home
 - TODO
 - Timeline
@@ -35,6 +36,7 @@ people) are scattered, so the nav feels disorganized and hard to scan.
 - Whiteboard — moved out of the old "Team" group into this section as a flat item
 
 **ENGINEERING**
+
 - Car
 - Configs (collapsible: Theoretical / Real / Compare)
 - Parts (collapsible: BOM / Storage / Decommissioned)
@@ -43,13 +45,16 @@ people) are scattered, so the nav feels disorganized and hard to scan.
 - History
 
 **DEPARTMENTS**
+
 - Departments (collapsible: Chassis/Aero / PowT/Elec / Software / Dynamics / Marketing / Management)
 
 **OUTREACH**
+
 - Sponsors (collapsible: Overview / Roster)
 - Marketing Tools (collapsible: Outreach / Content / Events / Applications / Media)
 
 **ADMIN**
+
 - Commits
 - About
 - Access Requests (role-gated, remains conditional on `software`/`teamleader`)

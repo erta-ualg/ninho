@@ -33,17 +33,17 @@ in Firestore, and `localhost` must be an authorized domain for Google sign-in. S
 
 ## Checks every change must pass
 
-| Check | When | What runs |
-|---|---|---|
-| Pre-commit hook | `git commit` | `lint-staged` → `oxlint` on staged `*.{ts,tsx}` files (can be bypassed with `--no-verify`, but don't) |
-| Local build + lint | before pushing | `npm run build` + `npm run lint` |
-| CI | every PR + push to `main` | `npm ci` + `npm run build` + `npm run lint` |
+| Check              | When                      | What runs                                                                                             |
+| ------------------ | ------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Pre-commit hook    | `git commit`              | `lint-staged` → `oxlint` on staged `*.{ts,tsx}` files (can be bypassed with `--no-verify`, but don't) |
+| Local build + lint | before pushing            | `npm run build` + `npm run lint`                                                                      |
+| CI                 | every PR + push to `main` | `npm ci` + `npm run build` + `npm run lint`                                                           |
 
 `npm run build` is `tsc -b` (type-check) then `vite build`. `npm run lint` is `oxlint`.
 There is **no test runner** in this project — verify behavior in the dev server.
 
 > **Errors vs warnings:** oxlint treats style-level issues (e.g. unused variables,
-> missing hook deps) as *warnings* — they do not fail the hook or CI. Both gates block
+> missing hook deps) as _warnings_ — they do not fail the hook or CI. Both gates block
 > lint **errors** only. Keep the diff warning-free anyway: reviewers check for new
 > warnings during review.
 

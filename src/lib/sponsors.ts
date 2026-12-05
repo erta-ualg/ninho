@@ -12,13 +12,7 @@ import {
 import { db } from "./firebase";
 
 export type SponsorTier =
-  | "platinum"
-  | "gold"
-  | "silver"
-  | "bronze"
-  | "partner"
-  | "in-kind"
-  | "lead";
+  "platinum" | "gold" | "silver" | "bronze" | "partner" | "in-kind" | "lead";
 export type SponsorStatus = "active" | "pending" | "lost" | "lead";
 
 export const SPONSOR_TIERS: { value: SponsorTier; label: string }[] = [
@@ -115,8 +109,7 @@ function mapDoc(d: {
       typeof data.partnershipStart === "string" ? data.partnershipStart : "",
     partnershipEnd:
       typeof data.partnershipEnd === "string" ? data.partnershipEnd : "",
-    responsible:
-      typeof data.responsible === "string" ? data.responsible : "",
+    responsible: typeof data.responsible === "string" ? data.responsible : "",
     lastInstagramPost:
       typeof data.lastInstagramPost === "string" ? data.lastInstagramPost : "",
     lastLinkedinPost:

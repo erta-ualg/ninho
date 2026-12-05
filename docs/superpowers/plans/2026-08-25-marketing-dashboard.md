@@ -21,9 +21,11 @@
 ### Task 1: Dedicated Marketing Dashboard
 
 **Files:**
+
 - Modify: `src/pages/departments/MarketingPage.tsx`
 
 **Interfaces:**
+
 - Consume `getOutreach`, `getContent`, `getEvents`, `getApplications`, `getMediaAssets`, and `getSponsors`.
 - Consume `useAuth`, `getScratchpad`, `saveScratchpad`, and `TasksCard`.
 - Export `MarketingPage({ onNavigate }: { onNavigate: (page: string) => void })`.
@@ -37,6 +39,7 @@
 ### Task 2: Route Integration
 
 **Files:**
+
 - Modify: `src/App.tsx`
 
 - [ ] Pass `onNavigate={navigate}` to `MarketingPage`.

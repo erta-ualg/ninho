@@ -129,7 +129,9 @@ export async function addTask(
     endDate,
     completed: false,
     createdBy,
-    assignees: assignees.map((name) => name.trim()).filter((name) => name !== ""),
+    assignees: assignees
+      .map((name) => name.trim())
+      .filter((name) => name !== ""),
     createdAt: serverTimestamp(),
     completedAt: null,
   });

@@ -1,28 +1,37 @@
-import { doc, onSnapshot, getDoc, setDoc, serverTimestamp } from 'firebase/firestore'
-import { db } from './firebase'
+import {
+  doc,
+  onSnapshot,
+  getDoc,
+  setDoc,
+  serverTimestamp,
+} from "firebase/firestore";
+import { db } from "./firebase";
 
-const COLLECTION = 'scratchpads'
+const COLLECTION = "scratchpads";
 
 /**
  * Load a department's scratchpad text from Firestore.
  * Keyed by page route (e.g. 'deps-dynamics'). Returns '' if none stored.
  */
 export async function getScratchpad(pageKey: string): Promise<string> {
-  const snap = await getDoc(doc(db, COLLECTION, pageKey))
-  if (!snap.exists()) return ''
-  const data = snap.data() as Record<string, unknown>
-  return typeof data.text === 'string' ? data.text : ''
+  const snap = await getDoc(doc(db, COLLECTION, pageKey));
+  if (!snap.exists()) return "";
+  const data = snap.data() as Record<string, unknown>;
+  return typeof data.text === "string" ? data.text : "";
 }
 
 /**
  * Persist a department's scratchpad. Writes with merge so partial docs are safe.
  */
-export async function saveScratchpad(pageKey: string, text: string): Promise<void> {
+export async function saveScratchpad(
+  pageKey: string,
+  text: string,
+): Promise<void> {
   await setDoc(
     doc(db, COLLECTION, pageKey),
     { text, updatedAt: serverTimestamp() },
     { merge: true },
-  )
+  );
 }
 
 /**
@@ -39,18 +48,18 @@ export function subscribeScratchpad(
     doc(db, COLLECTION, pageKey),
     (snap) => {
       if (!snap.exists()) {
-        onText('')
-        return
+        onText("");
+        return;
       }
-      const data = snap.data() as Record<string, unknown>
-      onText(typeof data.text === 'string' ? data.text : '')
+      const data = snap.data() as Record<string, unknown>;
+      onText(typeof data.text === "string" ? data.text : "");
     },
     () => {
       if (onError) {
-        onError()
-        return
+        onError();
+        return;
       }
-      onText('')
+      onText("");
     },
-  )
+  );
 }

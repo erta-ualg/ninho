@@ -15,16 +15,18 @@
 - Commit directly on the `dev` branch.
 - `todo.md` is the user's WIP file — never stage or commit it.
 - File style: `events.ts`, `EventsPage.tsx`, `MarketingPage.tsx` use no semicolons + single quotes; `firestore.rules` uses the file's existing style. Do not reformat unrelated lines.
-- No code comments unless the *why* is non-obvious (keep existing `toFiniteNumber`-style doc comments where present).
+- No code comments unless the _why_ is non-obvious (keep existing `toFiniteNumber`-style doc comments where present).
 
 ---
 
 ### Task 1: Extend the events data layer with `audience`, `createdBy`, and viewer-scoped reads
 
 **Files:**
+
 - Modify: `src/lib/events.ts`
 
 **Interfaces:**
+
 - Consumes: existing `db`, `COLLECTION`, `mapDoc`, `toFiniteNumber` from this file.
 - Produces:
   - `TeamEvent.audience: string[]`, `TeamEvent.createdBy: string`.
@@ -39,7 +41,17 @@
 Change the import at the top of `src/lib/events.ts`:
 
 ```ts
-import { addDoc, collection, deleteDoc, doc, getDocs, query, serverTimestamp, setDoc, where } from 'firebase/firestore'
+import {
+  addDoc,
+  collection,
+  deleteDoc,
+  doc,
+  getDocs,
+  query,
+  serverTimestamp,
+  setDoc,
+  where,
+} from "firebase/firestore";
 ```
 
 - [ ] **Step 2: Extend the `TeamEvent` interface and add constants**
@@ -48,37 +60,40 @@ Add `audience` and `createdBy` to `TeamEvent`:
 
 ```ts
 export interface TeamEvent {
-  id: string
-  name: string
-  date: string
-  time: string
-  location: string
-  type: string
-  expectedAttendees: number
-  status: EventStatus
-  notes: string
-  audience: string[]
-  createdBy: string
-  createdAt: Date
+  id: string;
+  name: string;
+  date: string;
+  time: string;
+  location: string;
+  type: string;
+  expectedAttendees: number;
+  status: EventStatus;
+  notes: string;
+  audience: string[];
+  createdBy: string;
+  createdAt: Date;
 }
 ```
 
 After the `EVENT_TYPES` const, add:
 
 ```ts
-export const EVENT_VISIBILITIES = ['public', 'private']
+export const EVENT_VISIBILITIES = ["public", "private"];
 
-export type EventVisibility = (typeof EVENT_VISIBILITIES)[number]
+export type EventVisibility = (typeof EVENT_VISIBILITIES)[number];
 
 export type EventViewer = {
-  department: string
-  username: string
-}
+  department: string;
+  username: string;
+};
 
-export function eventAudience(visibility: EventVisibility, createdBy: string): string[] {
-  return visibility === 'private'
-    ? ['management', 'teamleader', 'software', createdBy]
-    : ['public']
+export function eventAudience(
+  visibility: EventVisibility,
+  createdBy: string,
+): string[] {
+  return visibility === "private"
+    ? ["management", "teamleader", "software", createdBy]
+    : ["public"];
 }
 ```
 
@@ -102,10 +117,16 @@ export async function getEvents(viewer: EventViewer): Promise<TeamEvent[]> {
   const snap = await getDocs(
     query(
       collection(db, COLLECTION),
-      where('audience', 'array-contains-any', ['public', viewer.department, viewer.username]),
+      where("audience", "array-contains-any", [
+        "public",
+        viewer.department,
+        viewer.username,
+      ]),
     ),
-  )
-  return snap.docs.map(mapDoc).sort((a, b) => (a.date || '').localeCompare(b.date || ''))
+  );
+  return snap.docs
+    .map(mapDoc)
+    .sort((a, b) => (a.date || "").localeCompare(b.date || ""));
 }
 ```
 
@@ -113,17 +134,17 @@ export async function getEvents(viewer: EventViewer): Promise<TeamEvent[]> {
 
 ```ts
 export type EventInput = {
-  name: string
-  date: string
-  time: string
-  location: string
-  type: string
-  expectedAttendees: number
-  status: EventStatus
-  notes: string
-  audience: string[]
-  createdBy: string
-}
+  name: string;
+  date: string;
+  time: string;
+  location: string;
+  type: string;
+  expectedAttendees: number;
+  status: EventStatus;
+  notes: string;
+  audience: string[];
+  createdBy: string;
+};
 ```
 
 `addEvent` and `updateEvent` spread `EventInput`, so no further change needed there.
@@ -146,9 +167,11 @@ git commit -m "feat: add event audience and createdBy fields"
 ### Task 2: Add the Visibility field to EventsPage
 
 **Files:**
+
 - Modify: `src/pages/marketing/EventsPage.tsx`
 
 **Interfaces:**
+
 - Consumes: `EVENT_VISIBILITIES`, `eventAudience`, `EventInput`, `getEvents(viewer)`, `TeamEvent` from `../../lib/events` (Task 1).
 - Produces: EventsPage renders a Visibility column and form field; save builds the audience; edit preserves the creator.
 
@@ -191,19 +214,19 @@ Add to `empty`:
 Inside the component, after the `editable` const, add:
 
 ```tsx
-  const viewer: EventViewer =
-    auth.state === "authorized"
-      ? { department: auth.profile.department, username: auth.profile.username }
-      : { department: "", username: "" };
+const viewer: EventViewer =
+  auth.state === "authorized"
+    ? { department: auth.profile.department, username: auth.profile.username }
+    : { department: "", username: "" };
 ```
 
 Change `reload` to pass the viewer:
 
 ```tsx
-  const reload = () =>
-    getEvents(viewer)
-      .then(setRows)
-      .finally(() => setLoading(false));
+const reload = () =>
+  getEvents(viewer)
+    .then(setRows)
+    .finally(() => setLoading(false));
 ```
 
 - [ ] **Step 4: Add the Visibility column and format it**
@@ -277,9 +300,11 @@ git commit -m "feat: add visibility select and audience mapping to events page"
 ### Task 3: Pass viewer context from the MarketingPage dashboard
 
 **Files:**
+
 - Modify: `src/pages/departments/MarketingPage.tsx`
 
 **Interfaces:**
+
 - Consumes: `getEvents(viewer)`, `EventViewer` from `../../lib/events` (Task 1); existing `department`/`username` from `useAuth`.
 - Produces: the dashboard's `getEvents()` call becomes viewer-scoped.
 
@@ -296,10 +321,10 @@ import { getEvents, type EventViewer, type TeamEvent } from "../../lib/events";
 Inside the `useEffect`, replace the bare `getEvents()` call. Before `Promise.all`, define the viewer from the existing `department`/`username` consts:
 
 ```tsx
-  const viewer: EventViewer =
-    department !== null
-      ? { department, username }
-      : { department: "", username: "" };
+const viewer: EventViewer =
+  department !== null
+    ? { department, username }
+    : { department: "", username: "" };
 ```
 
 Then in `Promise.all`:
@@ -326,9 +351,11 @@ git commit -m "feat: scope marketing dashboard events fetch by viewer"
 ### Task 4: Enforce event visibility in Firestore rules
 
 **Files:**
+
 - Modify: `firestore.rules`
 
 **Interfaces:**
+
 - Consumes: existing helpers `isTeamMember`, `userDepartment`, `callerUsername`, `deptEditsMarketing`.
 - Produces: `canReadEvent(data)` helper; events read rule now gates on it.
 
@@ -337,16 +364,17 @@ git commit -m "feat: scope marketing dashboard events fetch by viewer"
 After the `deptEditsMarketing` function (ends at line 91), add:
 
 ```js
-    // Whether the caller may read an event: public events for all team members;
-    // private events only for management, all-access (software/teamleader), or
-    // the creator (whose username is in the audience).
-    function canReadEvent(data) {
-      return isTeamMember() && (
-        data.audience == null
-        || data.audience.hasAny(['public'])
-        || data.audience.hasAny([userDepartment(), callerUsername()])
-      );
-    }
+// Whether the caller may read an event: public events for all team members;
+// private events only for management, all-access (software/teamleader), or
+// the creator (whose username is in the audience).
+function canReadEvent(data) {
+  return (
+    isTeamMember() &&
+    (data.audience == null ||
+      data.audience.hasAny(["public"]) ||
+      data.audience.hasAny([userDepartment(), callerUsername()]))
+  );
+}
 ```
 
 - [ ] **Step 2: Gate the events read rule**

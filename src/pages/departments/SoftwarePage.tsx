@@ -280,9 +280,7 @@ export default function SoftwarePage({
                   <div className="stat-value">
                     {loadingReports ? "—" : reportedCount}
                   </div>
-                  <div className="stat-desc">
-                    of {systems.length} tracks
-                  </div>
+                  <div className="stat-desc">of {systems.length} tracks</div>
                 </div>
                 <div className="stat">
                   <div className="stat-title">Avg completion</div>

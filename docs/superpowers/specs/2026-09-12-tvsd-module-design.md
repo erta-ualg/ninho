@@ -59,23 +59,25 @@ The module combines authoring, config linkage, and submission readiness:
 
 Firestore collection `tvsd`, single document `current`:
 
-| Field | Type | Notes |
-|---|---|---|
-| `slug` | string | `'current'` |
-| `name` | string | e.g. `'TVSD 2026'` |
-| `values` | map: `fieldId -> { value: string, status: FieldStatus, ref?: ConfigRef }` | keyed by template field id |
-| `targets` | array of `{ id, title, priority: 1\|2\|3, description }` | dynamic goal rows |
-| `forecast` | map: `disciplineId -> { lastSeason, forecast, improvement }` | fixed rows from template |
-| `updatedAt` | Timestamp | set on each save |
-| `updatedBy` | string | username of last editor |
+| Field       | Type                                                                      | Notes                      |
+| ----------- | ------------------------------------------------------------------------- | -------------------------- |
+| `slug`      | string                                                                    | `'current'`                |
+| `name`      | string                                                                    | e.g. `'TVSD 2026'`         |
+| `values`    | map: `fieldId -> { value: string, status: FieldStatus, ref?: ConfigRef }` | keyed by template field id |
+| `targets`   | array of `{ id, title, priority: 1\|2\|3, description }`                  | dynamic goal rows          |
+| `forecast`  | map: `disciplineId -> { lastSeason, forecast, improvement }`              | fixed rows from template   |
+| `updatedAt` | Timestamp                                                                 | set on each save           |
+| `updatedBy` | string                                                                    | username of last editor    |
 
 ```ts
-export type FieldStatus = 'done' | 'tbd' | 'estimate' | 'na' | 'todo'
-export interface ConfigRef { paramId: string }
+export type FieldStatus = "done" | "tbd" | "estimate" | "na" | "todo";
+export interface ConfigRef {
+  paramId: string;
+}
 export interface TvsdValue {
-  value: string
-  status: FieldStatus
-  ref?: ConfigRef
+  value: string;
+  status: FieldStatus;
+  ref?: ConfigRef;
 }
 ```
 
@@ -92,24 +94,24 @@ Notes:
 `src/lib/tvsdTemplate.ts`:
 
 ```ts
-export type TvsdFieldKind = 'text' | 'narrative' | 'config-ref'
+export type TvsdFieldKind = "text" | "narrative" | "config-ref";
 export interface TvsdField {
-  id: string
-  label: string
-  kind: TvsdFieldKind
-  refParamId?: string
+  id: string;
+  label: string;
+  kind: TvsdFieldKind;
+  refParamId?: string;
 }
 export interface TvsdSubsection {
-  id: string
-  label: string
-  fields: TvsdField[]
+  id: string;
+  label: string;
+  fields: TvsdField[];
 }
 export interface TvsdSection {
-  id: string
-  label: string
-  subsections: TvsdSubsection[]
+  id: string;
+  label: string;
+  subsections: TvsdSubsection[];
 }
-export const TVSD_TEMPLATE: TvsdSection[]
+export const TVSD_TEMPLATE: TvsdSection[];
 ```
 
 Helpers: `getTvsdSections(): TvsdSection[]`, `getTvsdFields(): TvsdField[]`,
@@ -117,18 +119,18 @@ Helpers: `getTvsdSections(): TvsdSection[]`, `getTvsdFields(): TvsdField[]`,
 
 ### Section skeleton (mirrors `real_tvsd_example.md`)
 
-| Section id | Label | Subsections | Fields (kind) |
-|---|---|---|---|
-| `general` | General Information | — | `team` (text), `university` (text), `carNumber` (text), `teamPage` (text), `releaser` (text), `date` (text) |
-| `targets` | Targets | — | `targetsNarrative` (narrative) — goals live in the doc `targets` array |
-| `forecast` | Performance Forecast | — | (no fields; rows live in the doc `forecast` map) |
-| `mechanical` | Mechanical / Structural Engineering | `chassis` (Chassis & Primary Structure), `aero` (Aerodynamics & Attachments) | see table below |
-| `driver` | Driver Interface | `controls` (Controls & Displays), `ergonomics` (Ergonomics & Safety Integration) | see below |
-| `tractive` | Tractive System | `accumulator` (Accumulator & Cooling), `drivetrain` (Motor, Gearbox & Inverter) | see below |
-| `lv` | LV-Electrics / Electronics | `power` (Power & Distribution), `safety` (Safety & Control) | see below |
-| `performance` | Vehicle Performance | — | see below |
-| `software` | Software | — | see below |
-| `autonomous` | Autonomous Functionality | — | `notApplicable` (text) |
+| Section id    | Label                               | Subsections                                                                      | Fields (kind)                                                                                               |
+| ------------- | ----------------------------------- | -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `general`     | General Information                 | —                                                                                | `team` (text), `university` (text), `carNumber` (text), `teamPage` (text), `releaser` (text), `date` (text) |
+| `targets`     | Targets                             | —                                                                                | `targetsNarrative` (narrative) — goals live in the doc `targets` array                                      |
+| `forecast`    | Performance Forecast                | —                                                                                | (no fields; rows live in the doc `forecast` map)                                                            |
+| `mechanical`  | Mechanical / Structural Engineering | `chassis` (Chassis & Primary Structure), `aero` (Aerodynamics & Attachments)     | see table below                                                                                             |
+| `driver`      | Driver Interface                    | `controls` (Controls & Displays), `ergonomics` (Ergonomics & Safety Integration) | see below                                                                                                   |
+| `tractive`    | Tractive System                     | `accumulator` (Accumulator & Cooling), `drivetrain` (Motor, Gearbox & Inverter)  | see below                                                                                                   |
+| `lv`          | LV-Electrics / Electronics          | `power` (Power & Distribution), `safety` (Safety & Control)                      | see below                                                                                                   |
+| `performance` | Vehicle Performance                 | —                                                                                | see below                                                                                                   |
+| `software`    | Software                            | —                                                                                | see below                                                                                                   |
+| `autonomous`  | Autonomous Functionality            | —                                                                                | `notApplicable` (text)                                                                                      |
 
 ### Fields per subsystem
 
@@ -248,7 +250,7 @@ Must be re-published to the Firebase Console (user action) after merge.
 ## 9. Verification
 
 - No test runner in repo. Per-task verification: `npm run build` (pass) + `npm run
-  lint` (oxlint, no new warnings).
+lint` (oxlint, no new warnings).
 - Pure-logic verification via throwaway scripts in the temp dir for readiness and
   stale-detection math.
 - Playwright boot smoke on `#/tvsd` (auth shell expected offline; signed-in flow is a

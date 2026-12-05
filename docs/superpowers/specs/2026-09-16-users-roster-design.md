@@ -62,7 +62,7 @@ New file `src/pages/team/UsersRosterPage.tsx`:
 - Uses `departmentDisplay()` from `src/lib/departments.ts` for labels, and
   `safePhotoUrl()` (from `src/lib/accessRequests.ts`) for avatars.
 - Department order is a local constant array `["dynamics","cha6aero",
-  "powtelec","software","teamleader","marketing","management"]`; groups with no
+"powtelec","software","teamleader","marketing","management"]`; groups with no
   members are hidden. "Other" (if present) renders last.
 
 ## Nav
