@@ -1,16 +1,27 @@
+# CI
+
 name: CI
 
 on:
   pull_request:
   push:
     branches: [main, dev]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   CI:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 24
           cache: npm
@@ -22,34 +33,40 @@ jobs:
     needs: CI
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    environment: Production
+    timeout-minutes: 20
+    environment:
+      name: Production
+      url: https://ninho.fs-erta.com
     env:
       VERCEL_ORG_ID: team_ewYigToUyK05GVjA9TAP8261
       VERCEL_PROJECT_ID: prj_HFa680GJqUmLYzsz8WjilqKGx0NN
       VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 24
           cache: npm
       - name: Deploy to Vercel
-        run: npx --yes vercel@latest deploy --prod --yes
+        run: npx --yes vercel@68.6.0 deploy --prod --yes
 
   deploy-dev:
     needs: CI
     if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
     runs-on: ubuntu-latest
-    environment: Preview
+    timeout-minutes: 20
+    environment:
+      name: Preview
+      url: https://dev.ninho.fs-erta.com
     env:
       VERCEL_ORG_ID: team_ewYigToUyK05GVjA9TAP8261
       VERCEL_PROJECT_ID: prj_HFa680GJqUmLYzsz8WjilqKGx0NN
       VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 24
           cache: npm
       - name: Deploy preview to Vercel
-        run: npx --yes vercel@latest deploy --yes
+        run: npx --yes vercel@68.6.0 deploy --yes

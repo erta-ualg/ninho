@@ -1,0 +1,8 @@
+# Default owner for everything. CODEOWNERS reviews are only enforced when
+# branch protection requires code-owner review, which needs GitHub Team.
+* @brnfrnds
+
+# Repository automation and security-sensitive files.
+/.github/ @brnfrnds
+/firestore.rules @brnfrnds
+/src/lib/ @brnfrnds

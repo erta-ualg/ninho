@@ -7,3 +7,4 @@ emulator-data
 .superpowers
 private
 src/components/ui
+.github/CODEOWNERS
