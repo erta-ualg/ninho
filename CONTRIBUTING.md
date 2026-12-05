@@ -1,7 +1,8 @@
 # Contributing to meganinho
 
-Thanks for contributing to the ERTA engineering dashboard! This guide covers how to get
-set up, how changes flow, and the checks every change must pass.
+Thanks for contributing to the ERTA engineering dashboard! This guide covers setup, how
+changes flow, and the checks every change must pass. For agent-facing rules and the
+architecture contract, read [`AGENTS.md`](AGENTS.md).
 
 ## Quick start
 
@@ -13,34 +14,40 @@ npm run dev       # start the dev server → http://localhost:5173
 ```
 
 **Sign-in note:** to get past the login wall locally, your email needs a `users` document
-in Firestore, and `localhost` must be an authorized domain for Google sign-in. See
-[**Firebase Setup**](https://github.com/erta-ualg/ninho.wiki) → Firebase-Setup for details.
+in Firestore, and `localhost` must be an authorized domain for Google sign-in. If you do
+not have a user document yet, the app shows an access-request code that an admin can
+approve from the Access Requests page.
 
 ## How changes flow
 
-1. **Create a branch** from `main`: `git checkout -b feature/<thing>` (or `fix/<thing>`).
-2. **Make your change**, committing often with conventional-style messages:
-   - `feat:` new functionality · `fix:` a bug · `docs:` documentation ·
-     `chore:` tooling/maintenance
-3. **Push** your branch and open a **pull request against `main`**.
-4. **CI must be green** and at least one reviewer should approve before merging.
-   `main` is protected: no direct pushes, every merge goes through a reviewed PR.
+1. **Create a branch from `dev`:** `git checkout -b feat/<thing>` (or `fix/<thing>`,
+   `docs/<thing>`, `chore/<thing>`).
+2. **Make your change**, committing often with conventional messages:
+   `feat:` new functionality · `fix:` a bug · `docs:` documentation ·
+   `refactor:` restructuring · `chore:` tooling/maintenance · `ci:` workflows.
+3. **Push** your branch and open a **draft pull request against `dev`** as soon as it is
+   pushed. Custom-branch pushes do not run CI; PRs do.
+4. **CI must be green** and a human admin reviews and merges. Agents and contributors do
+   not merge their own PRs.
+5. **Release** by opening a PR `dev → main` when the work is ready for production.
 
-> **WIP on `dev`:** for in-progress scratch work that you don't want to run CI or
-> deploy from yet, commit directly to the `dev` branch instead. Pushes to `dev`
-> trigger nothing (no CI, no production deploy — only a Vercel preview). Open a PR
-> `dev → main` when it's ready to release.
+`main` is protected: no direct pushes, every merge goes through a reviewed PR. Pushes to
+`dev` run CI and deploy a Vercel preview; pushes to `main` run CI and deploy production.
 
 ## Checks every change must pass
 
-| Check              | When                      | What runs                                                                                             |
-| ------------------ | ------------------------- | ----------------------------------------------------------------------------------------------------- |
-| Pre-commit hook    | `git commit`              | `lint-staged` → `oxlint` on staged `*.{ts,tsx}` files (can be bypassed with `--no-verify`, but don't) |
-| Local build + lint | before pushing            | `npm run build` + `npm run lint`                                                                      |
-| CI                 | every PR + push to `main` | `npm ci` + `npm run build` + `npm run lint`                                                           |
+| Check              | When                        | What runs                                                 |
+| ------------------ | --------------------------- | --------------------------------------------------------- |
+| Pre-commit hook    | `git commit`                | Husky → `lint-staged` → Prettier + oxlint on staged files |
+| Local build + lint | before pushing              | `npm run build` + `npm run lint`                          |
+| Formatting         | before pushing              | `npm run format:check`                                    |
+| CI                 | every PR + push to main/dev | `npm ci` + `npm run build` + `npm run lint`               |
 
 `npm run build` is `tsc -b` (type-check) then `vite build`. `npm run lint` is `oxlint`.
-There is **no test runner** in this project — verify behavior in the dev server.
+Prettier runs in the pre-commit hook; CI does not check formatting.
+
+There is **no test runner** in this project. Verify behavior in the dev server. For data
+and Firestore-rules changes, use the local emulator (see below).
 
 > **Errors vs warnings:** oxlint treats style-level issues (e.g. unused variables,
 > missing hook deps) as _warnings_ — they do not fail the hook or CI. Both gates block
@@ -54,18 +61,18 @@ There is **no test runner** in this project — verify behavior in the dev serve
 - **`src/pages/`** — the screens, one folder per area.
 - **`src/App.tsx`** — hash-based routing and the layout shell.
 - **`firestore.rules`** — security rules (deployed separately, see below).
-- **`meganinho.wiki/`** — a Git submodule; the full documentation lives there.
-
-The wiki is the deep reference: [**Development**](https://github.com/erta-ualg/ninho.wiki) →
-Development, Tech-Overview, Data-Model, Auth-and-Permissions, Security-Rules.
+- **`scripts/`** — checked-in developer scripts (emulator seeding).
+- **`docs/superpowers/`** — specs and implementation plans.
+- **`AGENTS.md`** — the architecture and permission contract for agents.
 
 ## Adding a new page
 
 Routes are hash-based strings handled in `App.tsx` (e.g. `#/car`):
 
 1. Create the page component, e.g. `src/pages/myarea/MyPage.tsx` (default-export a component).
-2. In `App.tsx`: add the name to `isValidPage`, add a `pageToCrumbs` case, add a render
-   line `{page === "myarea" && <MyPage />}`.
+2. In `App.tsx`: add the name to `isValidPage` (or the dynamic prefix to `hashToPage`),
+   add a `pageToCrumbs` case, and add a render line
+   `{page === "myarea" && <MyPage />}`.
 3. (Optional) add a link in `src/components/Sidebar.tsx`.
 
 ## Adding a new feature that stores data
@@ -78,20 +85,37 @@ Routes are hash-based strings handled in `App.tsx` (e.g. `#/car`):
 ## Deploying Firestore rules
 
 Code changes **do not** deploy rules. When `firestore.rules` changes, paste the updated
-file into the Firebase console (Firestore → Rules) and publish. See the wiki's
-Firebase-Setup for the project details.
+file into the Firebase console (Firestore → Rules) and publish.
 
-## Updating the wiki
+## Local Firestore emulator
 
-Work inside `meganinho.wiki/`, then record the new submodule pointer in this repo:
+Auth stays on the real Firebase project; only Firestore is emulated. This lets you test
+rules and data without touching production.
 
 ```bash
-git -C meganinho.wiki add .
-git -C meganinho.wiki commit -m "Update documentation"
-git -C meganinho.wiki push origin master
-git add meganinho.wiki
-git commit -m "chore: update wiki reference"
+# 1. Enable the emulator hook (the copy is ignored)
+#    PowerShell: Copy-Item .env.example .env.local
+#    bash:       cp .env.example .env.local
+
+# 2. Start Firestore + the Emulator UI
+npm run emulators
+
+# 3. Seed your account and sample data
+#    PowerShell: $env:SEED_EMAIL="you@example.com"; npm run seed:emulator
+#    bash:       SEED_EMAIL=you@example.com npm run seed:emulator
+
+# 4. Sign in with that Google account
+npm run dev
 ```
+
+Firestore runs on `8090`; the Emulator UI runs on `4000`. Change
+`users/{your-email}.department` in the Emulator UI to test another role. See `AGENTS.md`
+for the full emulator notes and port caveats.
+
+## Documentation
+
+Put new technical documentation in `AGENTS.md` or `docs/`. The old wiki submodule has been
+removed; do not recreate it or add new wiki links.
 
 ## Branch protection on `main` (recommended settings)
 
@@ -103,4 +127,4 @@ These are applied in GitHub → Settings → Branches. Recommended:
 
 ---
 
-For everything else, see the wiki. Welcome aboard!
+Welcome aboard!
