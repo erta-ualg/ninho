@@ -14,6 +14,8 @@ Meganinho is the **ERTA Formula Student team's management app** for the FSG car 
 - **Other services:** `ntfy.sh` for feedback/support chat, Vercel for static hosting.
 - **No router library, no global state library, no unit-test runner.**
 
+Production: <https://ninho.fs-erta.com>. Dev preview: <https://dev.ninho.fs-erta.com>.
+
 The app is used by a small student team. Correct permissions, clean data, and a working build matter more than architectural novelty.
 
 ## 2. Read these first
@@ -72,6 +74,7 @@ The Firebase web config is hardcoded in `src/lib/firebase.ts`. It is public by d
 ├─ public/                 static assets
 ├─ scripts/                checked-in developer scripts (emulator seeding)
 ├─ docs/superpowers/       specs and implementation plans
+├─ .github/                workflows, PR/issue templates, CODEOWNERS, dependabot
 ├─ firestore.rules         security rules (deployed by hand)
 ├─ firebase.json           emulator config
 ├─ package.json            scripts + dependencies + lint-staged
@@ -216,12 +219,14 @@ Money is stored as plain EUR numbers, never formatted strings. Completion is an 
 - Open a **draft PR** against `dev` as soon as the branch is pushed. Custom-branch pushes do not trigger CI; PRs do.
 - CI runs `npm ci`, `npm run build`, and `npm run lint` on every PR and on pushes to `main`/`dev`.
 - A human admin reviews and merges to `dev`. Agents do not merge.
-- `main` is protected. Releases are `dev → main` PRs. Pushes to `main` deploy production; pushes to `dev` deploy a Vercel preview.
+- `main` is the release branch. The repo is currently on GitHub Free, so branch protection is **not enforceable**; treat `main` as review-only by process and do not rely on settings. Releases are `dev → main` PRs. Pushes to `main` deploy <https://ninho.fs-erta.com>; pushes to `dev` deploy <https://dev.ninho.fs-erta.com>.
 - Pre-commit runs Husky → lint-staged → Prettier + oxlint. Do not use `--no-verify`.
 
 ### Dependencies
 
 Add a package only when there is no small in-repo solution. Ask first, explain what it replaces, and prefer existing utilities. Commit `package.json` and `package-lock.json` together, and keep new packages out of the browser bundle when they are tooling-only (e.g. `prettier`, `firebase-tools`, `firebase-admin`).
+
+Dependabot is enabled for npm and GitHub Actions (`.github/dependabot.yml`). Treat its PRs like any other change: review the release notes, run the normal checks, and do not merge blindly.
 
 ### Specs and plans
 

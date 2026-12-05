@@ -18,6 +18,9 @@ in Firestore, and `localhost` must be an authorized domain for Google sign-in. I
 not have a user document yet, the app shows an access-request code that an admin can
 approve from the Access Requests page.
 
+**Live URLs:** production is <https://ninho.fs-erta.com>; the `dev` preview is
+<https://dev.ninho.fs-erta.com>.
+
 ## How changes flow
 
 1. **Create a branch from `dev`:** `git checkout -b feat/<thing>` (or `fix/<thing>`,
@@ -31,8 +34,10 @@ approve from the Access Requests page.
    not merge their own PRs.
 5. **Release** by opening a PR `dev → main` when the work is ready for production.
 
-`main` is protected: no direct pushes, every merge goes through a reviewed PR. Pushes to
-`dev` run CI and deploy a Vercel preview; pushes to `main` run CI and deploy production.
+`main` is the release branch and should only receive reviewed PRs. The repository is
+currently on GitHub Free, so branch protection is **not enforceable**; reviewers must
+enforce this by process until the org is upgraded. Pushes to `dev` run CI and deploy a
+Vercel preview; pushes to `main` run CI and deploy production.
 
 ## Checks every change must pass
 
@@ -53,6 +58,12 @@ and Firestore-rules changes, use the local emulator (see below).
 > missing hook deps) as _warnings_ — they do not fail the hook or CI. Both gates block
 > lint **errors** only. Keep the diff warning-free anyway: reviewers check for new
 > warnings during review.
+
+## Dependency updates
+
+Dependabot opens weekly PRs for npm and GitHub Actions updates. Review the release notes,
+run the normal checks, and merge deliberately. Do not batch unrelated dependency changes
+into a feature PR.
 
 ## Where things are
 

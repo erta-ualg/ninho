@@ -4,6 +4,9 @@ Meganinho is a Vite + React app for tracking the ERTA Formula Student team's eng
 workflow. It presents commits, test runs, timelines, parts, tasks, and car configs in a
 single dashboard-style interface.
 
+**Production:** <https://ninho.fs-erta.com>  
+**Dev preview:** <https://dev.ninho.fs-erta.com>
+
 ## Stack
 
 - React 19
