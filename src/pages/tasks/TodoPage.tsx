@@ -69,9 +69,7 @@ export default function TodoPage({
       ) : loading ? (
         <p className="text-sm text-base-content/50">Loading…</p>
       ) : groups.length === 0 ? (
-        <p className="text-sm text-base-content/50">
-          No open tasks anywhere.
-        </p>
+        <p className="text-sm text-base-content/50">No open tasks anywhere.</p>
       ) : (
         groups.map((group) => (
           <div
@@ -91,7 +89,9 @@ export default function TodoPage({
                     key={task.id}
                     className={
                       "flex items-center gap-3 rounded-box border border-base-300 bg-base-200/40 px-3 py-2" +
-                      (onOpenTask ? " cursor-pointer hover:border-primary/40" : "")
+                      (onOpenTask
+                        ? " cursor-pointer hover:border-primary/40"
+                        : "")
                     }
                     onClick={onOpenTask ? () => onOpenTask(task.id) : undefined}
                   >

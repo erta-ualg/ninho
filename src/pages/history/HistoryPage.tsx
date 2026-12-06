@@ -4,13 +4,16 @@ export default function HistoryPage() {
       <div className="flex items-center gap-3">
         <div>
           <h1 className="text-3xl font-bold">History</h1>
-          <p className="text-sm italic text-base-content/50">Project activity feed, approvals, and structural changes.</p>
+          <p className="text-sm italic text-base-content/50">
+            Project activity feed, approvals, and structural changes.
+          </p>
         </div>
         <div className="badge badge-outline badge-info">Activity</div>
       </div>
 
       <p className="max-w-2xl text-base-content/70">
-        This page will hold the project activity feed, approvals, and recent structural changes.
+        This page will hold the project activity feed, approvals, and recent
+        structural changes.
       </p>
 
       <div className="card bg-base-100 border border-base-300 rounded-box">
@@ -24,5 +27,5 @@ export default function HistoryPage() {
         </div>
       </div>
     </div>
-  )
+  );
 }

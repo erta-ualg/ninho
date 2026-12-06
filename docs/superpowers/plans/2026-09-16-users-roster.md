@@ -12,7 +12,7 @@
 
 - No test runner in this project — verify with `npm run build` and `npm run lint`; sanity-check UI in the dev server.
 - New files: no semicolons, single quotes, 2-space indent. Edits to `src/App.tsx` and `src/components/Sidebar.tsx` keep their existing semicolon style.
-- No comments unless the *why* is non-obvious.
+- No comments unless the _why_ is non-obvious.
 - Async Firestore results are typed interfaces; page components own loading/error state locally (cancelled-flag pattern).
 - TS strict options apply: `noUnusedLocals`, `noUnusedParameters`, `verbatimModuleSyntax`, `erasableSyntaxOnly` in the built config — no unused imports/params, type-only imports via `import type`.
 - oxlint errors fail the build gate; style-level warnings exit 0 (reviewer's job, not the hook's).
@@ -24,9 +24,11 @@
 ### Task 1: `src/lib/users.ts` — roster data layer
 
 **Files:**
+
 - Create: `src/lib/users.ts`
 
 **Interfaces:**
+
 - Consumes: Firebase `db` from `src/lib/firebase`, Firestore `collection`/`getDocs`.
 - Produces: `export interface RosterUser { docId: string; email: string; username: string; department: string; photoURL: string }` and `export async function getUsers(): Promise<RosterUser[]>`.
 
@@ -35,34 +37,36 @@
 `src/lib/users.ts`:
 
 ```ts
-import { collection, getDocs } from 'firebase/firestore'
-import { db } from './firebase'
+import { collection, getDocs } from "firebase/firestore";
+import { db } from "./firebase";
 
 export interface RosterUser {
-  docId: string
-  email: string
-  username: string
-  department: string
-  photoURL: string
+  docId: string;
+  email: string;
+  username: string;
+  department: string;
+  photoURL: string;
 }
 
 function mapDoc(d: {
-  id: string
-  data: () => Record<string, unknown>
+  id: string;
+  data: () => Record<string, unknown>;
 }): RosterUser {
-  const data = d.data() as Record<string, unknown>
+  const data = d.data() as Record<string, unknown>;
   return {
     docId: d.id,
-    email: typeof data.email === 'string' ? data.email : '',
-    username: typeof data.username === 'string' ? data.username : '',
-    department: typeof data.department === 'string' ? data.department : '',
-    photoURL: typeof data.photoURL === 'string' ? data.photoURL : '',
-  }
+    email: typeof data.email === "string" ? data.email : "",
+    username: typeof data.username === "string" ? data.username : "",
+    department: typeof data.department === "string" ? data.department : "",
+    photoURL: typeof data.photoURL === "string" ? data.photoURL : "",
+  };
 }
 
 export async function getUsers(): Promise<RosterUser[]> {
-  const snap = await getDocs(collection(db, 'users'))
-  return snap.docs.map(mapDoc).sort((a, b) => a.username.localeCompare(b.username))
+  const snap = await getDocs(collection(db, "users"));
+  return snap.docs
+    .map(mapDoc)
+    .sort((a, b) => a.username.localeCompare(b.username));
 }
 ```
 
@@ -88,9 +92,11 @@ git commit -m "feat: add users roster data layer"
 ### Task 2: `src/pages/team/UsersRosterPage.tsx` — page component
 
 **Files:**
+
 - Create: `src/pages/team/UsersRosterPage.tsx`
 
 **Interfaces:**
+
 - Consumes: `getUsers`, `RosterUser` from `../lib/users` (Task 1); `useAuth` from `../lib/authContext`; `safePhotoUrl` from `../lib/accessRequests`; `DEPARTMENT_DISPLAY`, `departmentDisplay` from `../lib/departments`.
 - Produces: `export default function UsersRosterPage()` — the full page (header, toggle, both views). No explicit return type (matches existing pages; React 19 has no global `JSX` namespace).
 
@@ -99,31 +105,31 @@ git commit -m "feat: add users roster data layer"
 `src/pages/team/UsersRosterPage.tsx`:
 
 ```tsx
-import { useEffect, useMemo, useState } from 'react'
-import { useAuth } from '../../lib/authContext'
-import { getUsers, type RosterUser } from '../../lib/users'
-import { safePhotoUrl } from '../../lib/accessRequests'
-import { DEPARTMENT_DISPLAY, departmentDisplay } from '../../lib/departments'
+import { useEffect, useMemo, useState } from "react";
+import { useAuth } from "../../lib/authContext";
+import { getUsers, type RosterUser } from "../../lib/users";
+import { safePhotoUrl } from "../../lib/accessRequests";
+import { DEPARTMENT_DISPLAY, departmentDisplay } from "../../lib/departments";
 
 const DEPT_ORDER = [
-  'dynamics',
-  'cha6aero',
-  'powtelec',
-  'software',
-  'teamleader',
-  'marketing',
-  'management',
-]
+  "dynamics",
+  "cha6aero",
+  "powtelec",
+  "software",
+  "teamleader",
+  "marketing",
+  "management",
+];
 
-type View = 'list' | 'grouped'
+type View = "list" | "grouped";
 
 interface MemberRowProps {
-  user: RosterUser
-  showEmail: boolean
+  user: RosterUser;
+  showEmail: boolean;
 }
 
 function MemberAvatar({ user }: { user: RosterUser }) {
-  const photo = safePhotoUrl(user.photoURL)
+  const photo = safePhotoUrl(user.photoURL);
   if (photo) {
     return (
       <img
@@ -133,82 +139,84 @@ function MemberAvatar({ user }: { user: RosterUser }) {
         loading="lazy"
         className="size-9 rounded-full object-cover"
       />
-    )
+    );
   }
   return (
     <div className="grid size-9 place-items-center rounded-full bg-primary/15 font-medium">
       {(user.username || user.email).slice(0, 1).toUpperCase()}
     </div>
-  )
+  );
 }
 
 function MemberRow({ user, showEmail }: MemberRowProps) {
   return (
     <div className="flex items-center gap-3">
       <MemberAvatar user={user} />
-      <span className="font-medium">{user.username || user.email || 'Unknown'}</span>
+      <span className="font-medium">
+        {user.username || user.email || "Unknown"}
+      </span>
       {showEmail && (
         <span className="ml-auto font-mono text-sm text-base-content/60">
-          {user.email || '—'}
+          {user.email || "—"}
         </span>
       )}
     </div>
-  )
+  );
 }
 
 export default function UsersRosterPage() {
-  const auth = useAuth()
-  const [users, setUsers] = useState<RosterUser[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
-  const [view, setView] = useState<View>('list')
+  const auth = useAuth();
+  const [users, setUsers] = useState<RosterUser[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [view, setView] = useState<View>("list");
 
   const showEmail =
-    auth.state === 'authorized' &&
-    (auth.profile.department === 'software' ||
-      auth.profile.department === 'teamleader')
+    auth.state === "authorized" &&
+    (auth.profile.department === "software" ||
+      auth.profile.department === "teamleader");
 
   useEffect(() => {
-    let cancelled = false
+    let cancelled = false;
     getUsers()
       .then((list) => {
-        if (cancelled) return
-        setUsers(list)
-        setLoading(false)
+        if (cancelled) return;
+        setUsers(list);
+        setLoading(false);
       })
       .catch(() => {
-        if (cancelled) return
-        setError('Could not load the team roster.')
-        setLoading(false)
-      })
+        if (cancelled) return;
+        setError("Could not load the team roster.");
+        setLoading(false);
+      });
     return () => {
-      cancelled = true
-    }
-  }, [])
+      cancelled = true;
+    };
+  }, []);
 
   const groups = useMemo(() => {
-    const byDept = new Map<string, RosterUser[]>()
+    const byDept = new Map<string, RosterUser[]>();
     for (const user of users) {
       const bucket = DEPARTMENT_DISPLAY[user.department]
         ? user.department
-        : '__other__'
-      const list = byDept.get(bucket)
-      if (list) list.push(user)
-      else byDept.set(bucket, [user])
+        : "__other__";
+      const list = byDept.get(bucket);
+      if (list) list.push(user);
+      else byDept.set(bucket, [user]);
     }
-    const result: { key: string; label: string; members: RosterUser[] }[] = []
+    const result: { key: string; label: string; members: RosterUser[] }[] = [];
     for (const dept of DEPT_ORDER) {
-      const members = byDept.get(dept)
+      const members = byDept.get(dept);
       if (members && members.length > 0) {
-        result.push({ key: dept, label: departmentDisplay(dept), members })
+        result.push({ key: dept, label: departmentDisplay(dept), members });
       }
     }
-    const others = byDept.get('__other__')
+    const others = byDept.get("__other__");
     if (others && others.length > 0) {
-      result.push({ key: '__other__', label: 'Other', members: others })
+      result.push({ key: "__other__", label: "Other", members: others });
     }
-    return result
-  }, [users])
+    return result;
+  }, [users]);
 
   return (
     <div className="max-w-full space-y-6">
@@ -222,15 +230,15 @@ export default function UsersRosterPage() {
       <div role="tablist" className="tabs tabs-box">
         <button
           role="tab"
-          className={'tab ' + (view === 'list' ? 'tab-active' : '')}
-          onClick={() => setView('list')}
+          className={"tab " + (view === "list" ? "tab-active" : "")}
+          onClick={() => setView("list")}
         >
           List
         </button>
         <button
           role="tab"
-          className={'tab ' + (view === 'grouped' ? 'tab-active' : '')}
-          onClick={() => setView('grouped')}
+          className={"tab " + (view === "grouped" ? "tab-active" : "")}
+          onClick={() => setView("grouped")}
         >
           Grouped
         </button>
@@ -239,11 +247,14 @@ export default function UsersRosterPage() {
       {error ? (
         <div role="alert" className="alert alert-error">
           <span>{error}</span>
-          <button className="btn btn-sm btn-outline" onClick={() => location.reload()}>
+          <button
+            className="btn btn-sm btn-outline"
+            onClick={() => location.reload()}
+          >
             Retry
           </button>
         </div>
-      ) : view === 'list' ? (
+      ) : view === "list" ? (
         <div className="card bg-base-100 border border-base-300 rounded-box overflow-hidden">
           <div className="card-body">
             <div className="mt-3 overflow-x-auto">
@@ -283,7 +294,7 @@ export default function UsersRosterPage() {
                         <td>{departmentDisplay(user.department)}</td>
                         {showEmail && (
                           <td className="font-mono text-sm">
-                            {user.email || '—'}
+                            {user.email || "—"}
                           </td>
                         )}
                       </tr>
@@ -323,7 +334,11 @@ export default function UsersRosterPage() {
                   </div>
                   <div className="mt-2 space-y-3">
                     {group.members.map((user) => (
-                      <MemberRow key={user.docId} user={user} showEmail={showEmail} />
+                      <MemberRow
+                        key={user.docId}
+                        user={user}
+                        showEmail={showEmail}
+                      />
                     ))}
                   </div>
                 </div>
@@ -333,7 +348,7 @@ export default function UsersRosterPage() {
         </div>
       )}
     </div>
-  )
+  );
 }
 ```
 
@@ -357,9 +372,11 @@ git commit -m "feat: add team roster page with list and grouped views"
 ### Task 3: Register the route in `App.tsx`
 
 **Files:**
+
 - Modify: `src/App.tsx` (imports ~line 30; `isValidPage` list; `pageToCrumbs` switch; `<main>` render list)
 
 **Interfaces:**
+
 - Consumes: `UsersRosterPage` from `./pages/team/UsersRosterPage` (Task 2).
 - Produces: route string `users-roster` navigable via `Sidebar` and directly via hash `#/users-roster`.
 
@@ -399,7 +416,9 @@ In `pageToCrumbs()`, add a case (place it after the `"access-requests"` case, be
 In `<main>`, after the `access-requests` render line (line 348), add:
 
 ```tsx
-              {page === "users-roster" && <UsersRosterPage />}
+{
+  page === "users-roster" && <UsersRosterPage />;
+}
 ```
 
 - [ ] **Step 5: Verify build + lint**
@@ -422,9 +441,11 @@ git commit -m "feat: register team roster route"
 ### Task 4: Add the "Team" nav group and icon to `Sidebar.tsx`
 
 **Files:**
+
 - Modify: `src/components/Sidebar.tsx` (nav list after the Departments section ≈ lines 153–156; icon definitions ≈ line 551+)
 
 **Interfaces:**
+
 - Consumes: `page` and `onNavigate` props already passed to `<Sidebar>`.
 - Produces: a collapsible "Team" group (open when `page === "users-roster"`) containing a "Users" item that navigates to `users-roster`.
 
@@ -433,28 +454,27 @@ git commit -m "feat: register team roster route"
 In `src/components/Sidebar.tsx`, after the Departments `</details></li>` block (the one ending around line 154) and before the `commits` `<li>` (line 156), insert:
 
 ```tsx
-          <li className="rounded-box">
-            <details open={page === "users-roster"}>
-              <summary className="transition-all duration-200">
-                <UsersIcon /> Team
-              </summary>
-              <ul>
-                <li
-                  className={
-                    "rounded-box " +
-                    (page === "users-roster" ? "menu-active" : "")
-                  }
-                >
-                  <button
-                    className="transition-all duration-200"
-                    onClick={() => onNavigate("users-roster")}
-                  >
-                    Users
-                  </button>
-                </li>
-              </ul>
-            </details>
-          </li>
+<li className="rounded-box">
+  <details open={page === "users-roster"}>
+    <summary className="transition-all duration-200">
+      <UsersIcon /> Team
+    </summary>
+    <ul>
+      <li
+        className={
+          "rounded-box " + (page === "users-roster" ? "menu-active" : "")
+        }
+      >
+        <button
+          className="transition-all duration-200"
+          onClick={() => onNavigate("users-roster")}
+        >
+          Users
+        </button>
+      </li>
+    </ul>
+  </details>
+</li>
 ```
 
 - [ ] **Step 2: Add the UsersIcon component**
@@ -479,7 +499,7 @@ function UsersIcon() {
       <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
       <path d="M16 3.13a4 4 0 0 1 0 7.75" />
     </svg>
-  )
+  );
 }
 ```
 
@@ -494,6 +514,7 @@ Expected: passes.
 - [ ] **Step 4: Dev-server sanity check**
 
 Run: `npm run dev`, open http://localhost:5173, and confirm:
+
 - The sidebar shows a collapsed **Team** group with a **Users** item.
 - Clicking it shows `Home / Team / Users` breadcrumbs and the roster page.
 - The toggle switches between a zebra list (alpha by username) and grouped cards in fixed department order with count badges.

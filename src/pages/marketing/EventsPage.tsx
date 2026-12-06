@@ -24,7 +24,12 @@ const fields: readonly MarketingField[] = [
   { key: "type", label: "Type", type: "select", options: EVENT_TYPES },
   { key: "expectedAttendees", label: "Expected attendees", type: "number" },
   { key: "status", label: "Status", type: "select", options: EVENT_STATUSES },
-  { key: "visibility", label: "Visibility", type: "select", options: EVENT_VISIBILITIES },
+  {
+    key: "visibility",
+    label: "Visibility",
+    type: "select",
+    options: EVENT_VISIBILITIES,
+  },
   { key: "notes", label: "Notes", type: "textarea" },
 ];
 const empty: Record<string, string | number> = {
@@ -85,7 +90,8 @@ export default function EventsPage() {
       }
       onSave={async (v, row) => {
         const values = v as unknown as Record<string, unknown>;
-        const visibility = values.visibility === "private" ? "private" : "public";
+        const visibility =
+          values.visibility === "private" ? "private" : "public";
         const creator =
           (row ? (row as TeamEvent).createdBy : "") ||
           (auth.state === "authorized" ? auth.profile.username : "");

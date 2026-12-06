@@ -64,8 +64,7 @@ function mapDoc(d: {
     id: d.id,
     type: data.type === "expense" ? "expense" : "income",
     category: typeof data.category === "string" ? data.category : "Other",
-    description:
-      typeof data.description === "string" ? data.description : "",
+    description: typeof data.description === "string" ? data.description : "",
     amount: toNumber(data.amount),
     date: typeof data.date === "string" ? data.date : "",
     addedBy: typeof data.addedBy === "string" ? data.addedBy : "",

@@ -22,12 +22,14 @@
 ### Task 1: Remove `received` and relabel `committed` as Budget
 
 **Files:**
+
 - Modify: `src/lib/sponsors.ts`
 - Modify: `src/components/SponsorFormModal.tsx`
 - Modify: `src/pages/sponsors/SponsorsOverviewPage.tsx`
 - Modify: `src/pages/sponsors/SponsorsRosterPage.tsx`
 
 **Interfaces:**
+
 - Consumes: nothing from earlier tasks.
 - Produces: `Sponsor` and `SponsorInput` no longer have a `received` property. `committed: number` remains on both. No new exports.
 
@@ -44,31 +46,31 @@ Delete `received: toNumber(input.received),` from `updateSponsor` (was line 181)
 Result for `addSponsor`:
 
 ```ts
-  await addDoc(collection(db, COLLECTION), {
-    ...input,
-    committed: toNumber(input.committed),
-    notes: initialNotes.map((n) => ({
-      text: n.text,
-      by: n.by,
-      at: n.at instanceof Date ? n.at : new Date(),
-    })),
-    createdAt: serverTimestamp(),
-    updatedAt: serverTimestamp(),
-  });
+await addDoc(collection(db, COLLECTION), {
+  ...input,
+  committed: toNumber(input.committed),
+  notes: initialNotes.map((n) => ({
+    text: n.text,
+    by: n.by,
+    at: n.at instanceof Date ? n.at : new Date(),
+  })),
+  createdAt: serverTimestamp(),
+  updatedAt: serverTimestamp(),
+});
 ```
 
 Result for `updateSponsor`:
 
 ```ts
-  await setDoc(
-    doc(db, COLLECTION, id),
-    {
-      ...input,
-      committed: toNumber(input.committed),
-      updatedAt: serverTimestamp(),
-    },
-    { merge: true },
-  );
+await setDoc(
+  doc(db, COLLECTION, id),
+  {
+    ...input,
+    committed: toNumber(input.committed),
+    updatedAt: serverTimestamp(),
+  },
+  { merge: true },
+);
 ```
 
 - [ ] **Step 2: Update the form modal**
@@ -81,16 +83,16 @@ Delete `received: sponsor.received,` from the edit-mode initializer.
 Replace the two-column money row (the `<div className="grid grid-cols-2 gap-3">` block containing Committed and Received) with a single full-width field:
 
 ```tsx
-          <div>
-            <label className="label text-sm pb-1">Budget (€)</label>
-            <input
-              type="number"
-              min={0}
-              value={form.committed}
-              onChange={(e) => set("committed", Number(e.target.value))}
-              className="input input-bordered input-sm w-full font-mono"
-            />
-          </div>
+<div>
+  <label className="label text-sm pb-1">Budget (€)</label>
+  <input
+    type="number"
+    min={0}
+    value={form.committed}
+    onChange={(e) => set("committed", Number(e.target.value))}
+    className="input input-bordered input-sm w-full font-mono"
+  />
+</div>
 ```
 
 - [ ] **Step 3: Update the overview page**
@@ -100,22 +102,31 @@ In `src/pages/sponsors/SponsorsOverviewPage.tsx`:
 Remove the `received` reduce (was line 39) and drop `received` from the returned object (was line 41):
 
 ```tsx
-  const stats = useMemo(() => {
-    const active = sponsors.filter(s => s.status === 'active')
-    const committed = sponsors.reduce((a, s) => a + s.committed, 0)
-    const pending = sponsors.filter(s => s.status === 'pending' || s.status === 'lead')
-    return { total: sponsors.length, active: active.length, committed, pending: pending.length }
-  }, [sponsors])
+const stats = useMemo(() => {
+  const active = sponsors.filter((s) => s.status === "active");
+  const committed = sponsors.reduce((a, s) => a + s.committed, 0);
+  const pending = sponsors.filter(
+    (s) => s.status === "pending" || s.status === "lead",
+  );
+  return {
+    total: sponsors.length,
+    active: active.length,
+    committed,
+    pending: pending.length,
+  };
+}, [sponsors]);
 ```
 
 Delete the entire "Received" stat `<div className="stat">` block (was lines 91-95). Relabel the Committed card title:
 
 ```tsx
-            <div className="stat">
-              <div className="stat-title">Budget</div>
-              <div className="stat-value">{loading ? '—' : '€' + stats.committed.toFixed(0)}</div>
-              <div className="stat-desc">Across all partners</div>
-            </div>
+<div className="stat">
+  <div className="stat-title">Budget</div>
+  <div className="stat-value">
+    {loading ? "—" : "€" + stats.committed.toFixed(0)}
+  </div>
+  <div className="stat-desc">Across all partners</div>
+</div>
 ```
 
 - [ ] **Step 4: Update the roster page**
@@ -127,9 +138,7 @@ Change the Committed header to `<th className="text-right">Budget</th>`.
 Delete the Received cell:
 
 ```tsx
-                      <td className="text-right font-mono">
-                        €{s.received.toFixed(0)}
-                      </td>
+<td className="text-right font-mono">€{s.received.toFixed(0)}</td>
 ```
 
 Change both `colSpan={10}` occurrences (loading row and empty row) to `colSpan={9}`.

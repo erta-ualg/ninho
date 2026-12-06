@@ -2,7 +2,12 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { getParts, type Part } from "../../lib/parts";
 import { getSystemStatuses, type SystemStatus } from "../../lib/systemStatus";
 import { getScratchpad, saveScratchpad } from "../../lib/scratchpad";
-import { canWriteSystem, DEPARTMENT_TO_PAGE, isAdmin, canManageTasksOnPage } from "../../lib/auth";
+import {
+  canWriteSystem,
+  DEPARTMENT_TO_PAGE,
+  isAdmin,
+  canManageTasksOnPage,
+} from "../../lib/auth";
 import { useAuth } from "../../lib/authContext";
 import SystemCompletionCard from "../../components/SystemCompletionCard";
 import SystemListManager from "../../components/SystemListManager";
@@ -333,13 +338,51 @@ export default function DepartmentPage({
                           <table className="table table-zebra table-sm">
                             <thead>
                               <tr>
-                                <SortableTh label="ID" sortKey="id" activeKey={deptPartsSortKey} direction={deptPartsSortDir} onSort={toggleDeptPartsSort} />
-                                <SortableTh label="Name" sortKey="displayName" activeKey={deptPartsSortKey} direction={deptPartsSortDir} onSort={toggleDeptPartsSort} />
+                                <SortableTh
+                                  label="ID"
+                                  sortKey="id"
+                                  activeKey={deptPartsSortKey}
+                                  direction={deptPartsSortDir}
+                                  onSort={toggleDeptPartsSort}
+                                />
+                                <SortableTh
+                                  label="Name"
+                                  sortKey="displayName"
+                                  activeKey={deptPartsSortKey}
+                                  direction={deptPartsSortDir}
+                                  onSort={toggleDeptPartsSort}
+                                />
                                 <th>Comments</th>
-                                <SortableTh label="System" sortKey="system" activeKey={deptPartsSortKey} direction={deptPartsSortDir} onSort={toggleDeptPartsSort} />
-                                <SortableTh label="Qty" sortKey="qty_per_car" activeKey={deptPartsSortKey} direction={deptPartsSortDir} onSort={toggleDeptPartsSort} className="text-right" />
-                                <SortableTh label="Unit cost" sortKey="cost_eur" activeKey={deptPartsSortKey} direction={deptPartsSortDir} onSort={toggleDeptPartsSort} className="text-right" />
-                                <SortableTh label="Make / Buy" sortKey="makebuy" activeKey={deptPartsSortKey} direction={deptPartsSortDir} onSort={toggleDeptPartsSort} />
+                                <SortableTh
+                                  label="System"
+                                  sortKey="system"
+                                  activeKey={deptPartsSortKey}
+                                  direction={deptPartsSortDir}
+                                  onSort={toggleDeptPartsSort}
+                                />
+                                <SortableTh
+                                  label="Qty"
+                                  sortKey="qty_per_car"
+                                  activeKey={deptPartsSortKey}
+                                  direction={deptPartsSortDir}
+                                  onSort={toggleDeptPartsSort}
+                                  className="text-right"
+                                />
+                                <SortableTh
+                                  label="Unit cost"
+                                  sortKey="cost_eur"
+                                  activeKey={deptPartsSortKey}
+                                  direction={deptPartsSortDir}
+                                  onSort={toggleDeptPartsSort}
+                                  className="text-right"
+                                />
+                                <SortableTh
+                                  label="Make / Buy"
+                                  sortKey="makebuy"
+                                  activeKey={deptPartsSortKey}
+                                  direction={deptPartsSortDir}
+                                  onSort={toggleDeptPartsSort}
+                                />
                               </tr>
                             </thead>
                             <tbody>

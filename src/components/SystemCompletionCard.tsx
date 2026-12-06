@@ -88,9 +88,7 @@ export default function SystemCompletionCard({
     setNote(existing?.note ?? "");
     const fallback = defaultDateRange();
     // The curated plan owns the window; a report may not move it.
-    setStartDate(
-      system.plannedStart || existing?.startDate || fallback.start,
-    );
+    setStartDate(system.plannedStart || existing?.startDate || fallback.start);
     setEndDate(system.plannedEnd || existing?.endDate || fallback.end);
     setSaveError(null);
   }

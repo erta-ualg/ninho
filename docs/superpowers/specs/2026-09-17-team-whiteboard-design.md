@@ -46,7 +46,13 @@ Three layers, matching existing patterns:
 Add:
 
 ```ts
-import { doc, getDoc, onSnapshot, setDoc, serverTimestamp } from 'firebase/firestore'
+import {
+  doc,
+  getDoc,
+  onSnapshot,
+  setDoc,
+  serverTimestamp,
+} from "firebase/firestore";
 
 export function subscribeScratchpad(
   pageKey: string,
@@ -56,14 +62,14 @@ export function subscribeScratchpad(
     doc(db, COLLECTION, pageKey),
     (snap) => {
       if (!snap.exists()) {
-        onText('')
-        return
+        onText("");
+        return;
       }
-      const data = snap.data() as Record<string, unknown>
-      onText(typeof data.text === 'string' ? data.text : '')
+      const data = snap.data() as Record<string, unknown>;
+      onText(typeof data.text === "string" ? data.text : "");
     },
-    () => onText(''),
-  )
+    () => onText(""),
+  );
 }
 ```
 

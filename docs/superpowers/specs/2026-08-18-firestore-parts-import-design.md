@@ -21,49 +21,49 @@ New dev dependencies: `firebase-admin`, `csv-parse`.
 
 ## Schema Mapping
 
-| Field | Source |
-|---|---|
-| `id` | Generated `FS26-XXX-NNN` (sequential per system in CSV order) |
-| `displayName` | `part` |
-| `system` | Full system name (e.g. `Suspension`) |
-| `system_code` | CSV `system` (e.g. `SU`) |
-| `weMade` | `makebuy == 'm'` |
-| `supplier` | `""` (empty, reserved) |
-| `material` | `""` (empty, reserved) |
-| `cost_eur` | `part_costs` parsed from European decimal format (e.g. `"301,49"` → `301.49`) |
-| `weight_g` | `0` (reserved) |
-| `status` | `"Active"` |
-| `cad_url` | `""` (empty, reserved) |
-| `rationale` | `""` (empty, reserved) |
-| `qty_per_car` | `part_quantity` |
-| `qty_spares` | `0` |
-| `is_assembly` | `false` |
-| `parent_assembly` | `assembly_no` |
-| `processes` | `[]` (reserved) |
-| `fasteners` | `[]` (reserved) |
-| `datasheet_url` | `""` (empty, reserved) |
-| `certifications` | `[]` (reserved) |
-| `serial_number` | `""` (empty, reserved) |
-| `comments` | `part_comments` |
-| `cost_eur_total` | `part_costs_sum` parsed |
-| `fsg_part_no` | `part_no` |
-| `assembly` | CSV `assembly` |
-| `sub_assembly` | CSV `sub_assembly` |
-| `makebuy` | `b` / `m` |
+| Field             | Source                                                                        |
+| ----------------- | ----------------------------------------------------------------------------- |
+| `id`              | Generated `FS26-XXX-NNN` (sequential per system in CSV order)                 |
+| `displayName`     | `part`                                                                        |
+| `system`          | Full system name (e.g. `Suspension`)                                          |
+| `system_code`     | CSV `system` (e.g. `SU`)                                                      |
+| `weMade`          | `makebuy == 'm'`                                                              |
+| `supplier`        | `""` (empty, reserved)                                                        |
+| `material`        | `""` (empty, reserved)                                                        |
+| `cost_eur`        | `part_costs` parsed from European decimal format (e.g. `"301,49"` → `301.49`) |
+| `weight_g`        | `0` (reserved)                                                                |
+| `status`          | `"Active"`                                                                    |
+| `cad_url`         | `""` (empty, reserved)                                                        |
+| `rationale`       | `""` (empty, reserved)                                                        |
+| `qty_per_car`     | `part_quantity`                                                               |
+| `qty_spares`      | `0`                                                                           |
+| `is_assembly`     | `false`                                                                       |
+| `parent_assembly` | `assembly_no`                                                                 |
+| `processes`       | `[]` (reserved)                                                               |
+| `fasteners`       | `[]` (reserved)                                                               |
+| `datasheet_url`   | `""` (empty, reserved)                                                        |
+| `certifications`  | `[]` (reserved)                                                               |
+| `serial_number`   | `""` (empty, reserved)                                                        |
+| `comments`        | `part_comments`                                                               |
+| `cost_eur_total`  | `part_costs_sum` parsed                                                       |
+| `fsg_part_no`     | `part_no`                                                                     |
+| `assembly`        | CSV `assembly`                                                                |
+| `sub_assembly`    | CSV `sub_assembly`                                                            |
+| `makebuy`         | `b` / `m`                                                                     |
 
 ## System Code Mapping
 
-| CSV system | Full name | id prefix |
-|---|---|---|
-| BR | Brakes | `FS26-BRK` |
-| DT | Drivetrain | `FS26-DRT` |
-| ET | Electronics | `FS26-ETC` |
-| FR | Frame | `FS26-FRM` |
-| LV | Low Voltage | `FS26-LV` |
-| MS | Safety | `FS26-SAF` |
-| ST | Steering | `FS26-STR` |
-| SU | Suspension | `FS26-SUS` |
-| WT | Wheels & Tires | `FS26-WHL` |
+| CSV system | Full name      | id prefix  |
+| ---------- | -------------- | ---------- |
+| BR         | Brakes         | `FS26-BRK` |
+| DT         | Drivetrain     | `FS26-DRT` |
+| ET         | Electronics    | `FS26-ETC` |
+| FR         | Frame          | `FS26-FRM` |
+| LV         | Low Voltage    | `FS26-LV`  |
+| MS         | Safety         | `FS26-SAF` |
+| ST         | Steering       | `FS26-STR` |
+| SU         | Suspension     | `FS26-SUS` |
+| WT         | Wheels & Tires | `FS26-WHL` |
 
 ## CSV Parsing Notes
 

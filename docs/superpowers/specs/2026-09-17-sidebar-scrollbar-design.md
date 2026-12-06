@@ -30,29 +30,31 @@ tab indentation:
 ```css
 /* Sidebar scrollbar: slim, blends into the dark panel, azure thumb on hover */
 .drawer-side {
-	scrollbar-width: thin;
-	scrollbar-color: color-mix(in oklab, var(--color-primary) 45%, transparent) transparent;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in oklab, var(--color-primary) 45%, transparent)
+    transparent;
 }
 
 .drawer-side::-webkit-scrollbar {
-	width: 6px;
+  width: 6px;
 }
 
 .drawer-side::-webkit-scrollbar-track {
-	background: transparent;
+  background: transparent;
 }
 
 .drawer-side::-webkit-scrollbar-thumb {
-	background: color-mix(in oklab, var(--color-primary) 45%, transparent);
-	border-radius: 9999px;
+  background: color-mix(in oklab, var(--color-primary) 45%, transparent);
+  border-radius: 9999px;
 }
 
 .drawer-side::-webkit-scrollbar-thumb:hover {
-	background: var(--color-primary);
+  background: var(--color-primary);
 }
 ```
 
 Behavior by engine:
+
 - **Firefox**: `scrollbar-width: thin` + `scrollbar-color` → a thin bar with a
   translucent azure thumb over a transparent track. Firefox ignores
   `::-webkit-scrollbar`.

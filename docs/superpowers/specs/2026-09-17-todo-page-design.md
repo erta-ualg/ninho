@@ -36,8 +36,8 @@ place so anyone can see at a glance what is left to do team-wide. It is a
    `getAllTasks` / `getTasks` stay untouched (TimelinePage and TasksCard keep
    using them).
 2. **Page** — `src/pages/tasks/TodoPage.tsx`: load via `getOpenTasks()`, group
-   + order client-side (grouping and label mapping are UI concerns), render
-   read-only lists.
+   - order client-side (grouping and label mapping are UI concerns), render
+     read-only lists.
 3. **Wiring** — route `todo` in `src/App.tsx` + top-level Sidebar nav item.
 
 ## Data layer changes (`src/lib/tasks.ts`)

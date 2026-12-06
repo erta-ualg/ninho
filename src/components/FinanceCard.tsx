@@ -90,9 +90,7 @@ export default function FinanceCard({
       <div className="card-body">
         <div className="flex items-center gap-2 mb-2">
           <span className="eyebrow">Finance</span>
-          <div className="badge badge-success badge-outline badge-sm">
-            Live
-          </div>
+          <div className="badge badge-success badge-outline badge-sm">Live</div>
         </div>
 
         <div className="stats stats-vertical shadow sm:stats-horizontal">
@@ -153,24 +151,61 @@ export default function FinanceCard({
           <table className="table table-zebra table-sm">
             <thead>
               <tr>
-                <SortableTh label="Date" sortKey="date" activeKey={sortKey} direction={sortDir} onSort={toggleSort} />
-                <SortableTh label="Type" sortKey="type" activeKey={sortKey} direction={sortDir} onSort={toggleSort} />
-                <SortableTh label="Category" sortKey="category" activeKey={sortKey} direction={sortDir} onSort={toggleSort} />
-                <SortableTh label="Description" sortKey="description" activeKey={sortKey} direction={sortDir} onSort={toggleSort} />
-                <SortableTh label="Amount" sortKey="amount" activeKey={sortKey} direction={sortDir} onSort={toggleSort} className="text-right" />
+                <SortableTh
+                  label="Date"
+                  sortKey="date"
+                  activeKey={sortKey}
+                  direction={sortDir}
+                  onSort={toggleSort}
+                />
+                <SortableTh
+                  label="Type"
+                  sortKey="type"
+                  activeKey={sortKey}
+                  direction={sortDir}
+                  onSort={toggleSort}
+                />
+                <SortableTh
+                  label="Category"
+                  sortKey="category"
+                  activeKey={sortKey}
+                  direction={sortDir}
+                  onSort={toggleSort}
+                />
+                <SortableTh
+                  label="Description"
+                  sortKey="description"
+                  activeKey={sortKey}
+                  direction={sortDir}
+                  onSort={toggleSort}
+                />
+                <SortableTh
+                  label="Amount"
+                  sortKey="amount"
+                  activeKey={sortKey}
+                  direction={sortDir}
+                  onSort={toggleSort}
+                  className="text-right"
+                />
                 {canEdit && <th />}
               </tr>
             </thead>
             <tbody>
               {loading ? (
                 <tr>
-                  <td colSpan={canEdit ? 6 : 5} className="text-center text-base-content/50">
+                  <td
+                    colSpan={canEdit ? 6 : 5}
+                    className="text-center text-base-content/50"
+                  >
                     Loading…
                   </td>
                 </tr>
               ) : sorted.length === 0 ? (
                 <tr>
-                  <td colSpan={canEdit ? 6 : 5} className="text-center text-base-content/50">
+                  <td
+                    colSpan={canEdit ? 6 : 5}
+                    className="text-center text-base-content/50"
+                  >
                     No ledger entries yet.
                   </td>
                 </tr>

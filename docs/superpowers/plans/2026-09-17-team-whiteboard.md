@@ -15,16 +15,18 @@
 - Commit directly on the `dev` branch (no feature branch, no worktree).
 - `todo.md` is user WIP — never stage or commit it (leave `-m` untouched otherwise).
 - File style: `scratchpad.ts` and `WhiteboardPage.tsx` use no semicolons + single quotes (match `src/pages/team/UsersRosterPage.tsx`); `App.tsx` and `Sidebar.tsx` use semicolons + double quotes. Do not reformat unrelated lines.
-- No code comments unless the *why* is non-obvious (match `scratchpad.ts` doc-comment style for the new export).
+- No code comments unless the _why_ is non-obvious (match `scratchpad.ts` doc-comment style for the new export).
 
 ---
 
 ### Task 1: Add live-subscribe helper to the scratchpad data layer
 
 **Files:**
+
 - Modify: `src/lib/scratchpad.ts`
 
 **Interfaces:**
+
 - Consumes: existing `db`, `COLLECTION` from this file.
 - Produces: `subscribeScratchpad(pageKey: string, onText: (text: string) => void): () => void` — registers a Firestore `onSnapshot` listener on `scratchpads/{pageKey}`; calls `onText('')` for a missing doc or listener error; returns the unsubscribe function.
 
@@ -33,7 +35,13 @@
 Edit `src/lib/scratchpad.ts` so the import line becomes:
 
 ```ts
-import { doc, onSnapshot, getDoc, setDoc, serverTimestamp } from 'firebase/firestore'
+import {
+  doc,
+  onSnapshot,
+  getDoc,
+  setDoc,
+  serverTimestamp,
+} from "firebase/firestore";
 ```
 
 Append after `saveScratchpad`:
@@ -52,14 +60,14 @@ export function subscribeScratchpad(
     doc(db, COLLECTION, pageKey),
     (snap) => {
       if (!snap.exists()) {
-        onText('')
-        return
+        onText("");
+        return;
       }
-      const data = snap.data() as Record<string, unknown>
-      onText(typeof data.text === 'string' ? data.text : '')
+      const data = snap.data() as Record<string, unknown>;
+      onText(typeof data.text === "string" ? data.text : "");
     },
-    () => onText(''),
-  )
+    () => onText(""),
+  );
 }
 ```
 
@@ -81,9 +89,11 @@ git commit -m "feat: add live scratchpad subscription helper"
 ### Task 2: Build the Whiteboard page
 
 **Files:**
+
 - Create: `src/pages/team/WhiteboardPage.tsx`
 
 **Interfaces:**
+
 - Consumes: `subscribeScratchpad` and `saveScratchpad` from `'../../lib/scratchpad'` (from Task 1).
 - Produces: default-exported `WhiteboardPage` (no props) that renders the full-page whiteboard.
 
@@ -92,60 +102,60 @@ git commit -m "feat: add live scratchpad subscription helper"
 Create `src/pages/team/WhiteboardPage.tsx` with exactly:
 
 ```tsx
-import { useEffect, useRef, useState } from 'react'
-import { saveScratchpad, subscribeScratchpad } from '../../lib/scratchpad'
+import { useEffect, useRef, useState } from "react";
+import { saveScratchpad, subscribeScratchpad } from "../../lib/scratchpad";
 
-const BOARD_KEY = 'team-whiteboard'
-const SAVE_DELAY_MS = 1200
+const BOARD_KEY = "team-whiteboard";
+const SAVE_DELAY_MS = 1200;
 
-type Status = 'connecting' | 'synced' | 'saving' | 'error'
+type Status = "connecting" | "synced" | "saving" | "error";
 
 export default function WhiteboardPage() {
-  const [text, setText] = useState('')
-  const [status, setStatus] = useState<Status>('connecting')
-  const textRef = useRef('')
-  const applyingRemoteRef = useRef(false)
-  const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const [text, setText] = useState("");
+  const [status, setStatus] = useState<Status>("connecting");
+  const textRef = useRef("");
+  const applyingRemoteRef = useRef(false);
+  const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     const unsubscribe = subscribeScratchpad(BOARD_KEY, (value) => {
-      if (value === textRef.current) return
-      applyingRemoteRef.current = true
-      textRef.current = value
-      setText(value)
-      applyingRemoteRef.current = false
-      setStatus('synced')
-    })
+      if (value === textRef.current) return;
+      applyingRemoteRef.current = true;
+      textRef.current = value;
+      setText(value);
+      applyingRemoteRef.current = false;
+      setStatus("synced");
+    });
     return () => {
-      unsubscribe()
-      if (saveTimer.current) clearTimeout(saveTimer.current)
-    }
-  }, [])
+      unsubscribe();
+      if (saveTimer.current) clearTimeout(saveTimer.current);
+    };
+  }, []);
 
   function handleChange(value: string) {
-    setText(value)
-    if (applyingRemoteRef.current) return
-    textRef.current = value
-    setStatus('saving')
-    if (saveTimer.current) clearTimeout(saveTimer.current)
+    setText(value);
+    if (applyingRemoteRef.current) return;
+    textRef.current = value;
+    setStatus("saving");
+    if (saveTimer.current) clearTimeout(saveTimer.current);
     saveTimer.current = setTimeout(async () => {
       try {
-        await saveScratchpad(BOARD_KEY, value)
-        setStatus('synced')
+        await saveScratchpad(BOARD_KEY, value);
+        setStatus("synced");
       } catch {
-        setStatus('error')
+        setStatus("error");
       }
-    }, SAVE_DELAY_MS)
+    }, SAVE_DELAY_MS);
   }
 
   const statusLabel =
-    status === 'connecting'
-      ? 'Connecting…'
-      : status === 'saving'
-        ? 'Saving…'
-        : status === 'error'
-          ? 'Error'
-          : 'Synced'
+    status === "connecting"
+      ? "Connecting…"
+      : status === "saving"
+        ? "Saving…"
+        : status === "error"
+          ? "Error"
+          : "Synced";
 
   return (
     <div className="max-w-full space-y-3">
@@ -154,8 +164,8 @@ export default function WhiteboardPage() {
         <h1 className="text-3xl font-semibold">Team Whiteboard</h1>
         <span
           className={
-            'text-[11px] font-mono ' +
-            (status === 'error' ? 'text-error' : 'text-base-content/40')
+            "text-[11px] font-mono " +
+            (status === "error" ? "text-error" : "text-base-content/40")
           }
         >
           {statusLabel}
@@ -168,7 +178,7 @@ export default function WhiteboardPage() {
         onChange={(event) => handleChange(event.target.value)}
       />
     </div>
-  )
+  );
 }
 ```
 
@@ -190,9 +200,11 @@ git commit -m "feat: add team whiteboard page"
 ### Task 3: Register the whiteboard route
 
 **Files:**
+
 - Modify: `src/App.tsx`
 
 **Interfaces:**
+
 - Consumes: `WhiteboardPage` (default export) from Task 2.
 - Produces: page id `whiteboard` recognized by `isValidPage`, its breadcrumbs, and its render branch.
 
@@ -226,7 +238,9 @@ Add a case to `pageToCrumbs` (after the `users-roster` case around line 213):
 Add a render branch (after the `users-roster` line 357):
 
 ```tsx
-              {page === "whiteboard" && <WhiteboardPage />}
+{
+  page === "whiteboard" && <WhiteboardPage />;
+}
 ```
 
 - [ ] **Step 5: Verify build and lint**
@@ -247,9 +261,11 @@ git commit -m "feat: register team whiteboard route"
 ### Task 4: Add the Team sidebar nav item
 
 **Files:**
+
 - Modify: `src/components/Sidebar.tsx`
 
 **Interfaces:**
+
 - Consumes: existing `page`/`onNavigate` props, the Team `<details>` group (lines 156-177).
 - Produces: a "Whiteboard" `<li>` inside the Team group navigating to `whiteboard`, rendered text-only like the existing Users item (no icon).
 
@@ -262,19 +278,14 @@ Change line 157 from `open={page === "users-roster"}` to `open={page === "users-
 After the `</li>` that closes the Users item (line 174), inside the Team `<ul>`, insert:
 
 ```tsx
-                <li
-                  className={
-                    "rounded-box " +
-                    (page === "whiteboard" ? "menu-active" : "")
-                  }
-                >
-                  <button
-                    className="transition-all duration-200"
-                    onClick={() => onNavigate("whiteboard")}
-                  >
-                    Whiteboard
-                  </button>
-                </li>
+<li className={"rounded-box " + (page === "whiteboard" ? "menu-active" : "")}>
+  <button
+    className="transition-all duration-200"
+    onClick={() => onNavigate("whiteboard")}
+  >
+    Whiteboard
+  </button>
+</li>
 ```
 
 - [ ] **Step 3: Verify build and lint**

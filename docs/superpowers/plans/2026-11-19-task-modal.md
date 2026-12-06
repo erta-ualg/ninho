@@ -31,9 +31,11 @@
 ### Task 1: `TaskFormModal` component
 
 **Files:**
+
 - Create: `src/components/TaskFormModal.tsx`
 
 **Interfaces:**
+
 - Consumes: `addTask`, `updateTask`, `DepartmentTask` from `src/lib/tasks.ts`.
 - Produces (used by Task 2):
 
@@ -67,9 +69,11 @@ git commit -m "feat: add task form modal for create and edit"
 ### Task 2: Rewire `TasksCard` to the modal
 
 **Files:**
+
 - Modify: `src/components/TasksCard.tsx`
 
 **Interfaces:**
+
 - Consumes: `TaskFormModal` (Task 1), existing `addTask`-era props (`department`, `username`, `canManage`), `reload()`.
 
 - [ ] **Step 1: Replace both inline rows and the card error state with modal wiring**
@@ -79,15 +83,24 @@ Remove: the inline add row (`draft`/`startDate`/`endDate` states, `handleAdd`, t
 Add: `const [adding, setAdding] = useState(false);` and `const [editingTask, setEditingTask] = useState<DepartmentTask | null>(null);`. Header row gains an "Add task" `btn btn-primary btn-sm` (visible when `canManage`) next to the open badge. Pencil button opens edit mode: `setEditingTask(task)`. Render at the card's end:
 
 ```tsx
-{(adding || editingTask) && (
-  <TaskFormModal
-    department={department}
-    username={username}
-    task={editingTask}
-    onClose={() => { setAdding(false); setEditingTask(null); }}
-    onSaved={() => { setAdding(false); setEditingTask(null); void reload(); }}
-  />
-)}
+{
+  (adding || editingTask) && (
+    <TaskFormModal
+      department={department}
+      username={username}
+      task={editingTask}
+      onClose={() => {
+        setAdding(false);
+        setEditingTask(null);
+      }}
+      onSaved={() => {
+        setAdding(false);
+        setEditingTask(null);
+        void reload();
+      }}
+    />
+  );
+}
 ```
 
 - [ ] **Step 2: Verify build and lint pass**
@@ -109,4 +122,4 @@ git commit -m "feat: task add/edit via modal in TasksCard"
 3. Edit a task → modal prefilled; after save the row shows new title/dates while creator, added date, and done date are unchanged; checkbox/completed state unaffected.
 4. A non-`canManage` viewer sees no "Add task" button and no pencil.
 5. Cancel closes the modal with no write; a successful save closes the modal before the list refreshes.
-6. *(Optional, two sessions)* Save an edit on a task another admin just deleted → "This task was deleted by someone else." inside the modal; no junk doc in Firestore.
+6. _(Optional, two sessions)_ Save an edit on a task another admin just deleted → "This task was deleted by someone else." inside the modal; no junk doc in Firestore.

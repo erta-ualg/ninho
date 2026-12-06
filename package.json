@@ -11,6 +11,10 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "emulators": "npx --yes firebase-tools@14.27.0 emulators:start --only firestore",
+    "seed:emulator": "node scripts/seed-firestore-emulator.mjs",
     "prepare": "husky"
   },
   "dependencies": {
@@ -33,9 +37,11 @@
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^6.0.4",
     "daisyui": "^5.7.16",
+    "firebase-admin": "^14.5.1",
     "husky": "^9.1.7",
     "lint-staged": "^17.5.1",
     "oxlint": "^1.75.0",
+    "prettier": "^3.10.2",
     "typescript": "~6.0.2",
     "vite": "^8.2.0"
   },
@@ -43,6 +49,10 @@
     "@grpc/grpc-js": "^1.13.6"
   },
   "lint-staged": {
-    "*.{ts,tsx}": "oxlint"
+    "*.{ts,tsx}": [
+      "prettier --write",
+      "oxlint"
+    ],
+    "*.{js,jsx,mjs,cjs,json,css,md,html,yml,yaml}": "prettier --write"
   }
 }

@@ -34,7 +34,9 @@ export default function MediaPage() {
   const { sorted, sortKey, sortDir, toggleSort } = useSort<MediaAsset>(
     rows,
     (asset, key) =>
-      key === "createdAt" ? asset.createdAt.getTime() : asset[key as keyof MediaAsset],
+      key === "createdAt"
+        ? asset.createdAt.getTime()
+        : asset[key as keyof MediaAsset],
   );
   async function addAsset() {
     if (!name.trim() || !url.trim() || !editable || auth.state !== "authorized")
@@ -138,10 +140,34 @@ export default function MediaPage() {
             <table className="table table-zebra table-sm">
               <thead>
                 <tr>
-                  <SortableTh label="Name" sortKey="name" activeKey={sortKey} direction={sortDir} onSort={toggleSort} />
-                  <SortableTh label="Kind" sortKey="kind" activeKey={sortKey} direction={sortDir} onSort={toggleSort} />
-                  <SortableTh label="Uploaded by" sortKey="uploadedBy" activeKey={sortKey} direction={sortDir} onSort={toggleSort} />
-                  <SortableTh label="Date" sortKey="createdAt" activeKey={sortKey} direction={sortDir} onSort={toggleSort} />
+                  <SortableTh
+                    label="Name"
+                    sortKey="name"
+                    activeKey={sortKey}
+                    direction={sortDir}
+                    onSort={toggleSort}
+                  />
+                  <SortableTh
+                    label="Kind"
+                    sortKey="kind"
+                    activeKey={sortKey}
+                    direction={sortDir}
+                    onSort={toggleSort}
+                  />
+                  <SortableTh
+                    label="Uploaded by"
+                    sortKey="uploadedBy"
+                    activeKey={sortKey}
+                    direction={sortDir}
+                    onSort={toggleSort}
+                  />
+                  <SortableTh
+                    label="Date"
+                    sortKey="createdAt"
+                    activeKey={sortKey}
+                    direction={sortDir}
+                    onSort={toggleSort}
+                  />
                   {editable && <th />}
                 </tr>
               </thead>

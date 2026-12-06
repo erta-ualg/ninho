@@ -54,6 +54,7 @@ export async function sendMessage(input: {
 ```
 
 Validation notes:
+
 - `randomTopic()` uses `crypto.getRandomValues()` (matches the existing pattern for access codes in `auth.ts`).
 - `sendFeedback` and `sendMessage` throw on non-2xx responses; the caller shows the error inline.
 - Message body length is not truncated client-side; ntfy limits are documented upstream and out of scope.
@@ -69,6 +70,7 @@ Opened from the sidebar. Matches the existing modal pattern (`UserSettingsModal`
 **Identity:** reads `profile` via `useAuth()` (`name`/`username`, `email`, `department`) and the current page from `location.hash`.
 
 **Layout:**
+
 - Header: "Feedback"
 - Type select: Error / Problem / Feature
 - Message textarea (required; Send disabled when empty)
@@ -78,13 +80,16 @@ Opened from the sidebar. Matches the existing modal pattern (`UserSettingsModal`
 - Modal actions: `Send feedback` (primary) | `Start a chat` (secondary)
 
 **Start a chat flow:**
+
 1. `const topic = randomTopic()`
 2. `notifyChat({ topic, sender })` → publishes "🧑‍💻 <name> (<dept>) started a support chat — topic: <topic>" to `FEEDBACK_TOPIC`, with `X-click: https://ntfy.sh/<topic>` so the owner's notification opens the chat in the ntfy web app.
 3. `window.open('#/chat/' + topic, '_blank', 'noopener,noreferrer')`
 4. Close the modal.
+
 - If `notifyChat` fails (offline), still open the chat tab; the owner can paste the topic later. Show no error for the invite failure — chat still works, only the notify is lost. (Simplest: fire-and-forget with `.catch(() => {})`.)
 
 **Send feedback flow:**
+
 1. `sendFeedback({ type, message, sender, page })`
 2. On success: green "Sent" state; close after a short delay.
 3. On failure: inline error, keep form content.
@@ -100,6 +105,7 @@ type ChatMessage = { id: string; name: string; text: string; at: Date; mine: boo
 ```
 
 **Subscribe (mount/effect):**
+
 - `const es = subscribeChat(topic, '1h')` — `since=1h` window so a recently-opened topic shows its first message and reopens recover a bit of history.
 - `es.addEventListener('message', ...)` → `JSON.parse(e.data)` → append.
 - `es.addEventListener('open', ...)` → `connected = true`.
@@ -107,11 +113,13 @@ type ChatMessage = { id: string; name: string; text: string; at: Date; mine: boo
 - Cleanup: `es.close()` on unmount / topic prop change.
 
 **Send:**
+
 - `sendMessage({ topic, sender: profile, message })`.
 - On success: append message optimistically right away (matches how `worked` apps render), clear input.
 - On failure: inline error, keep input text.
 
 **Layout:**
+
 - Header: topic name + "Back to Meganinho" (`onNavigate('home')`) + connected indicator.
 - Messages list, auto-scrolled to bottom on new message.
 - Each message: sender name + time on top, bubble body.

@@ -51,17 +51,19 @@ Add `audience: string[]` to `TeamEvent` and `EventInput`.
 export type EventViewer = {
   department: string;
   username: string;
-}
+};
 
 export async function getEvents(viewer: EventViewer): Promise<TeamEvent[]> {
-  const audience = ['public', viewer.department, viewer.username];
+  const audience = ["public", viewer.department, viewer.username];
   const snap = await getDocs(
     query(
       collection(db, COLLECTION),
-      where('audience', 'array-contains-any', audience),
+      where("audience", "array-contains-any", audience),
     ),
   );
-  return snap.docs.map(mapDoc).sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+  return snap.docs
+    .map(mapDoc)
+    .sort((a, b) => (a.date || "").localeCompare(b.date || ""));
 }
 ```
 
@@ -80,10 +82,11 @@ Add a helper and change the events read rule:
 // Whether the caller may read an event: public events for all team members;
 // private events only for management, all-access (software/teamleader), or the creator.
 function canReadEvent(data) {
-  return isTeamMember() && (
-    data.audience == null
-    || data.audience.hasAny(['public'])
-    || data.audience.hasAny([userDepartment(), callerUsername()])
+  return (
+    isTeamMember() &&
+    (data.audience == null ||
+      data.audience.hasAny(["public"]) ||
+      data.audience.hasAny([userDepartment(), callerUsername()]))
   );
 }
 ```

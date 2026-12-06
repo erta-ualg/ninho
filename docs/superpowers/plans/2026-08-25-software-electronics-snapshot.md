@@ -19,6 +19,7 @@
 ### Task 1: Electronics Snapshot
 
 **Files:**
+
 - Modify: `src/pages/departments/SoftwarePage.tsx`
 
 - [ ] Load `getParts()` with cancellation-safe state handling.

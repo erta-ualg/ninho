@@ -33,8 +33,10 @@ export function safePhotoUrl(url: string): string | null {
     if (parsed.protocol !== "https:" || parsed.username || parsed.password) {
       return null;
     }
-    return AVATAR_HOST_SUFFIXES.some((suffix) =>
-      parsed.hostname.endsWith(suffix) && parsed.hostname.length > suffix.length,
+    return AVATAR_HOST_SUFFIXES.some(
+      (suffix) =>
+        parsed.hostname.endsWith(suffix) &&
+        parsed.hostname.length > suffix.length,
     )
       ? url
       : null;

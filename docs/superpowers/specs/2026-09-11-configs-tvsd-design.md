@@ -49,16 +49,16 @@ configs/real
 
 Document shape:
 
-| Field | Type | Notes |
-|---|---|---|
-| `slug` | string | `'theoretical' \| 'real'` |
-| `name` | string | `'Theoretical' \| 'Real'` |
-| `values` | map: `paramId -> { value: string, note: string }` | keyed by template param id |
-| `extras` | array of `{ id, name, unit, value, note }` | config-specific lines |
-| `parts` | array of part ids (string) | curated installed parts |
-| `notes` | string | free-text notes |
-| `updatedAt` | Timestamp | set on each save |
-| `updatedBy` | string | username of last editor |
+| Field       | Type                                              | Notes                      |
+| ----------- | ------------------------------------------------- | -------------------------- |
+| `slug`      | string                                            | `'theoretical' \| 'real'`  |
+| `name`      | string                                            | `'Theoretical' \| 'Real'`  |
+| `values`    | map: `paramId -> { value: string, note: string }` | keyed by template param id |
+| `extras`    | array of `{ id, name, unit, value, note }`        | config-specific lines      |
+| `parts`     | array of part ids (string)                        | curated installed parts    |
+| `notes`     | string                                            | free-text notes            |
+| `updatedAt` | Timestamp                                         | set on each save           |
+| `updatedBy` | string                                            | username of last editor    |
 
 Notes:
 
@@ -73,30 +73,34 @@ Notes:
 `src/lib/configTemplate.ts`:
 
 ```ts
-export interface ConfigParamDef { id: string; name: string; unit: string }
-export interface ConfigSectionDef {
-  id: string
-  title: string
-  systemCode?: string
-  params: ConfigParamDef[]
+export interface ConfigParamDef {
+  id: string;
+  name: string;
+  unit: string;
 }
-export const CONFIG_TEMPLATE: ConfigSectionDef[]
+export interface ConfigSectionDef {
+  id: string;
+  title: string;
+  systemCode?: string;
+  params: ConfigParamDef[];
+}
+export const CONFIG_TEMPLATE: ConfigSectionDef[];
 ```
 
 Sections (order matters):
 
-| id | title | systemCode |
-|---|---|---|
-| `overall` | Overall Specifications | — |
-| `su` | Suspension | SU |
-| `st` | Steering | ST |
-| `br` | Brakes | BR |
-| `wt` | Wheels & Tires | WT |
-| `fr` | Frame | FR |
-| `ms` | Monocoque / Structure | MS |
-| `et` | Electric Powertrain | ET |
-| `lv` | Low Voltage | LV |
-| `dt` | Drivetrain | DT |
+| id        | title                  | systemCode |
+| --------- | ---------------------- | ---------- |
+| `overall` | Overall Specifications | —          |
+| `su`      | Suspension             | SU         |
+| `st`      | Steering               | ST         |
+| `br`      | Brakes                 | BR         |
+| `wt`      | Wheels & Tires         | WT         |
+| `fr`      | Frame                  | FR         |
+| `ms`      | Monocoque / Structure  | MS         |
+| `et`      | Electric Powertrain    | ET         |
+| `lv`      | Low Voltage            | LV         |
+| `dt`      | Drivetrain             | DT         |
 
 Param ids are stable strings, e.g. `'su.rideHeightFront'`, `'overall.weight'`.
 Each section seeds a starter parameter set (name + unit). Structure changes require a
@@ -206,7 +210,7 @@ Add to `firestore.rules`:
 ## 8. Error handling & loading
 
 - All pages: local `loading` / `error` state; spinner card while loading; `alert
-  alert-error` on failure (matches existing pages).
+alert-error` on failure (matches existing pages).
 - No global state manager; components own their data (existing convention).
 
 ## 9. Out of scope (explicit)

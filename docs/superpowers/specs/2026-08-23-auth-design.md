@@ -16,7 +16,9 @@ Add Google OAuth sign-in to the Meganinho dashboard so the app is fully gated be
 ## Data model
 
 ### `users` collection (Firestore, console-managed)
+
 One doc per member, keyed by `uid` (or email):
+
 ```
 users/{id}        // doc id is free-form; lookup is by the `email` field
   email: string   // must match the Google account email exactly (lowercase)
@@ -27,7 +29,9 @@ users/{id}        // doc id is free-form; lookup is by the `email` field
 The app looks a user up by querying `where('email', '==', <signed-in email>)`, not by doc id — so admins can key docs by whatever they like and match on the email from the access request.
 
 ### `access_requests` collection (Firestore, auto-created)
+
 Written when a signed-in Google account has no `users` doc:
+
 ```
 access_requests/{autoId}
   code: string       // random 6-digit
@@ -37,18 +41,19 @@ access_requests/{autoId}
 ```
 
 ### Existing collections
+
 `system_status`, `software_status`, `scratchpads`, `parts` — unchanged in shape.
 
 ## Permission model
 
 | department | can write systems |
-|---|---|
-| dynamics | SU, ST, BR, WT |
-| cha6aero | FR, MS |
-| powtelec | ET, LV, DT |
-| software | **all** (global) |
-| marketing | — (read-only) |
-| management | — (read-only) |
+| ---------- | ----------------- |
+| dynamics   | SU, ST, BR, WT    |
+| cha6aero   | FR, MS            |
+| powtelec   | ET, LV, DT        |
+| software   | **all** (global)  |
+| marketing  | — (read-only)     |
+| management | — (read-only)     |
 
 - **System reports** (`system_status`): Software writes all; others write only their owned codes.
 - **Software reports** (`software_status`): Software accounts only.

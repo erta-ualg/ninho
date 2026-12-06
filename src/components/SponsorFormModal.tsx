@@ -200,9 +200,7 @@ export default function SponsorFormModal({ sponsor, onClose, onSaved }: Props) {
               />
             </div>
             <div>
-              <label className="label text-sm pb-1">
-                Ends (optional)
-              </label>
+              <label className="label text-sm pb-1">Ends (optional)</label>
               <input
                 type="date"
                 value={form.partnershipEnd}

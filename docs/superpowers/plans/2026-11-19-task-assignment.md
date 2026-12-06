@@ -31,34 +31,36 @@
 ### Task 1: `src/lib/members.ts` + rules block
 
 **Files:**
+
 - Create: `src/lib/members.ts`
 - Modify: `firestore.rules` (new match block after `repos`, ~line 216)
 
 **Interfaces:**
+
 - Produces (used by Tasks 2–3):
 
 ```ts
 export interface Member {
   username: string;
-  department: string;  // Department key, e.g. "dynamics"
+  department: string; // Department key, e.g. "dynamics"
   photoURL: string;
 }
 
 /** Read the whole mirror, sorted by username. Team-readable. */
-export async function getMembers(): Promise<Member[]>
+export async function getMembers(): Promise<Member[]>;
 
 /** Upsert one member doc, keyed by username. Writes exactly the three
  *  safe fields. */
-export async function upsertMember(member: Member): Promise<void>
+export async function upsertMember(member: Member): Promise<void>;
 
 /** Delete a member doc by username (username-change migration). */
-export async function deleteMember(username: string): Promise<void>
+export async function deleteMember(username: string): Promise<void>;
 
 /** Upsert every roster user as a member and prune members absent from
  *  the roster, in a single Firestore batch. */
 export async function syncMembers(
   users: Array<{ username: string; department: string; photoURL: string }>,
-): Promise<void>
+): Promise<void>;
 ```
 
 - [ ] **Step 1: Implement `src/lib/members.ts`**
@@ -96,11 +98,13 @@ git commit -m "feat: members mirror collection with admin-sync"
 ### Task 2: Mirror hooks + roster sync button
 
 **Files:**
+
 - Modify: `src/lib/accessRequests.ts:103-114` (`approveAccessRequest`)
 - Modify: `src/lib/auth.ts:137-148` (`updateUsername`)
 - Modify: `src/pages/team/UsersRosterPage.tsx`
 
 **Interfaces:**
+
 - Consumes: `upsertMember`, `deleteMember`, `syncMembers` (Task 1), `getDocs`/`query`/`where` on `tasks` in `auth.ts`.
 - Produces: nothing new (side-effect mirroring on existing flows).
 
@@ -130,11 +134,13 @@ git commit -m "feat: mirror users writes into members, roster sync button"
 ### Task 3: Assignee on tasks
 
 **Files:**
+
 - Modify: `src/lib/tasks.ts`
 - Modify: `src/components/TaskFormModal.tsx`
 - Modify: `src/components/TasksCard.tsx`
 
 **Interfaces:**
+
 - Consumes: `getMembers`/`Member` (Task 1), `DEPARTMENT_TO_PAGE` (`src/lib/auth.ts`).
 - Produces: `updateTask(id, title, startDate, endDate, assignee)`, `addTask(department, title, createdBy, startDate, endDate, assignee)`, `TaskFormModal` props gain `members: Member[]`.
 
@@ -168,5 +174,5 @@ git commit -m "feat: task assignee with member picker and row badge"
 2. Open a department page's task modal → Assignee select lists that page's members + "Unassigned"; pick one, save → row badge shows avatar + username.
 3. A non-admin member managing their own department's tasks can also open the select and assign (members read works for them).
 4. Edit an existing (pre-assignment) task → shows "Unassigned"; saving without choosing leaves it unassigned.
-5. *(Two sessions)* Change a user's username (admin) → members doc migrates; tasks assigned to the old username now show the new one.
+5. _(Two sessions)_ Change a user's username (admin) → members doc migrates; tasks assigned to the old username now show the new one.
 6. Inspect Firestore: no `members` doc contains an email field; the assignee select for a department page never lists a member from an unrelated department.
