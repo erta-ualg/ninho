@@ -13,7 +13,7 @@
     "preview": "vite preview",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "emulators": "firebase emulators:start --only firestore",
+    "emulators": "npx --yes firebase-tools@14.27.0 emulators:start --only firestore",
     "seed:emulator": "node scripts/seed-firestore-emulator.mjs",
     "prepare": "husky"
   },
@@ -38,7 +38,6 @@
     "@vitejs/plugin-react": "^6.0.4",
     "daisyui": "^5.7.16",
     "firebase-admin": "^14.5.1",
-    "firebase-tools": "^14.27.0",
     "husky": "^9.1.7",
     "lint-staged": "^17.5.1",
     "oxlint": "^1.75.0",

@@ -120,8 +120,9 @@ npm run dev
 ```
 
 Firestore runs on `8090`; the Emulator UI runs on `4000`. Change
-`users/{your-email}.department` in the Emulator UI to test another role. See `AGENTS.md`
-for the full emulator notes and port caveats.
+`users/{your-email}.department` in the Emulator UI to test another role. The emulator CLI is
+run via pinned `npx` and is not a project dependency. See `AGENTS.md` for the full emulator
+notes and port caveats.
 
 ## Documentation
 

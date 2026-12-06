@@ -275,7 +275,7 @@ npm run dev
 - Change `users/{your-email}.department` in the Emulator UI and reload to test another role.
 - `VITE_USE_EMULATORS=true` only redirects Firestore. Never enable it in a production build.
 - If a port is taken, change it in `firebase.json` **and** in `src/lib/firebase.ts` and `scripts/seed-firestore-emulator.mjs`.
-- `firebase-tools` is pinned to v14 because its emulator supports Java 17. v15 requires Java 21+.
+- `firebase-tools` is run via pinned `npx` (`14.27.0`) because its emulator supports Java 17; v15 requires Java 21+. It is not a project dependency, which keeps its dev-only advisories out of `npm audit`.
 
 ### Manual verification
 
