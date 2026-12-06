@@ -170,7 +170,7 @@ Money is stored as plain EUR numbers, never formatted strings. Completion is an 
 - **Stored URLs are untrusted free text.** Use `safeHref()` from `src/lib/url.ts` for `<a href>` and `safePhotoUrl()` from `src/lib/accessRequests.ts` for image sources. Do not render raw `javascript:` / `data:` URLs.
 - **Access codes use a CSPRNG.** Use `crypto.getRandomValues`, never `Math.random()`.
 - **Attribution is caller-owned.** `tasks.createdBy` and sponsor-note `by` are enforced by rules; do not let the client spoof another member's name.
-- **No secrets in the repo.** The Firebase web config is public; service-account keys, `.env` files, and `private/` are not.
+- **No secrets in the repo.** The Firebase web config is public; service-account keys, `.env` files, and `private/` are not. Secret scanning + push protection and CodeQL are enabled; do not bypass them.
 - **Rules change = deploy step.** Update `firestore.rules`, test with the emulator, and have a human publish the rules in the Firebase console.
 
 ## 9. Recipes
@@ -218,8 +218,8 @@ Money is stored as plain EUR numbers, never formatted strings. Completion is an 
 
 - Open a **draft PR** against `dev` as soon as the branch is pushed. Custom-branch pushes do not trigger CI; PRs do.
 - CI runs `npm ci`, `npm run build`, and `npm run lint` on every PR and on pushes to `main`/`dev`.
-- A human admin reviews and merges to `dev`. Agents do not merge. Merges are **squash-only**.
-- `main` is the release branch. The repo is currently on GitHub Free, so branch protection is **not enforceable**; treat `main` as review-only by process and do not rely on settings. Releases are `dev → main` PRs. Pushes to `main` deploy <https://ninho.fs-erta.com>; pushes to `dev` deploy <https://dev.ninho.fs-erta.com>.
+- A human admin reviews and merges to `dev`. Agents do not merge. Merges are **squash-only**. PR authors cannot self-approve; ask another reviewer. Repository admins (`@brnfrnds`, `@ertaualg`) can push directly or bypass the PR/checks rules.
+- `main` and `dev` are protected by rulesets: PR + 1 approval + `CI` + conversation resolution; stale reviews dismissed. A separate `branch safety` ruleset blocks force-push/deletion for everyone, including admins. Releases are `dev → main` PRs. Auto-merge is off. Pushes to `main` deploy <https://ninho.fs-erta.com>; pushes to `dev` deploy <https://dev.ninho.fs-erta.com>.
 - Pre-commit runs Husky → lint-staged → Prettier + oxlint. Do not use `--no-verify`.
 
 ### Dependencies

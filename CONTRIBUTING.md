@@ -131,24 +131,29 @@ removed; do not recreate it or add new wiki links.
 
 ## Repository settings status
 
-The repo is on **GitHub Free**, so branch protection, rulesets, environment protection, and
-auto-merge are not enforceable. The intended settings once the org moves to GitHub Team (or
-the repo becomes public) are:
+The repo is **public**. Branch protection is active via rulesets:
 
-- **`main`:** require a PR, one approval, the `CI` check, conversation resolution, and linear
-  history; block force-push and deletion.
+- **`main`:** PR required, 1 approval, stale reviews dismissed, conversation resolution, `CI`
+  required with strict/up-to-date checks. Repository admins can bypass the PR/checks rules.
 - **`dev`:** same as `main`.
+- **`branch safety`:** force-push and branch deletion are blocked on `main`/`dev` for everyone,
+  including admins.
+- **Merge strategy:** squash-only.
+- **Release merges:** `dev → main` with squash; auto-delete is **off** so `dev` survives.
+  Delete feature branches manually after merge.
 - **`Production` environment:** required reviewer `@brnfrnds`; only `main` may deploy.
 - **`Preview` environment:** only `dev` may deploy; no reviewer.
-- **Merge strategy:** squash-only (already enabled).
-- **Release merges:** `dev → main` with squash; keep auto-delete **off** so `dev` survives.
-- **Auto-merge:** patch/minor Dependabot PRs after CI.
-- **Secret/code scanning:** enable when the plan supports it.
+- **Auto-merge:** off.
+- **Dependabot alerts:** enabled; automated security fixes off (manual fixes off `dev`).
+- **Secret scanning + push protection:** enabled.
+- **CodeQL default setup:** enabled.
+- **Actions token:** read-only by default; all actions are currently allowed.
+- **`erta-team`:** write access.
 
-Active now: squash-only merges, update-branch, Dependabot alerts, manual security fixes off
-`dev`, and `erta-team` write access. Auto-delete is intentionally **off**: a `dev → main`
-release PR would otherwise cause GitHub to delete the `dev` integration branch. Delete feature
-branches manually after merge.
+Because `main` and `dev` both require one approval, a PR author cannot self-approve. Repository
+admins (`@brnfrnds`, `@ertaualg`) can push directly to `main`/`dev` or bypass the PR/checks
+rules. Force-push and deletion remain blocked by the `branch safety` ruleset. Other authors must
+ask another admin or a write collaborator to review before merging.
 
 ---
 
