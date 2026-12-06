@@ -134,8 +134,10 @@ removed; do not recreate it or add new wiki links.
 The repo is **public**. Branch protection is active via rulesets:
 
 - **`main`:** PR required, 1 approval, stale reviews dismissed, conversation resolution, `CI`
-  required with strict/up-to-date checks; force-push and deletion blocked; no bypass actors.
+  required with strict/up-to-date checks. Repository admins can bypass the PR/checks rules.
 - **`dev`:** same as `main`.
+- **`branch safety`:** force-push and branch deletion are blocked on `main`/`dev` for everyone,
+  including admins.
 - **Merge strategy:** squash-only.
 - **Release merges:** `dev → main` with squash; auto-delete is **off** so `dev` survives.
   Delete feature branches manually after merge.
@@ -149,8 +151,9 @@ The repo is **public**. Branch protection is active via rulesets:
 - **`erta-team`:** write access.
 
 Because `main` and `dev` both require one approval, a PR author cannot self-approve. Repository
-admins (`@brnfrnds`, `@ertaualg`) can bypass the ruleset for PR merges; other authors must ask
-another admin or a write collaborator to review before merging.
+admins (`@brnfrnds`, `@ertaualg`) can push directly to `main`/`dev` or bypass the PR/checks
+rules. Force-push and deletion remain blocked by the `branch safety` ruleset. Other authors must
+ask another admin or a write collaborator to review before merging.
 
 ---
 
