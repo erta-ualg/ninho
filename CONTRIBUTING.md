@@ -141,11 +141,14 @@ the repo becomes public) are:
 - **`Production` environment:** required reviewer `@brnfrnds`; only `main` may deploy.
 - **`Preview` environment:** only `dev` may deploy; no reviewer.
 - **Merge strategy:** squash-only (already enabled).
+- **Release merges:** `dev → main` with squash; keep auto-delete **off** so `dev` survives.
 - **Auto-merge:** patch/minor Dependabot PRs after CI.
 - **Secret/code scanning:** enable when the plan supports it.
 
-Active now: squash-only merges, delete-branch-on-merge, update-branch, Dependabot alerts,
-manual security fixes off `dev`, and `erta-team` write access.
+Active now: squash-only merges, update-branch, Dependabot alerts, manual security fixes off
+`dev`, and `erta-team` write access. Auto-delete is intentionally **off**: a `dev → main`
+release PR would otherwise cause GitHub to delete the `dev` integration branch. Delete feature
+branches manually after merge.
 
 ---
 

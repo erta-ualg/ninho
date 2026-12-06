@@ -37,5 +37,8 @@ emulator-data
 # private per-developer files
 private/*
 todo.md
+
+# Sensitive fixture (removed from the current tree; see docs/superpowers)
+/sampleCCBOM.csv
 # Superpowers scratch (plans' workspaces)
 .superpowers
