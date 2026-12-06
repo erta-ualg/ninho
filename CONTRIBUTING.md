@@ -128,13 +128,23 @@ for the full emulator notes and port caveats.
 Put new technical documentation in `AGENTS.md` or `docs/`. The old wiki submodule has been
 removed; do not recreate it or add new wiki links.
 
-## Branch protection on `main` (recommended settings)
+## Repository settings status
 
-These are applied in GitHub → Settings → Branches. Recommended:
+The repo is on **GitHub Free**, so branch protection, rulesets, environment protection, and
+auto-merge are not enforceable. The intended settings once the org moves to GitHub Team (or
+the repo becomes public) are:
 
-- Require a pull request before merging.
-- Require status checks to pass before merging (the `CI` check).
-- Require at least one approving review.
+- **`main`:** require a PR, one approval, the `CI` check, conversation resolution, and linear
+  history; block force-push and deletion.
+- **`dev`:** same as `main`.
+- **`Production` environment:** required reviewer `@brnfrnds`; only `main` may deploy.
+- **`Preview` environment:** only `dev` may deploy; no reviewer.
+- **Merge strategy:** squash-only (already enabled).
+- **Auto-merge:** patch/minor Dependabot PRs after CI.
+- **Secret/code scanning:** enable when the plan supports it.
+
+Active now: squash-only merges, delete-branch-on-merge, update-branch, Dependabot alerts,
+manual security fixes off `dev`, and `erta-team` write access.
 
 ---
 

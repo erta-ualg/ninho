@@ -218,7 +218,7 @@ Money is stored as plain EUR numbers, never formatted strings. Completion is an 
 
 - Open a **draft PR** against `dev` as soon as the branch is pushed. Custom-branch pushes do not trigger CI; PRs do.
 - CI runs `npm ci`, `npm run build`, and `npm run lint` on every PR and on pushes to `main`/`dev`.
-- A human admin reviews and merges to `dev`. Agents do not merge.
+- A human admin reviews and merges to `dev`. Agents do not merge. Merges are **squash-only**.
 - `main` is the release branch. The repo is currently on GitHub Free, so branch protection is **not enforceable**; treat `main` as review-only by process and do not rely on settings. Releases are `dev → main` PRs. Pushes to `main` deploy <https://ninho.fs-erta.com>; pushes to `dev` deploy <https://dev.ninho.fs-erta.com>.
 - Pre-commit runs Husky → lint-staged → Prettier + oxlint. Do not use `--no-verify`.
 
@@ -226,7 +226,7 @@ Money is stored as plain EUR numbers, never formatted strings. Completion is an 
 
 Add a package only when there is no small in-repo solution. Ask first, explain what it replaces, and prefer existing utilities. Commit `package.json` and `package-lock.json` together, and keep new packages out of the browser bundle when they are tooling-only (e.g. `prettier`, `firebase-tools`, `firebase-admin`).
 
-Dependabot is enabled for npm and GitHub Actions (`.github/dependabot.yml`). Treat its PRs like any other change: review the release notes, run the normal checks, and do not merge blindly.
+Dependabot is enabled for npm and GitHub Actions (`.github/dependabot.yml`); version updates target `dev`. Automated security fixes are disabled because GitHub targets the default branch, so handle security advisories in a normal branch off `dev`. Treat Dependabot PRs like any other change: review the release notes, run the normal checks, and do not merge blindly.
 
 ### Specs and plans
 
