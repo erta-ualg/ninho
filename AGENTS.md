@@ -218,8 +218,8 @@ Money is stored as plain EUR numbers, never formatted strings. Completion is an 
 
 - Open a **draft PR** against `dev` as soon as the branch is pushed. Custom-branch pushes do not trigger CI; PRs do.
 - CI runs `npm ci`, `npm run build`, and `npm run lint` on every PR and on pushes to `main`/`dev`.
-- A human admin reviews and merges to `dev`. Agents do not merge. Merges are **squash-only**. PR authors cannot self-approve; ask another reviewer. Repository admins (`@brnfrnds`, `@ertaualg`) can bypass the ruleset for PR merges.
-- `main` and `dev` are protected by rulesets: PR + 1 approval + `CI` + conversation resolution; stale reviews dismissed; force-push/deletion blocked. Repository admins have a PR-merge bypass; there is no bypass for direct pushes. Releases are `dev → main` PRs. Auto-merge is off. Pushes to `main` deploy <https://ninho.fs-erta.com>; pushes to `dev` deploy <https://dev.ninho.fs-erta.com>.
+- A human admin reviews and merges to `dev`. Agents do not merge. Merges are **squash-only**. PR authors cannot self-approve; ask another reviewer. Repository admins (`@brnfrnds`, `@ertaualg`) can push directly or bypass the PR/checks rules.
+- `main` and `dev` are protected by rulesets: PR + 1 approval + `CI` + conversation resolution; stale reviews dismissed. A separate `branch safety` ruleset blocks force-push/deletion for everyone, including admins. Releases are `dev → main` PRs. Auto-merge is off. Pushes to `main` deploy <https://ninho.fs-erta.com>; pushes to `dev` deploy <https://dev.ninho.fs-erta.com>.
 - Pre-commit runs Husky → lint-staged → Prettier + oxlint. Do not use `--no-verify`.
 
 ### Dependencies
