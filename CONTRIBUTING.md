@@ -148,8 +148,9 @@ The repo is **public**. Branch protection is active via rulesets:
 - **Actions token:** read-only by default; all actions are currently allowed.
 - **`erta-team`:** write access.
 
-Because `main` and `dev` both require one approval, a PR author cannot self-approve. Ask another
-admin or a write collaborator to review before merging.
+Because `main` and `dev` both require one approval, a PR author cannot self-approve. Repository
+admins (`@brnfrnds`, `@ertaualg`) can bypass the ruleset for PR merges; other authors must ask
+another admin or a write collaborator to review before merging.
 
 ---
 
