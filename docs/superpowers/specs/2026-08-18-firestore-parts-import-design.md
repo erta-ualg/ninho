@@ -2,15 +2,17 @@
 
 Date: 2026-08-18
 
+> **Sensitive fixture removed:** The original `sampleCCBOM.csv` was removed from the repository for privacy. The examples below use a synthetic `synthetic-bom.csv` with the same columns.
+
 ## Goal
 
-Import the 136 part rows from `sampleCCBOM.csv` (exported from the FSG website) into the Firestore `parts` collection, creating the collection if it does not exist. Each CSV row becomes one document. No changes to the React app.
+Import the 136 part rows from `synthetic-bom.csv` (exported from the FSG website) into the Firestore `parts` collection, creating the collection if it does not exist. Each CSV row becomes one document. No changes to the React app.
 
 ## Approach
 
 A standalone Node.js ESM script, `scripts/import-parts.mjs`, that:
 
-1. Parses `sampleCCBOM.csv` using `csv-parse`.
+1. Parses `synthetic-bom.csv` using `csv-parse`.
 2. Maps each row to the parts document schema.
 3. Generates `FS26-XXX-NNN` ids, sequential per system in CSV row order.
 4. Authenticates to Firestore with the Admin SDK via a service account key.
@@ -73,7 +75,7 @@ New dev dependencies: `firebase-admin`, `csv-parse`.
 
 ## Script Behavior
 
-- Read CSV from `sampleCCBOM.csv` (path overridable via CLI arg).
+- Read CSV from `synthetic-bom.csv` (path overridable via CLI arg).
 - Print counts per system and the first few docs as a dry-run.
 - Require confirmation before writing. Provide `--yes` to skip the prompt for non-interactive use.
 - Authenticate via `GOOGLE_APPLICATION_CREDENTIALS` env var or `--key <path>` flag.

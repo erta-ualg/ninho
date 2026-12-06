@@ -2,7 +2,9 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Import the 136 part rows from `sampleCCBOM.csv` into the Firestore `parts` collection as one document per row, using generated `FS26-XXX-NNN` ids.
+> **Sensitive fixture removed:** The original `sampleCCBOM.csv` was removed from the repository for privacy. The examples below use a synthetic `synthetic-bom.csv` with the same columns.
+
+**Goal:** Import the 136 part rows from `synthetic-bom.csv` into the Firestore `parts` collection as one document per row, using generated `FS26-XXX-NNN` ids.
 
 **Architecture:** A standalone Node.js ESM script (`scripts/import-parts.mjs`) parses the CSV with `csv-parse`, maps rows to documents via a pure mapping module (`scripts/parts-mapper.mjs`), dry-runs, then writes to Firestore with the Admin SDK using a service account key. Mapping logic is tested with Node's built-in `node:test` runner.
 
@@ -390,7 +392,7 @@ git commit -m "feat: map CSV rows to parts documents"
 - Consumes: `parseEuropeanNumber` (unused directly — via mapper), `generateIds`, `mapRowToPart`, `SYSTEM_NAMES`, `SYSTEM_PREFIXES` from Tasks 2–4; `csv-parse` and `firebase-admin`.
 - Produces: runnable CLI:
   - `node scripts/import-parts.mjs [csvPath] [--dry-run] [--yes] [--key <path>]`
-  - Default `csvPath` = `sampleCCBOM.csv`.
+  - Default `csvPath` = `synthetic-bom.csv`.
   - Prints per-system counts + first 3 sample docs as dry-run.
   - Without `--yes`, prompts `Write N docs to Firestore? (y/N)` via stdin.
   - Writes all docs in one Firestore batch (`parts/{id}`).
@@ -421,7 +423,7 @@ function parseCli() {
     },
     allowPositionals: true,
   });
-  const csvPath = positionals[0] ?? "sampleCCBOM.csv";
+  const csvPath = positionals[0] ?? "synthetic-bom.csv";
   return { csvPath, ...values };
 }
 
@@ -528,7 +530,7 @@ main().catch((error) => {
 - [ ] **Step 2: Verify dry-run works without Firebase**
 
 Run: `node scripts/import-parts.mjs --dry-run`
-Expected: prints `Read 136 rows from sampleCCBOM.csv`, per-system counts summing to 136, three sample documents, then `Dry run complete — no documents written.` No Firebase errors.
+Expected: prints `Read 136 rows from synthetic-bom.csv`, per-system counts summing to 136, three sample documents, then `Dry run complete — no documents written.` No Firebase errors.
 
 - [ ] **Step 3: Add the npm script**
 
