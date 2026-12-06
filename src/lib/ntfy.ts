@@ -18,7 +18,8 @@ const FEEDBACK_LABEL: Record<string, string> = {
 };
 
 export function randomTopic(): string {
-  const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+  const chars =
+    "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
   const bytes = new Uint8Array(16);
   crypto.getRandomValues(bytes);
   return (

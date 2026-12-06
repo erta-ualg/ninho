@@ -30,10 +30,12 @@
 ### Task 1: `updateTask` in `src/lib/tasks.ts`
 
 **Files:**
+
 - Modify: `src/lib/tasks.ts`
 - Commit also: `docs/superpowers/specs/2026-11-18-task-editing-design.md` and this plan file (fold the docs commit into this task's commit).
 
 **Interfaces:**
+
 - Consumes: existing imports in `src/lib/tasks.ts` (add `updateDoc` to the `firebase/firestore` import; `doc` already imported).
 - Produces (used by Task 2):
 
@@ -46,7 +48,7 @@ export async function updateTask(
   title: string,
   startDate: string,
   endDate: string,
-): Promise<void>
+): Promise<void>;
 ```
 
 - [ ] **Step 1: Implement `updateTask` in `src/lib/tasks.ts`**
@@ -68,9 +70,11 @@ git commit -m "feat: add updateTask for editable department tasks"
 ### Task 2: Inline row editing in `TasksCard.tsx`
 
 **Files:**
+
 - Modify: `src/components/TasksCard.tsx`
 
 **Interfaces:**
+
 - Consumes: `updateTask` (Task 1), `DepartmentTask`, existing `canManage`/`busy`/`reload()` in the card.
 
 - [ ] **Step 1: Add inline edit state and handlers**

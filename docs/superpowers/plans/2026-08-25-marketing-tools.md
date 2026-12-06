@@ -20,9 +20,11 @@
 ### Task 1: Shared Marketing CRUD Page Pattern
 
 **Files:**
+
 - Create: `src/pages/marketing/MarketingCrudPage.tsx`
 
 **Interfaces:**
+
 - Produces a reusable table/form shell for the four Firestore-backed pages.
 - Accepts title, description, rows, columns, loading state, editable flag, add/edit/delete callbacks, and form content.
 
@@ -33,10 +35,12 @@
 ### Task 2: Outreach and Content Pages
 
 **Files:**
+
 - Create: `src/pages/marketing/OutreachPage.tsx`
 - Create: `src/pages/marketing/ContentPage.tsx`
 
 **Interfaces:**
+
 - Consume `getOutreach`, `addOutreach`, `updateOutreach`, `deleteOutreach`, and outreach types.
 - Consume `getContent`, `addContent`, `updateContent`, `deleteContent`, and content types.
 - Consume `useAuth` and `canEditMarketing`.
@@ -49,10 +53,12 @@
 ### Task 3: Events and Applications Pages
 
 **Files:**
+
 - Create: `src/pages/marketing/EventsPage.tsx`
 - Create: `src/pages/marketing/ApplicationsPage.tsx`
 
 **Interfaces:**
+
 - Consume the corresponding Firestore data-layer functions and types.
 - Use the same auth permission behavior and visual structure as Task 2.
 
@@ -64,9 +70,11 @@
 ### Task 4: Media Assets Page
 
 **Files:**
+
 - Create: `src/pages/marketing/MediaPage.tsx`
 
 **Interfaces:**
+
 - Consume `getMediaAssets`, `addMediaAsset`, and `deleteMediaAsset`.
 
 - [ ] Add an externally hosted URL and metadata for editable users.
@@ -78,6 +86,7 @@
 ### Task 5: Navigation and Firebase Rules
 
 **Files:**
+
 - Modify: `src/App.tsx`
 - Modify: `src/components/Sidebar.tsx`
 - Modify: `firestore.rules`
@@ -88,6 +97,7 @@
 ### Task 6: Verification
 
 **Files:**
+
 - No source changes unless verification exposes an issue.
 
 - [ ] Run `npm run build` and confirm exit code 0.

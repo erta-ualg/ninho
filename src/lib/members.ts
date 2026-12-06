@@ -67,7 +67,10 @@ export async function syncMembers(
   users: Array<{ username: string; department: string; photoURL: string }>,
 ): Promise<void> {
   const existing = await getMembers();
-  const wanted = new Map<string, { username: string; department: string; photoURL: string }>();
+  const wanted = new Map<
+    string,
+    { username: string; department: string; photoURL: string }
+  >();
   for (const user of users) {
     if (user.username.trim() !== "") {
       wanted.set(user.username.trim(), user);

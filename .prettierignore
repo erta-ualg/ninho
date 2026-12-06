@@ -1,0 +1,10 @@
+dist
+node_modules
+package-lock.json
+build.log
+emulator-data
+.worktrees
+.superpowers
+private
+src/components/ui
+.github/CODEOWNERS

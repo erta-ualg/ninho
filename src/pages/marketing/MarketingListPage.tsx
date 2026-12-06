@@ -229,8 +229,7 @@ export default function MarketingListPage<T extends Row>({
                   fields.map((f) => [
                     f.key,
                     ((editing as Record<string, unknown>)[f.key] as
-                      | string
-                      | number) ?? "",
+                      string | number) ?? "",
                   ]),
                 )
               : empty
@@ -290,8 +289,8 @@ function DuplicateModal({
       <div className="modal-box text-base-content">
         <h3 className="text-lg font-bold">Possible duplicate</h3>
         <p className="py-4 text-sm">
-          <span className="font-semibold">{newLabel}</span> may already exist
-          as <span className="font-semibold">{existingLabel}</span>. Update the
+          <span className="font-semibold">{newLabel}</span> may already exist as{" "}
+          <span className="font-semibold">{existingLabel}</span>. Update the
           existing record instead of creating a new one?
         </p>
         <div className="modal-action">

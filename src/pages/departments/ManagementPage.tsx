@@ -97,8 +97,7 @@ export default function ManagementPage({
         <h1 className="text-3xl font-semibold">Management</h1>
         <div className="badge badge-outline badge-info">Department</div>
         <span className="text-sm italic text-base-content/50">
-          Budget, milestones, compliance, and team operations sit in this
-          lane.
+          Budget, milestones, compliance, and team operations sit in this lane.
         </span>
       </div>
 
@@ -144,7 +143,9 @@ export default function ManagementPage({
             department={PAGE_KEY}
             canManage={canManageTasks}
             username={username}
-            onOpenTask={onNavigate ? (id) => onNavigate(`task/${id}`) : undefined}
+            onOpenTask={
+              onNavigate ? (id) => onNavigate(`task/${id}`) : undefined
+            }
           />
         </div>
       </div>

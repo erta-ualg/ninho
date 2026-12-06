@@ -242,7 +242,9 @@ export default function TimelinePage({
       })
       .catch((error) => {
         if (!cancelled)
-          setReportError(error instanceof Error ? error.message : String(error));
+          setReportError(
+            error instanceof Error ? error.message : String(error),
+          );
       })
       .finally(() => {
         if (!cancelled) setLoadingReports(false);
@@ -368,13 +370,55 @@ export default function TimelinePage({
               <table className="table table-zebra table-sm">
                 <thead>
                   <tr>
-                    <SortableTh label="Type" sortKey="kind" activeKey={itemsSortKey} direction={itemsSortDir} onSort={toggleItemsSort} />
-                    <SortableTh label="Department" sortKey="department" activeKey={itemsSortKey} direction={itemsSortDir} onSort={toggleItemsSort} />
-                    <SortableTh label="Item" sortKey="title" activeKey={itemsSortKey} direction={itemsSortDir} onSort={toggleItemsSort} />
-                    <SortableTh label="Owner" sortKey="owner" activeKey={itemsSortKey} direction={itemsSortDir} onSort={toggleItemsSort} />
-                    <SortableTh label="Start" sortKey="startDate" activeKey={itemsSortKey} direction={itemsSortDir} onSort={toggleItemsSort} />
-                    <SortableTh label="End" sortKey="endDate" activeKey={itemsSortKey} direction={itemsSortDir} onSort={toggleItemsSort} />
-                    <SortableTh label="Status" sortKey="status" activeKey={itemsSortKey} direction={itemsSortDir} onSort={toggleItemsSort} />
+                    <SortableTh
+                      label="Type"
+                      sortKey="kind"
+                      activeKey={itemsSortKey}
+                      direction={itemsSortDir}
+                      onSort={toggleItemsSort}
+                    />
+                    <SortableTh
+                      label="Department"
+                      sortKey="department"
+                      activeKey={itemsSortKey}
+                      direction={itemsSortDir}
+                      onSort={toggleItemsSort}
+                    />
+                    <SortableTh
+                      label="Item"
+                      sortKey="title"
+                      activeKey={itemsSortKey}
+                      direction={itemsSortDir}
+                      onSort={toggleItemsSort}
+                    />
+                    <SortableTh
+                      label="Owner"
+                      sortKey="owner"
+                      activeKey={itemsSortKey}
+                      direction={itemsSortDir}
+                      onSort={toggleItemsSort}
+                    />
+                    <SortableTh
+                      label="Start"
+                      sortKey="startDate"
+                      activeKey={itemsSortKey}
+                      direction={itemsSortDir}
+                      onSort={toggleItemsSort}
+                    />
+                    <SortableTh
+                      label="End"
+                      sortKey="endDate"
+                      activeKey={itemsSortKey}
+                      direction={itemsSortDir}
+                      onSort={toggleItemsSort}
+                    />
+                    <SortableTh
+                      label="Status"
+                      sortKey="status"
+                      activeKey={itemsSortKey}
+                      direction={itemsSortDir}
+                      onSort={toggleItemsSort}
+                    />
                   </tr>
                 </thead>
                 <tbody>

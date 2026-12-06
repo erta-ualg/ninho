@@ -382,7 +382,7 @@ export function canEditManagement(department: Department): boolean {
 /** Generate a random 6-digit access code using a CSPRNG (never Math.random). */
 function generateCode(): string {
   const code = String(
-    100000 + crypto.getRandomValues(new Uint32Array(1))[0]! % 900000,
+    100000 + (crypto.getRandomValues(new Uint32Array(1))[0]! % 900000),
   );
   console.log(`[auth] generateCode() → ${code}`);
   return code;

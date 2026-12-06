@@ -126,7 +126,9 @@ export default function PartsPage({ page, onNavigate }: PartsPageProps) {
       <div className="max-w-full space-y-4">
         <div>
           <h1 className="text-3xl font-bold">Parts</h1>
-          <p className="text-sm italic text-base-content/50">FS26 bill of materials, storage, and decommissioned parts.</p>
+          <p className="text-sm italic text-base-content/50">
+            FS26 bill of materials, storage, and decommissioned parts.
+          </p>
         </div>
         <div className="card bg-base-100 border border-base-300 rounded-box">
           <div className="card-body">
@@ -145,7 +147,9 @@ export default function PartsPage({ page, onNavigate }: PartsPageProps) {
       <div className="max-w-full space-y-4">
         <div>
           <h1 className="text-3xl font-bold">Parts</h1>
-          <p className="text-sm italic text-base-content/50">FS26 bill of materials, storage, and decommissioned parts.</p>
+          <p className="text-sm italic text-base-content/50">
+            FS26 bill of materials, storage, and decommissioned parts.
+          </p>
         </div>
         <div className="alert alert-error">
           <span>Failed to load parts: {error}</span>
@@ -278,14 +282,58 @@ export default function PartsPage({ page, onNavigate }: PartsPageProps) {
             <table className="table table-zebra">
               <thead>
                 <tr>
-                  <SortableTh label="ID" sortKey="id" activeKey={sortKey} direction={sortDir} onSort={toggleSort} />
-                  <SortableTh label="Name" sortKey="displayName" activeKey={sortKey} direction={sortDir} onSort={toggleSort} />
+                  <SortableTh
+                    label="ID"
+                    sortKey="id"
+                    activeKey={sortKey}
+                    direction={sortDir}
+                    onSort={toggleSort}
+                  />
+                  <SortableTh
+                    label="Name"
+                    sortKey="displayName"
+                    activeKey={sortKey}
+                    direction={sortDir}
+                    onSort={toggleSort}
+                  />
                   <th>Comments</th>
-                  <SortableTh label="System" sortKey="system" activeKey={sortKey} direction={sortDir} onSort={toggleSort} />
-                  <SortableTh label="Assembly" sortKey="assembly" activeKey={sortKey} direction={sortDir} onSort={toggleSort} />
-                  <SortableTh label="Qty / car" sortKey="qty_per_car" activeKey={sortKey} direction={sortDir} onSort={toggleSort} className="text-right" />
-                  <SortableTh label="Unit cost" sortKey="cost_eur" activeKey={sortKey} direction={sortDir} onSort={toggleSort} className="text-right" />
-                  <SortableTh label="Make / Buy" sortKey="makebuy" activeKey={sortKey} direction={sortDir} onSort={toggleSort} />
+                  <SortableTh
+                    label="System"
+                    sortKey="system"
+                    activeKey={sortKey}
+                    direction={sortDir}
+                    onSort={toggleSort}
+                  />
+                  <SortableTh
+                    label="Assembly"
+                    sortKey="assembly"
+                    activeKey={sortKey}
+                    direction={sortDir}
+                    onSort={toggleSort}
+                  />
+                  <SortableTh
+                    label="Qty / car"
+                    sortKey="qty_per_car"
+                    activeKey={sortKey}
+                    direction={sortDir}
+                    onSort={toggleSort}
+                    className="text-right"
+                  />
+                  <SortableTh
+                    label="Unit cost"
+                    sortKey="cost_eur"
+                    activeKey={sortKey}
+                    direction={sortDir}
+                    onSort={toggleSort}
+                    className="text-right"
+                  />
+                  <SortableTh
+                    label="Make / Buy"
+                    sortKey="makebuy"
+                    activeKey={sortKey}
+                    direction={sortDir}
+                    onSort={toggleSort}
+                  />
                   <th></th>
                 </tr>
               </thead>

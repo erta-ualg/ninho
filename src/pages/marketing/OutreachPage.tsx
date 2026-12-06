@@ -18,12 +18,21 @@ import { StageBadge, OutcomeBadge } from "../../components/outreachBadges";
 const fields: readonly MarketingField[] = [
   { key: "company", label: "Company", required: true },
   { key: "stage", label: "Stage", type: "select", options: OUTREACH_STAGES },
-  { key: "outcome", label: "Outcome", type: "select", options: OUTREACH_OUTCOMES },
+  {
+    key: "outcome",
+    label: "Outcome",
+    type: "select",
+    options: OUTREACH_OUTCOMES,
+  },
   { key: "level", label: "Level" },
   { key: "services", label: "Services", type: "textarea" },
   { key: "dateOfContact", label: "Date of contact", type: "date" },
   { key: "contact", label: "Contact name" },
-  { key: "responsible", label: "Responsible", placeholder: "Who is currently in contact with them" },
+  {
+    key: "responsible",
+    label: "Responsible",
+    placeholder: "Who is currently in contact with them",
+  },
   { key: "contacts", label: "Contacts", type: "textarea" },
   { key: "region", label: "Region" },
   { key: "category", label: "Category" },
@@ -68,7 +77,16 @@ export default function OutreachPage() {
     const ignored = rows.filter((r) => r.outcome === "ignored").length;
     const replied = signed + rejected;
     const successRate = replied > 0 ? Math.round((signed / replied) * 100) : 0;
-    return { total, sent, waiting, signed, rejected, ignored, replied, successRate };
+    return {
+      total,
+      sent,
+      waiting,
+      signed,
+      rejected,
+      ignored,
+      replied,
+      successRate,
+    };
   }, [rows]);
 
   const header = (
@@ -97,7 +115,9 @@ export default function OutreachPage() {
           <div className="stat">
             <div className="stat-title">Answered</div>
             <div className="stat-value">{loading ? "—" : stats.replied}</div>
-            <div className="stat-desc">{stats.signed} signed · {stats.rejected} rejected</div>
+            <div className="stat-desc">
+              {stats.signed} signed · {stats.rejected} rejected
+            </div>
           </div>
           <div className="stat">
             <div className="stat-title">Ignored</div>
@@ -106,7 +126,9 @@ export default function OutreachPage() {
           </div>
           <div className="stat">
             <div className="stat-title">Success rate</div>
-            <div className="stat-value">{loading ? "—" : stats.successRate + "%"}</div>
+            <div className="stat-value">
+              {loading ? "—" : stats.successRate + "%"}
+            </div>
             <div className="stat-desc">Signed ÷ answered</div>
           </div>
         </div>

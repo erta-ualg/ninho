@@ -113,8 +113,8 @@ export default function FeedbackModal({ open, onClose }: Props) {
             </div>
 
             <p className="text-xs text-base-content/40">
-              From {user.username} ({user.email}, {user.department})
-              &middot; page: {page}
+              From {user.username} ({user.email}, {user.department}) &middot;
+              page: {page}
             </p>
 
             {error && (
@@ -128,7 +128,7 @@ export default function FeedbackModal({ open, onClose }: Props) {
         <div className="modal-action">
           {!sent && (
             <>
-<button
+              <button
                 className="btn btn-ghost"
                 onClick={handleClose}
                 disabled={busy}
@@ -147,7 +147,9 @@ export default function FeedbackModal({ open, onClose }: Props) {
                 onClick={() => void handleSendFeedback()}
                 disabled={!canSend}
               >
-                {busy && <span className="loading loading-spinner loading-xs" />}
+                {busy && (
+                  <span className="loading loading-spinner loading-xs" />
+                )}
                 Send feedback
               </button>
             </>

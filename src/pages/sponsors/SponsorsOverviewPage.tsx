@@ -1,54 +1,64 @@
-import { useEffect, useMemo, useState } from 'react'
-import { getSponsors, type Sponsor } from '../../lib/sponsors'
-import SponsorFormModal from '../../components/SponsorFormModal'
-import { TierBadge, StatusBadge } from '../../components/sponsorBadges'
-import { canEditMarketing } from '../../lib/auth'
-import { useAuth } from '../../lib/authContext'
+import { useEffect, useMemo, useState } from "react";
+import { getSponsors, type Sponsor } from "../../lib/sponsors";
+import SponsorFormModal from "../../components/SponsorFormModal";
+import { TierBadge, StatusBadge } from "../../components/sponsorBadges";
+import { canEditMarketing } from "../../lib/auth";
+import { useAuth } from "../../lib/authContext";
 
-type Props = { onNavigate: (page: string) => void }
+type Props = { onNavigate: (page: string) => void };
 
 export default function SponsorsOverviewPage({ onNavigate }: Props) {
-  const auth = useAuth()
+  const auth = useAuth();
   const editable =
-    auth.state === 'authorized' && canEditMarketing(auth.profile.department)
-  const [sponsors, setSponsors] = useState<Sponsor[]>([])
-  const [loading, setLoading] = useState(true)
-  const [editing, setEditing] = useState<Sponsor | null>(null)
-  const [adding, setAdding] = useState(false)
+    auth.state === "authorized" && canEditMarketing(auth.profile.department);
+  const [sponsors, setSponsors] = useState<Sponsor[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [editing, setEditing] = useState<Sponsor | null>(null);
+  const [adding, setAdding] = useState(false);
 
   useEffect(() => {
-    let cancelled = false
+    let cancelled = false;
     getSponsors()
-      .then(list => {
-        if (cancelled) return
-        setSponsors(list)
-        setLoading(false)
+      .then((list) => {
+        if (cancelled) return;
+        setSponsors(list);
+        setLoading(false);
       })
       .catch(() => {
-        if (cancelled) return
-        setLoading(false)
-      })
+        if (cancelled) return;
+        setLoading(false);
+      });
     return () => {
-      cancelled = true
-    }
-  }, [])
+      cancelled = true;
+    };
+  }, []);
 
   const stats = useMemo(() => {
-    const active = sponsors.filter(s => s.status === 'active')
-    const committed = sponsors.reduce((a, s) => a + s.committed, 0)
-    const pending = sponsors.filter(s => s.status === 'pending' || s.status === 'lead')
-    return { total: sponsors.length, active: active.length, committed, pending: pending.length }
-  }, [sponsors])
+    const active = sponsors.filter((s) => s.status === "active");
+    const committed = sponsors.reduce((a, s) => a + s.committed, 0);
+    const pending = sponsors.filter(
+      (s) => s.status === "pending" || s.status === "lead",
+    );
+    return {
+      total: sponsors.length,
+      active: active.length,
+      committed,
+      pending: pending.length,
+    };
+  }, [sponsors]);
 
   const recent = useMemo(
-    () => [...sponsors].sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime()).slice(0, 6),
+    () =>
+      [...sponsors]
+        .sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime())
+        .slice(0, 6),
     [sponsors],
-  )
+  );
 
   async function reload() {
-    setSponsors(await getSponsors())
-    setEditing(null)
-    setAdding(false)
+    setSponsors(await getSponsors());
+    setEditing(null);
+    setAdding(false);
   }
 
   return (
@@ -64,7 +74,10 @@ export default function SponsorsOverviewPage({ onNavigate }: Props) {
           </div>
         </div>
         {editable && (
-          <button className="btn btn-primary btn-sm" onClick={() => setAdding(true)}>
+          <button
+            className="btn btn-primary btn-sm"
+            onClick={() => setAdding(true)}
+          >
             Add sponsor
           </button>
         )}
@@ -74,27 +87,31 @@ export default function SponsorsOverviewPage({ onNavigate }: Props) {
         <div className="card-body">
           <div className="flex items-center gap-2 mb-2">
             <span className="eyebrow">Overview</span>
-            <div className="badge badge-success badge-outline badge-sm">Live</div>
+            <div className="badge badge-success badge-outline badge-sm">
+              Live
+            </div>
           </div>
           <div className="stats shadow">
             <div className="stat">
               <div className="stat-title">Sponsors</div>
-              <div className="stat-value">{loading ? '—' : stats.total}</div>
+              <div className="stat-value">{loading ? "—" : stats.total}</div>
               <div className="stat-desc">Total on record</div>
             </div>
             <div className="stat">
               <div className="stat-title">Active</div>
-              <div className="stat-value">{loading ? '—' : stats.active}</div>
+              <div className="stat-value">{loading ? "—" : stats.active}</div>
               <div className="stat-desc">Partnering now</div>
             </div>
             <div className="stat">
               <div className="stat-title">Budget</div>
-              <div className="stat-value">{loading ? '—' : '€' + stats.committed.toFixed(0)}</div>
+              <div className="stat-value">
+                {loading ? "—" : "€" + stats.committed.toFixed(0)}
+              </div>
               <div className="stat-desc">Across all partners</div>
             </div>
             <div className="stat">
               <div className="stat-title">Open</div>
-              <div className="stat-value">{loading ? '—' : stats.pending}</div>
+              <div className="stat-value">{loading ? "—" : stats.pending}</div>
               <div className="stat-desc">Leads & pending</div>
             </div>
           </div>
@@ -107,18 +124,24 @@ export default function SponsorsOverviewPage({ onNavigate }: Props) {
           <div className="card-body">
             <h2 className="card-title text-lg">Recently updated</h2>
             {recent.length === 0 ? (
-              <p className="mt-3 text-sm text-base-content/60">No sponsors yet — add your first one.</p>
+              <p className="mt-3 text-sm text-base-content/60">
+                No sponsors yet — add your first one.
+              </p>
             ) : (
               <ul className="mt-3 space-y-2">
-                {recent.map(s => (
+                {recent.map((s) => (
                   <li key={s.id}>
                     <button
                       className="flex w-full items-center justify-between gap-3 rounded-box border border-base-300 bg-base-200/40 p-3 text-left transition-colors hover:bg-base-200"
                       onClick={() => editable && setEditing(s)}
                     >
                       <div className="min-w-0">
-                        <div className="truncate text-sm font-medium">{s.name}</div>
-                        <div className="text-xs text-base-content/50">{s.industry || s.contactName || 'No details'}</div>
+                        <div className="truncate text-sm font-medium">
+                          {s.name}
+                        </div>
+                        <div className="text-xs text-base-content/50">
+                          {s.industry || s.contactName || "No details"}
+                        </div>
                       </div>
                       <div className="flex items-center gap-2">
                         <TierBadge tier={s.tier} />
@@ -137,15 +160,20 @@ export default function SponsorsOverviewPage({ onNavigate }: Props) {
           <div className="card-body">
             <h2 className="card-title text-lg">Sponsor tools</h2>
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
-              <button className="flex flex-col gap-1 rounded-box border border-base-300 px-4 py-3 text-left transition-colors hover:bg-base-200" onClick={() => onNavigate('sponsors-roster')}>
+              <button
+                className="flex flex-col gap-1 rounded-box border border-base-300 px-4 py-3 text-left transition-colors hover:bg-base-200"
+                onClick={() => onNavigate("sponsors-roster")}
+              >
                 <span className="text-sm font-medium">Active</span>
-                <span className="text-xs text-base-content/50">Full directory, sortable</span>
+                <span className="text-xs text-base-content/50">
+                  Full directory, sortable
+                </span>
               </button>
             </div>
             <p className="mt-4 text-xs text-base-content/50">
               {editable
-                ? 'Click any sponsor card to view details, edit info, or add notes.'
-                : 'Sponsor details are view-only outside Marketing, Management, and Software.'}
+                ? "Click any sponsor card to view details, edit info, or add notes."
+                : "Sponsor details are view-only outside Marketing, Management, and Software."}
             </p>
           </div>
         </div>
@@ -155,12 +183,12 @@ export default function SponsorsOverviewPage({ onNavigate }: Props) {
         <SponsorFormModal
           sponsor={editing}
           onClose={() => {
-            setEditing(null)
-            setAdding(false)
+            setEditing(null);
+            setAdding(false);
           }}
           onSaved={reload}
         />
       )}
     </div>
-  )
+  );
 }

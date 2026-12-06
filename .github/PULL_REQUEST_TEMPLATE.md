@@ -14,6 +14,7 @@
 
 - [ ] `npm run build` passes
 - [ ] `npm run lint` passes (no new warnings)
-- [ ] Firestore rules updated AND deployed to the Firebase console, if `firestore.rules` changed
-- [ ] Tests added if the change introduces non-trivial logic (project has no test runner; use the dev server to verify)
-- [ ] Wiki updated if routes, collections, permissions, or user workflows changed
+- [ ] `npm run format:check` passes
+- [ ] Manual dev-server check completed by a human
+- [ ] `firestore.rules` updated AND deployed to the Firebase console, if changed
+- [ ] `AGENTS.md` updated if commands, routes, collections, or permissions changed

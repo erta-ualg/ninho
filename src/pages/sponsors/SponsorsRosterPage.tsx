@@ -107,17 +107,78 @@ export default function SponsorsRosterPage() {
             <table className="table table-zebra table-sm">
               <thead>
                 <tr>
-                  <SortableTh label="Name" sortKey="name" activeKey={sortKey} direction={sortDir} onSort={toggleSort} />
-                  <SortableTh label="Tier" sortKey="tier" activeKey={sortKey} direction={sortDir} onSort={toggleSort} />
-                  <SortableTh label="Status" sortKey="status" activeKey={sortKey} direction={sortDir} onSort={toggleSort} />
-                  <SortableTh label="Industry" sortKey="industry" activeKey={sortKey} direction={sortDir} onSort={toggleSort} />
-                  <SortableTh label="Contact" sortKey="contactName" activeKey={sortKey} direction={sortDir} onSort={toggleSort} />
+                  <SortableTh
+                    label="Name"
+                    sortKey="name"
+                    activeKey={sortKey}
+                    direction={sortDir}
+                    onSort={toggleSort}
+                  />
+                  <SortableTh
+                    label="Tier"
+                    sortKey="tier"
+                    activeKey={sortKey}
+                    direction={sortDir}
+                    onSort={toggleSort}
+                  />
+                  <SortableTh
+                    label="Status"
+                    sortKey="status"
+                    activeKey={sortKey}
+                    direction={sortDir}
+                    onSort={toggleSort}
+                  />
+                  <SortableTh
+                    label="Industry"
+                    sortKey="industry"
+                    activeKey={sortKey}
+                    direction={sortDir}
+                    onSort={toggleSort}
+                  />
+                  <SortableTh
+                    label="Contact"
+                    sortKey="contactName"
+                    activeKey={sortKey}
+                    direction={sortDir}
+                    onSort={toggleSort}
+                  />
                   <th>Contribution</th>
-                  <SortableTh label="Partnership" sortKey="partnershipStart" activeKey={sortKey} direction={sortDir} onSort={toggleSort} />
-                  <SortableTh label="Responsible" sortKey="responsible" activeKey={sortKey} direction={sortDir} onSort={toggleSort} />
-                  <SortableTh label="Last IG post" sortKey="lastInstagramPost" activeKey={sortKey} direction={sortDir} onSort={toggleSort} />
-                  <SortableTh label="Last LinkedIn post" sortKey="lastLinkedinPost" activeKey={sortKey} direction={sortDir} onSort={toggleSort} />
-                  <SortableTh label="Budget" sortKey="committed" activeKey={sortKey} direction={sortDir} onSort={toggleSort} className="text-right" />
+                  <SortableTh
+                    label="Partnership"
+                    sortKey="partnershipStart"
+                    activeKey={sortKey}
+                    direction={sortDir}
+                    onSort={toggleSort}
+                  />
+                  <SortableTh
+                    label="Responsible"
+                    sortKey="responsible"
+                    activeKey={sortKey}
+                    direction={sortDir}
+                    onSort={toggleSort}
+                  />
+                  <SortableTh
+                    label="Last IG post"
+                    sortKey="lastInstagramPost"
+                    activeKey={sortKey}
+                    direction={sortDir}
+                    onSort={toggleSort}
+                  />
+                  <SortableTh
+                    label="Last LinkedIn post"
+                    sortKey="lastLinkedinPost"
+                    activeKey={sortKey}
+                    direction={sortDir}
+                    onSort={toggleSort}
+                  />
+                  <SortableTh
+                    label="Budget"
+                    sortKey="committed"
+                    activeKey={sortKey}
+                    direction={sortDir}
+                    onSort={toggleSort}
+                    className="text-right"
+                  />
                   <th></th>
                 </tr>
               </thead>

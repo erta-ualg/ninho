@@ -21,9 +21,11 @@
 ### Task 1: Append the sidebar scrollbar CSS
 
 **Files:**
+
 - Modify: `src/App.css`
 
 **Interfaces:**
+
 - Consumes: the theme variable `--color-primary` (defined in the `@plugin "daisyui/theme"` block).
 - Produces: `.drawer-side` scrollbar styling; no new classes used elsewhere.
 
@@ -32,28 +34,28 @@
 Open `src/App.css`, go to the end of the `/* Blueprint-blue safety stripes */` block (the `.hazard-stripes` rule), and append after it:
 
 ```css
-
 /* Sidebar scrollbar: slim, blends into the dark panel, azure thumb on hover */
 .drawer-side {
-	scrollbar-width: thin;
-	scrollbar-color: color-mix(in oklab, var(--color-primary) 45%, transparent) transparent;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in oklab, var(--color-primary) 45%, transparent)
+    transparent;
 }
 
 .drawer-side::-webkit-scrollbar {
-	width: 6px;
+  width: 6px;
 }
 
 .drawer-side::-webkit-scrollbar-track {
-	background: transparent;
+  background: transparent;
 }
 
 .drawer-side::-webkit-scrollbar-thumb {
-	background: color-mix(in oklab, var(--color-primary) 45%, transparent);
-	border-radius: 9999px;
+  background: color-mix(in oklab, var(--color-primary) 45%, transparent);
+  border-radius: 9999px;
 }
 
 .drawer-side::-webkit-scrollbar-thumb:hover {
-	background: var(--color-primary);
+  background: var(--color-primary);
 }
 ```
 

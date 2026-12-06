@@ -1,48 +1,48 @@
-import { useState } from 'react'
-import { createPortal } from 'react-dom'
-import { isValidUsername, updateUsername, USERNAME_RULES } from '../lib/auth'
-import { useAuthValue } from '../lib/authContext'
+import { useState } from "react";
+import { createPortal } from "react-dom";
+import { isValidUsername, updateUsername, USERNAME_RULES } from "../lib/auth";
+import { useAuthValue } from "../lib/authContext";
 
 type Props = {
-  open: boolean
-  onClose: () => void
-}
+  open: boolean;
+  onClose: () => void;
+};
 
 export default function UserSettingsModal({ open, onClose }: Props) {
-  const { status, refreshProfile } = useAuthValue()
-  const profile = status.state === 'authorized' ? status.profile : null
+  const { status, refreshProfile } = useAuthValue();
+  const profile = status.state === "authorized" ? status.profile : null;
 
-  const [value, setValue] = useState('')
-  const [saving, setSaving] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  const [touched, setTouched] = useState(false)
+  const [value, setValue] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [touched, setTouched] = useState(false);
 
   // Seed the field when the modal opens / profile is ready.
-  const [seededFor, setSeededFor] = useState<string | null>(null)
+  const [seededFor, setSeededFor] = useState<string | null>(null);
   if (open && profile && seededFor !== profile.username) {
-    setValue(profile.username)
-    setSeededFor(profile.username)
-    setTouched(false)
-    setError(null)
+    setValue(profile.username);
+    setSeededFor(profile.username);
+    setTouched(false);
+    setError(null);
   }
 
-  if (!open || !profile) return null
+  if (!open || !profile) return null;
 
-  const valid = isValidUsername(value)
-  const canSave = value !== profile.username && valid && !saving
+  const valid = isValidUsername(value);
+  const canSave = value !== profile.username && valid && !saving;
 
   async function handleSave() {
-    if (!profile || !valid || saving) return
-    setSaving(true)
-    setError(null)
+    if (!profile || !valid || saving) return;
+    setSaving(true);
+    setError(null);
     try {
-      await updateUsername(profile.docId, value)
-      await refreshProfile()
-      onClose()
+      await updateUsername(profile.docId, value);
+      await refreshProfile();
+      onClose();
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e))
+      setError(e instanceof Error ? e.message : String(e));
     } finally {
-      setSaving(false)
+      setSaving(false);
     }
   }
 
@@ -57,19 +57,22 @@ export default function UserSettingsModal({ open, onClose }: Props) {
             <input
               type="text"
               value={value}
-              onChange={e => {
-                setValue(e.target.value)
-                setTouched(true)
-                setError(null)
+              onChange={(e) => {
+                setValue(e.target.value);
+                setTouched(true);
+                setError(null);
               }}
               placeholder="e.g. BrunoFernandes"
               className="input input-bordered input-sm w-full font-mono"
               autoFocus
             />
-            <p className="mt-1 text-xs text-base-content/40">{USERNAME_RULES}</p>
-            {touched && value !== '' && !valid && (
+            <p className="mt-1 text-xs text-base-content/40">
+              {USERNAME_RULES}
+            </p>
+            {touched && value !== "" && !valid && (
               <p className="mt-1 text-xs text-error">
-                Invalid — no spaces, and each word must start with a capital letter.
+                Invalid — no spaces, and each word must start with a capital
+                letter.
               </p>
             )}
           </div>
@@ -94,7 +97,11 @@ export default function UserSettingsModal({ open, onClose }: Props) {
           <button className="btn btn-ghost" onClick={onClose} disabled={saving}>
             Cancel
           </button>
-          <button className="btn btn-primary" onClick={handleSave} disabled={!canSave}>
+          <button
+            className="btn btn-primary"
+            onClick={handleSave}
+            disabled={!canSave}
+          >
             {saving && <span className="loading loading-spinner loading-xs" />}
             Save
           </button>
@@ -103,5 +110,5 @@ export default function UserSettingsModal({ open, onClose }: Props) {
       <div className="modal-backdrop" onClick={onClose} />
     </div>,
     document.body,
-  )
+  );
 }
