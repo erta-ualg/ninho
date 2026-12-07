@@ -113,6 +113,36 @@ service cloud.firestore {
         || dept == 'mechtechdir' || dept == 'electechdir';
     }
 
+    // Explicit leadership roles from the caller's users doc. Legacy department
+    // values are normalized on the client; rules accept explicit roles only.
+    function callerLeadership() {
+      let email = (request.auth.token.email == null ? '' : request.auth.token.email).lower();
+      let userPath = /databases/$(database)/documents/users/$(email);
+      let leadership = exists(userPath) ? get(userPath).data.leadership : null;
+      return leadership is list ? leadership : [];
+    }
+
+    function isTeamLeader() {
+      return userDepartment() == 'teamleader'
+        || callerLeadership().hasAny(['teamleader']);
+    }
+
+    function isDepartmentLeader() {
+      return callerLeadership().hasAny(['departmentleader']);
+    }
+
+    function isTechnicalDirector() {
+      let dept = userDepartment();
+      return dept == 'mechtechdir' || dept == 'electechdir'
+        || callerLeadership().hasAny(['technicaldirector']);
+    }
+
+    // Any TL/DL/TD, including explicit roles on non-admin departments.
+    function isLeader() {
+      return isAdminDept(userDepartment())
+        || isTeamLeader() || isDepartmentLeader() || isTechnicalDirector();
+    }
+
     // Whether a department may write a given system code.
     // Admin departments (see isAdminDept) may write everything;
     // other departments only their owned codes.
@@ -177,6 +207,10 @@ service cloud.firestore {
     // creates/updates restricted to admin departments; no deletes)
     // ---------------------------------------------------------------
     match /users/{userId} {
+      // Leadership fields are admin-only: users cannot self-update their doc,
+      // so they cannot grant themselves a role. Self-service username changes
+      // would need a coordinated members-mirror migration first.
+
       // Own-doc get for login lookup; admin users may read any user doc
       // (approval flow checks whether an applicant already has an account).
       allow get: if isSignedIn() && (
