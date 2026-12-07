@@ -113,12 +113,12 @@ service cloud.firestore {
         || dept == 'mechtechdir' || dept == 'electechdir';
     }
 
-    // Explicit leadership roles from the caller's users doc. Legacy department
-    // values are normalized on the client; rules accept explicit roles only.
+    // Explicit leadership roles from the caller's users doc, plus the legacy
+    // department values handled by isTeamLeader()/isTechnicalDirector().
     function callerLeadership() {
       let email = (request.auth.token.email == null ? '' : request.auth.token.email).lower();
       let userPath = /databases/$(database)/documents/users/$(email);
-      let leadership = exists(userPath) ? get(userPath).data.leadership : null;
+      let leadership = exists(userPath) ? get(userPath).data.get('leadership', null) : null;
       return leadership is list ? leadership : [];
     }
 
@@ -127,7 +127,13 @@ service cloud.firestore {
         || callerLeadership().hasAny(['teamleader']);
     }
 
-    function isDepartmentLeader() {
+    // Department leaders are scoped to their primary department.
+    function isDepartmentLeader(dept) {
+      return dept == userDepartment()
+        && callerLeadership().hasAny(['departmentleader']);
+    }
+
+    function isAnyDepartmentLeader() {
       return callerLeadership().hasAny(['departmentleader']);
     }
 
@@ -138,9 +144,10 @@ service cloud.firestore {
     }
 
     // Any TL/DL/TD, including explicit roles on non-admin departments.
+    // Deliberately does not include every Software member; that is a separate
+    // admin gate, mirroring isLeader() in src/lib/leadership.ts.
     function isLeader() {
-      return isAdminDept(userDepartment())
-        || isTeamLeader() || isDepartmentLeader() || isTechnicalDirector();
+      return isTeamLeader() || isAnyDepartmentLeader() || isTechnicalDirector();
     }
 
     // Whether a department may write a given system code.
@@ -208,8 +215,9 @@ service cloud.firestore {
     // ---------------------------------------------------------------
     match /users/{userId} {
       // Leadership fields are admin-only: users cannot self-update their doc,
-      // so they cannot grant themselves a role. Self-service username changes
-      // would need a coordinated members-mirror migration first.
+      // so they cannot grant themselves a role. Every admin department
+      // (including Software) can edit users, so role management inherits that
+      // existing admin model. Do not widen this without a members-mirror plan.
 
       // Own-doc get for login lookup; admin users may read any user doc
       // (approval flow checks whether an applicant already has an account).

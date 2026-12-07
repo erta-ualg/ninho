@@ -140,6 +140,8 @@ export async function getAllTasks(): Promise<DepartmentTask[]> {
 
 /** Fetch every open (incomplete, non-cancelled) task, newest first. */
 export async function getOpenTasks(): Promise<DepartmentTask[]> {
+  // Full scan during the dual-read window: legacy docs may lack `completed`
+  // or `status`. Narrow to a status query after the backfill.
   const snap = await getDocs(collection(db, COLLECTION));
   return snap.docs
     .map(mapDoc)
@@ -193,11 +195,14 @@ export async function addTask(
   startDate: string,
   endDate: string,
   assignees: string[],
-  status: TaskStatus = "open",
-  priority: TaskPriority = "medium",
+  options: { status?: TaskStatus; priority?: TaskPriority } = {},
 ): Promise<void> {
-  const normalizedStatus = isTaskStatus(status) ? status : "open";
-  const normalizedPriority = isTaskPriority(priority) ? priority : "medium";
+  const normalizedStatus = isTaskStatus(options.status)
+    ? options.status
+    : "open";
+  const normalizedPriority = isTaskPriority(options.priority)
+    ? options.priority
+    : "medium";
   await addDoc(collection(db, COLLECTION), {
     department,
     title: title.trim(),
@@ -245,7 +250,9 @@ export async function updateTask(
   });
 }
 
-/** Set a task's completed state; keeps `status` and `completedAt` in sync. */
+/** Set a task's completed state; keeps `status` and `completedAt` in sync.
+ *  During the dual-write window, reopening resets status to "open"; the board
+ *  UI should use setTaskStatus to preserve in_progress/validation. */
 export async function setTaskCompleted(
   id: string,
   completed: boolean,

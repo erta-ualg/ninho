@@ -38,7 +38,9 @@ export function normalizeLeadership(
   raw: unknown,
 ): LeadershipRole[] {
   const explicit = Array.isArray(raw) ? raw.filter(isLeadershipRole) : [];
-  const legacy = LEGACY_DEPARTMENT_ROLES[department] ?? [];
+  const legacy = Object.hasOwn(LEGACY_DEPARTMENT_ROLES, department)
+    ? LEGACY_DEPARTMENT_ROLES[department]
+    : [];
   return [...new Set([...explicit, ...legacy])];
 }
 
@@ -53,7 +55,8 @@ export function isTeamLeader(profile: LeadershipProfile): boolean {
   return hasLeadership(profile, "teamleader");
 }
 
-/** A department leader leads their primary department unless `department` is given. */
+/** A department leader leads their primary department unless `department` is given.
+ *  `department` is the stored department key (e.g. "dynamics"), not a page key. */
 export function isDepartmentLeader(
   profile: LeadershipProfile,
   department?: string,

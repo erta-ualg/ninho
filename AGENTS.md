@@ -1,6 +1,6 @@
 # AGENTS.md
 
-> **Last verified:** 2026-12-05. If you change a command, route, Firestore collection, or permission gate, update this file in the same change.
+> **Last verified:** 2026-12-07. If you change a command, route, Firestore collection, or permission gate, update this file in the same change.
 
 This file is the operating manual for AI coding agents working in this repository. It is tool-agnostic: OpenCode, Claude Code, Codex, and similar agents should all be able to follow it. Read it before editing. When it disagrees with code, `src/` and `firestore.rules` win — fix the stale document as part of your change.
 
@@ -119,6 +119,7 @@ All Firestore access lives in `src/lib/*.ts`. Components call typed async functi
 - `members/{username}` is a safe, email-free mirror used by assignment pickers. Keep it in sync on user writes.
 - `users.leadership` is an optional array of `teamleader`, `departmentleader`, and `technicaldirector`. `loadProfile` normalizes it and folds in legacy `department` values (`teamleader`, `mechtechdir`, `electechdir`). Leadership fields are admin-only; never infer a role from client input.
 - Permission gates live in `src/lib/auth.ts`: `isAdmin`, `isTeamLeader`, `isDepartmentLeader`, `isTechnicalDirector`, `isLeader`, `canManageTasksOnPage`, `canWriteSystem`, `canWriteSoftware`, `canWriteSystems`, `canEditMarketing`, `canEditManagement` (and private helpers such as `hasAllAccess`). Leadership helpers live in `src/lib/leadership.ts` and are re-exported from `auth.ts`.
+- **Leadership is descriptive until F3.** `firestore.rules` defines the matching `isLeader` helpers, but no `allow` rule calls them yet. Do not assume leader-gated resources are enforced until the Calendar/Deadline rules land.
 - Department values and page mappings live in `src/lib/auth.ts` and `src/lib/departments.ts`. Do not duplicate the full table elsewhere; read those files.
 - **Client gates are UX only.** `firestore.rules` is the security boundary. Every client gate must mirror a rule, and every rule change needs the matching client change. A `permission-denied` error usually means they disagree.
 - `firestore.rules` is deployed manually in the Firebase console. Code deploys never publish rules.

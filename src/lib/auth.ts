@@ -107,7 +107,7 @@ export async function loadProfile(user: User): Promise<UserProfile | null> {
     const data = snap.data() as Record<string, unknown>;
     console.log(`${AUTH_LOG} user doc data:`, JSON.stringify(data));
     const department = data.department as Department;
-    if (!DEPARTMENT_TO_PAGE[department]) {
+    if (!Object.hasOwn(DEPARTMENT_TO_PAGE, department)) {
       console.log(
         `${AUTH_LOG} INVALID or missing department "${String(department)}" — valid values are: ${Object.keys(DEPARTMENT_TO_PAGE).join(", ")}. Rejecting.`,
       );
