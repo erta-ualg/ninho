@@ -19,6 +19,15 @@ import {
 import { auth, db } from "./firebase";
 import { DEPARTMENT_SYSTEM_CODES } from "./departments";
 import { deleteMember, upsertMember } from "./members";
+import { normalizeLeadership, type LeadershipRole } from "./leadership";
+
+export {
+  isDepartmentLeader,
+  isLeader,
+  isTeamLeader,
+  isTechnicalDirector,
+} from "./leadership";
+export type { LeadershipRole } from "./leadership";
 
 /** Canonical department keys stored in the `users` collection. */
 export type Department =
@@ -52,6 +61,8 @@ export interface UserProfile {
   email: string;
   username: string;
   department: Department;
+  /** Explicit roles, with legacy department values folded in by loadProfile. */
+  leadership: LeadershipRole[];
 }
 
 /**
@@ -96,7 +107,7 @@ export async function loadProfile(user: User): Promise<UserProfile | null> {
     const data = snap.data() as Record<string, unknown>;
     console.log(`${AUTH_LOG} user doc data:`, JSON.stringify(data));
     const department = data.department as Department;
-    if (!DEPARTMENT_TO_PAGE[department]) {
+    if (!Object.hasOwn(DEPARTMENT_TO_PAGE, department)) {
       console.log(
         `${AUTH_LOG} INVALID or missing department "${String(department)}" — valid values are: ${Object.keys(DEPARTMENT_TO_PAGE).join(", ")}. Rejecting.`,
       );
@@ -108,6 +119,7 @@ export async function loadProfile(user: User): Promise<UserProfile | null> {
       email: user.email ?? "",
       username: typeof data.username === "string" ? data.username : "",
       department,
+      leadership: normalizeLeadership(department, data.leadership),
     };
     console.log(`${AUTH_LOG} profile loaded OK:`, JSON.stringify(profile));
     return profile;

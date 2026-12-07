@@ -1,6 +1,6 @@
 # AGENTS.md
 
-> **Last verified:** 2026-12-05. If you change a command, route, Firestore collection, or permission gate, update this file in the same change.
+> **Last verified:** 2026-12-07. If you change a command, route, Firestore collection, or permission gate, update this file in the same change.
 
 This file is the operating manual for AI coding agents working in this repository. It is tool-agnostic: OpenCode, Claude Code, Codex, and similar agents should all be able to follow it. Read it before editing. When it disagrees with code, `src/` and `firestore.rules` win — fix the stale document as part of your change.
 
@@ -117,7 +117,9 @@ All Firestore access lives in `src/lib/*.ts`. Components call typed async functi
 
 - User documents are keyed by **lowercase email**: `users/{lowercase_email}`. This is required by the security rules.
 - `members/{username}` is a safe, email-free mirror used by assignment pickers. Keep it in sync on user writes.
-- Permission gates live in `src/lib/auth.ts`: `isAdmin`, `canManageTasksOnPage`, `canWriteSystem`, `canWriteSoftware`, `canWriteSystems`, `canEditMarketing`, `canEditManagement` (and private helpers such as `hasAllAccess`).
+- `users.leadership` is an optional array of `teamleader`, `departmentleader`, and `technicaldirector`. `loadProfile` normalizes it and folds in legacy `department` values (`teamleader`, `mechtechdir`, `electechdir`). Leadership fields are admin-only; never infer a role from client input.
+- Permission gates live in `src/lib/auth.ts`: `isAdmin`, `isTeamLeader`, `isDepartmentLeader`, `isTechnicalDirector`, `isLeader`, `canManageTasksOnPage`, `canWriteSystem`, `canWriteSoftware`, `canWriteSystems`, `canEditMarketing`, `canEditManagement` (and private helpers such as `hasAllAccess`). Leadership helpers live in `src/lib/leadership.ts` and are re-exported from `auth.ts`.
+- **Leadership is descriptive until F3.** `firestore.rules` defines the matching `isLeader` helpers, but no `allow` rule calls them yet. Do not assume leader-gated resources are enforced until the Calendar/Deadline rules land.
 - Department values and page mappings live in `src/lib/auth.ts` and `src/lib/departments.ts`. Do not duplicate the full table elsewhere; read those files.
 - **Client gates are UX only.** `firestore.rules` is the security boundary. Every client gate must mirror a rule, and every rule change needs the matching client change. A `permission-denied` error usually means they disagree.
 - `firestore.rules` is deployed manually in the Firebase console. Code deploys never publish rules.
@@ -148,6 +150,13 @@ The visual identity is a custom daisyUI theme named `meganinho` in `src/App.css`
 - Server timestamps (`createdAt`, `updatedAt`, `completedAt`) are Firestore `Timestamp`s written with `serverTimestamp()`.
 - Read timestamps through `toDate()`; never assume a `Date` instance.
 - Firestore rejects `serverTimestamp()` inside an array. For timestamps inside array elements (e.g. sponsor notes), use a real `new Date()`.
+
+**Tasks**
+
+- `status`: `backlog` / `open` / `in_progress` / `validation` / `completed`.
+- `priority`: `high` / `medium` / `low`.
+- `cancelled` and `feedbackId` are always present on new writes.
+- `completed` is kept in sync for older task views. New code reads `status`; update both fields until every task view migrates.
 
 **Identifiers**
 
