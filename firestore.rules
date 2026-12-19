@@ -231,14 +231,12 @@ service cloud.firestore {
     // department keys and usernames for their audience, and `leadership` for
     // TL/DL/TD viewers. Mirrors getEventsForViewer() in calendarEvents.ts.
     function canReadCalendarEvent(data) {
-      return isTeamMember()
-        && data.audience is list
-        && (
-          data.audience.hasAny(['public'])
-          || data.audience.hasAny([userDepartment()])
-          || data.audience.hasAny([callerUsername()])
-          || (data.audience.hasAny(['leadership']) && isLeader())
-        );
+      let audience = data.get('audience', []);
+      return isTeamMember() && (
+        audience.hasAny(['public'])
+        || audience.hasAny([userDepartment(), callerUsername()])
+        || (audience.hasAny(['leadership']) && isLeader())
+      );
     }
 
     // Shape validation for competitions. Mirrors CompetitionInput in
