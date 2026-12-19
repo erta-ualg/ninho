@@ -373,7 +373,7 @@ batch.set(db.collection("members").doc(username), {
 
 for (const part of parts) {
   const { id, ...data } = part;
-  batch.set(db.collection("parts").doc(id), data);
+  batch.set(db.collection("parts").doc(id), { id, ...data });
 }
 
 for (const system of systems) {
