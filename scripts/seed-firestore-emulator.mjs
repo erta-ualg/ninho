@@ -143,6 +143,10 @@ const tasks = [
     startDate: "2026-01-10",
     endDate: "2026-01-12",
     completed: false,
+    status: "open",
+    priority: "high",
+    cancelled: false,
+    feedbackId: "",
     createdBy: username,
     assignees: [username],
     createdAt: FieldValue.serverTimestamp(),
@@ -155,10 +159,90 @@ const tasks = [
     startDate: "2026-01-15",
     endDate: "2026-01-20",
     completed: false,
+    status: "in_progress",
+    priority: "medium",
+    cancelled: false,
+    feedbackId: "FB-001",
     createdBy: username,
     assignees: [username],
     createdAt: FieldValue.serverTimestamp(),
     completedAt: null,
+  },
+];
+
+const calendarEvents = [
+  {
+    id: "seed-event-public-1",
+    kind: "meeting",
+    title: "Weekly team meeting",
+    description: "Seeded for local development",
+    startDate: "2026-01-12",
+    startTime: "18:00",
+    endDate: "2026-01-12",
+    endTime: "19:00",
+    allDay: false,
+    category: "meeting",
+    audience: ["public"],
+    assignees: [],
+    departments: [],
+    createdBy: username,
+    source: "manual",
+    sourceId: "",
+    competitionId: "",
+    createdAt: FieldValue.serverTimestamp(),
+    updatedAt: FieldValue.serverTimestamp(),
+  },
+  {
+    id: "seed-deadline-public-1",
+    kind: "deadline",
+    title: "Design freeze",
+    description: "Seeded for local development",
+    startDate: "2026-01-30",
+    startTime: "",
+    endDate: "2026-01-30",
+    endTime: "",
+    allDay: true,
+    category: "deadline",
+    audience: ["public"],
+    assignees: [],
+    departments: [],
+    createdBy: username,
+    source: "manual",
+    sourceId: "",
+    competitionId: "",
+    createdAt: FieldValue.serverTimestamp(),
+    updatedAt: FieldValue.serverTimestamp(),
+  },
+];
+
+const competitions = [
+  {
+    id: "seed-competition-1",
+    name: "Formula Student Germany",
+    season: "FS26",
+    startDate: "2026-08-10",
+    endDate: "2026-08-15",
+    location: "Hockenheimring",
+    status: "planned",
+    createdBy: username,
+    createdAt: FieldValue.serverTimestamp(),
+  },
+];
+
+const feedbackItems = [
+  {
+    id: "seed-feedback-1",
+    displayId: "FB-001",
+    title: "Telemetry dashboard link is stale",
+    description: "Seeded for local development",
+    type: "bug",
+    priority: "medium",
+    status: "open",
+    author: username,
+    department,
+    taskId: "seed-task-software-1",
+    createdAt: FieldValue.serverTimestamp(),
+    updatedAt: FieldValue.serverTimestamp(),
   },
 ];
 
@@ -168,6 +252,7 @@ batch.set(db.collection("users").doc(email), {
   email,
   username,
   department,
+  leadership: [],
   photoURL: "",
   createdAt: FieldValue.serverTimestamp(),
 });
@@ -212,6 +297,25 @@ batch.set(db.collection("scratchpads").doc("deps-software"), {
   updatedAt: FieldValue.serverTimestamp(),
 });
 
+for (const event of calendarEvents) {
+  const { id, ...data } = event;
+  batch.set(db.collection("calendar_events").doc(id), data);
+}
+
+for (const competition of competitions) {
+  const { id, ...data } = competition;
+  batch.set(db.collection("competitions").doc(id), data);
+}
+
+for (const item of feedbackItems) {
+  const { id, ...data } = item;
+  batch.set(db.collection("feedback").doc(id), data);
+}
+
+batch.set(db.collection("counters").doc("feedback"), {
+  count: feedbackItems.length,
+});
+
 await batch.commit();
 
 console.log(
@@ -221,6 +325,9 @@ console.log(`  users/${email} -> ${username}, ${department}`);
 console.log(`  members/${username}`);
 console.log(
   `  ${parts.length} parts, ${systems.length} systems, ${tasks.length} tasks`,
+);
+console.log(
+  `  ${calendarEvents.length} events, ${competitions.length} competitions, ${feedbackItems.length} feedback items`,
 );
 console.log(
   `Sign in as ${email}, then edit users/${email}.department in the Emulator UI to test other roles.`,

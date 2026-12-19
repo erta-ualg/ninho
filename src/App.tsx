@@ -33,6 +33,7 @@ import WhiteboardPage from "./pages/team/WhiteboardPage";
 import TodoPage from "./pages/tasks/TodoPage";
 import TaskDetailPage from "./pages/tasks/TaskDetailPage";
 import ChatPage from "./pages/chat/ChatPage";
+import PlaceholderPage from "./pages/shared/PlaceholderPage";
 import Sidebar from "./components/Sidebar";
 
 function isValidPage(page: string) {
@@ -68,6 +69,15 @@ function isValidPage(page: string) {
     "users-roster",
     "whiteboard",
     "todo",
+    "calendar",
+    "deadlines",
+    "notes",
+    "polls",
+    "members",
+    "penalty-points",
+    "feedback",
+    "requests",
+    "storage",
   ].includes(page);
 }
 
@@ -236,6 +246,44 @@ function pageToCrumbs(page: string): { label: string; navigate?: string }[] {
       ];
     case "todo":
       return [{ label: "Home", navigate: "home" }, { label: "TODO" }];
+    case "calendar":
+      return [{ label: "Home", navigate: "home" }, { label: "Calendar" }];
+    case "deadlines":
+      return [{ label: "Home", navigate: "home" }, { label: "Deadlines" }];
+    case "notes":
+      return [{ label: "Home", navigate: "home" }, { label: "Notes" }];
+    case "polls":
+      return [{ label: "Home", navigate: "home" }, { label: "Meeting Polls" }];
+    case "members":
+      return [
+        { label: "Home", navigate: "home" },
+        { label: "Team" },
+        { label: "Members" },
+      ];
+    case "penalty-points":
+      return [
+        { label: "Home", navigate: "home" },
+        { label: "Team" },
+        { label: "Penalty Points" },
+      ];
+    case "feedback":
+      return [
+        { label: "Home", navigate: "home" },
+        { label: "Team" },
+        { label: "Feedback" },
+      ];
+    case "requests":
+      return [
+        { label: "Home", navigate: "home" },
+        { label: "Team" },
+        { label: "Requests" },
+      ];
+    case "storage":
+      return [
+        { label: "Home", navigate: "home" },
+        { label: "Team" },
+        { label: "Storage" },
+      ];
     default:
       if (page.startsWith("chat/")) {
         return [{ label: "Home", navigate: "home" }, { label: "Support Chat" }];
@@ -387,6 +435,60 @@ function App() {
               {page === "whiteboard" && <WhiteboardPage />}
               {page === "todo" && (
                 <TodoPage onOpenTask={(id) => navigate(`task/${id}`)} />
+              )}
+              {page === "calendar" && (
+                <PlaceholderPage
+                  title="Calendar"
+                  description="Team events, meetings, reminders, and deadlines."
+                />
+              )}
+              {page === "deadlines" && (
+                <PlaceholderPage
+                  title="Deadlines"
+                  description="Upcoming and past deadlines with competition metadata."
+                />
+              )}
+              {page === "notes" && (
+                <PlaceholderPage
+                  title="Notes"
+                  description="Personal, shared, and department Markdown notes."
+                />
+              )}
+              {page === "polls" && (
+                <PlaceholderPage
+                  title="Meeting Polls"
+                  description="Find a slot that works for everyone and write the meeting to the calendar."
+                />
+              )}
+              {page === "members" && (
+                <PlaceholderPage
+                  title="Members"
+                  description="Team roster, roles, and contact details."
+                />
+              )}
+              {page === "penalty-points" && (
+                <PlaceholderPage
+                  title="Penalty Points"
+                  description="Attendance ledger and points summary."
+                />
+              )}
+              {page === "feedback" && (
+                <PlaceholderPage
+                  title="Feedback"
+                  description="Submit and triage feedback linked to board tasks."
+                />
+              )}
+              {page === "requests" && (
+                <PlaceholderPage
+                  title="Requests"
+                  description="Manufacturing and sponsorship requests."
+                />
+              )}
+              {page === "storage" && (
+                <PlaceholderPage
+                  title="Storage"
+                  description="Inventory of external links and attachments."
+                />
               )}
               {page.startsWith("chat/") && (
                 <ChatPage topic={page.slice(5)} onNavigate={navigate} />

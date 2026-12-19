@@ -128,6 +128,11 @@ export default function TaskDetailPage({ taskId, onNavigate }: Props) {
               ) : (
                 <span className="badge badge-success badge-outline">Open</span>
               )}
+              {task.feedbackId && (
+                <span className="badge badge-ghost badge-sm font-mono">
+                  [{task.feedbackId}]
+                </span>
+              )}
               {canManage && (
                 <div className="ml-auto flex items-center gap-2">
                   <button

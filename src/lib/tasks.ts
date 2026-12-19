@@ -196,14 +196,14 @@ export async function addTask(
   endDate: string,
   assignees: string[],
   options: { status?: TaskStatus; priority?: TaskPriority } = {},
-): Promise<void> {
+): Promise<string> {
   const normalizedStatus = isTaskStatus(options.status)
     ? options.status
     : "open";
   const normalizedPriority = isTaskPriority(options.priority)
     ? options.priority
     : "medium";
-  await addDoc(collection(db, COLLECTION), {
+  const ref = await addDoc(collection(db, COLLECTION), {
     department,
     title: title.trim(),
     startDate,
@@ -220,6 +220,7 @@ export async function addTask(
     createdAt: serverTimestamp(),
     completedAt: normalizedStatus === "completed" ? serverTimestamp() : null,
   });
+  return ref.id;
 }
 
 export async function deleteTask(id: string): Promise<void> {

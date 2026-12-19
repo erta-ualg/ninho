@@ -12,7 +12,13 @@ import {
   DEPARTMENT_SYSTEM_CODES,
   departmentDisplay,
 } from "../../lib/departments";
+import {
+  getEventsForViewer,
+  type CalendarEvent,
+} from "../../lib/calendarEvents";
+import { buildHomeSummary, type HomeSummary } from "../../lib/homeSummary";
 import SystemCompletionCard from "../../components/SystemCompletionCard";
+import HomeOverview from "../../components/HomeOverview";
 
 type HomePageProps = {
   onNavigate: (page: string) => void;
@@ -35,7 +41,10 @@ export default function HomePage({ onNavigate }: HomePageProps) {
   const [sponsors, setSponsors] = useState<Sponsor[]>([]);
   const [milestones, setMilestones] = useState<Milestone[]>([]);
   const [complianceItems, setComplianceItems] = useState<ComplianceItem[]>([]);
+  const [summary, setSummary] = useState<HomeSummary | null>(null);
   const [loading, setLoading] = useState(true);
+
+  const me = auth.state === "authorized" ? auth.profile : null;
 
   useEffect(() => {
     let cancelled = false;
@@ -47,6 +56,7 @@ export default function HomePage({ onNavigate }: HomePageProps) {
       getSponsors(),
       getMilestones(),
       getComplianceItems(),
+      me ? getEventsForViewer(me) : Promise.resolve<CalendarEvent[]>([]),
     ])
       .then(
         ([
@@ -57,6 +67,7 @@ export default function HomePage({ onNavigate }: HomePageProps) {
           sponsorList,
           milestoneList,
           complianceList,
+          eventList,
         ]) => {
           if (cancelled) return;
           setParts(partDocs);
@@ -66,6 +77,7 @@ export default function HomePage({ onNavigate }: HomePageProps) {
           setSponsors(sponsorList);
           setMilestones(milestoneList);
           setComplianceItems(complianceList);
+          setSummary(me ? buildHomeSummary(me, taskList, eventList) : null);
           setLoading(false);
         },
       )
@@ -76,9 +88,8 @@ export default function HomePage({ onNavigate }: HomePageProps) {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [me]);
 
-  const me = auth.state === "authorized" ? auth.profile : null;
   const myPage = me ? DEPARTMENT_TO_PAGE[me.department] : null;
   const myDeptLabel = me ? departmentDisplay(me.department) : "";
 
@@ -291,6 +302,12 @@ export default function HomePage({ onNavigate }: HomePageProps) {
           </span>
         )}
       </div>
+
+      <HomeOverview
+        summary={summary}
+        loading={loading}
+        onNavigate={onNavigate}
+      />
 
       {/* Headline stats + contribution grid */}
       <div className="card bg-base-100 border border-base-300 rounded-box">
