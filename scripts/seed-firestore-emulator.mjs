@@ -55,6 +55,14 @@ if (!validDepartments.has(department)) {
 initializeApp({ projectId });
 const db = getFirestore();
 
+function isoDateOffset(days) {
+  const date = new Date();
+  date.setDate(date.getDate() + days);
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${date.getFullYear()}-${month}-${day}`;
+}
+
 const parts = [
   {
     id: "FS26-SUS-001",
@@ -140,9 +148,13 @@ const tasks = [
     id: "seed-task-dynamics-1",
     department: "deps-dynamics",
     title: "Bleed the brakes before test day",
-    startDate: "2026-01-10",
-    endDate: "2026-01-12",
+    startDate: isoDateOffset(-5),
+    endDate: isoDateOffset(-2),
     completed: false,
+    status: "open",
+    priority: "high",
+    cancelled: false,
+    feedbackId: "",
     createdBy: username,
     assignees: [username],
     createdAt: FieldValue.serverTimestamp(),
@@ -152,13 +164,193 @@ const tasks = [
     id: "seed-task-software-1",
     department: "deps-software",
     title: "Wire the telemetry dashboard",
-    startDate: "2026-01-15",
-    endDate: "2026-01-20",
+    startDate: isoDateOffset(-1),
+    endDate: isoDateOffset(3),
     completed: false,
+    status: "in_progress",
+    priority: "medium",
+    cancelled: false,
+    feedbackId: "FB-001",
     createdBy: username,
     assignees: [username],
     createdAt: FieldValue.serverTimestamp(),
     completedAt: null,
+  },
+  {
+    id: "seed-task-software-2",
+    department: "deps-software",
+    title: "Review CAN logging format",
+    startDate: isoDateOffset(1),
+    endDate: isoDateOffset(6),
+    completed: false,
+    status: "open",
+    priority: "low",
+    cancelled: false,
+    feedbackId: "",
+    createdBy: username,
+    assignees: [],
+    createdAt: FieldValue.serverTimestamp(),
+    completedAt: null,
+  },
+];
+
+const calendarEvents = [
+  {
+    id: "seed-event-public-1",
+    kind: "meeting",
+    title: "Weekly team meeting",
+    description: "Visible to the whole team.",
+    startDate: isoDateOffset(2),
+    startTime: "18:00",
+    endDate: isoDateOffset(2),
+    endTime: "19:00",
+    allDay: false,
+    category: "meeting",
+    audience: ["public"],
+    assignees: [],
+    departments: [],
+    createdBy: username,
+    source: "manual",
+    sourceId: "",
+    competitionId: "",
+    createdAt: FieldValue.serverTimestamp(),
+    updatedAt: FieldValue.serverTimestamp(),
+  },
+  {
+    id: "seed-deadline-public-1",
+    kind: "deadline",
+    title: "FSG registration deadline",
+    description: "Upcoming deadline visible to everyone.",
+    startDate: isoDateOffset(10),
+    startTime: "",
+    endDate: isoDateOffset(10),
+    endTime: "",
+    allDay: true,
+    category: "deadline",
+    audience: ["public"],
+    assignees: [],
+    departments: [],
+    createdBy: username,
+    source: "manual",
+    sourceId: "",
+    competitionId: "seed-competition-1",
+    createdAt: FieldValue.serverTimestamp(),
+    updatedAt: FieldValue.serverTimestamp(),
+  },
+  {
+    id: "seed-event-software-1",
+    kind: "meeting",
+    title: "Software design review",
+    description: "Visible to Software members.",
+    startDate: isoDateOffset(3),
+    startTime: "17:00",
+    endDate: isoDateOffset(3),
+    endTime: "18:00",
+    allDay: false,
+    category: "meeting",
+    audience: ["software"],
+    assignees: [],
+    departments: ["software"],
+    createdBy: username,
+    source: "manual",
+    sourceId: "",
+    competitionId: "",
+    createdAt: FieldValue.serverTimestamp(),
+    updatedAt: FieldValue.serverTimestamp(),
+  },
+  {
+    id: "seed-event-user-1",
+    kind: "reminder",
+    title: "Your personal reminder",
+    description: "Visible only to the seeded username.",
+    startDate: isoDateOffset(4),
+    startTime: "12:00",
+    endDate: isoDateOffset(4),
+    endTime: "12:30",
+    allDay: false,
+    category: "reminder",
+    audience: [username],
+    assignees: [username],
+    departments: [],
+    createdBy: username,
+    source: "manual",
+    sourceId: "",
+    competitionId: "",
+    createdAt: FieldValue.serverTimestamp(),
+    updatedAt: FieldValue.serverTimestamp(),
+  },
+  {
+    id: "seed-event-leadership-1",
+    kind: "meeting",
+    title: "Leadership sync",
+    description: "Visible to TL/DL/TD leaders only.",
+    startDate: isoDateOffset(5),
+    startTime: "20:00",
+    endDate: isoDateOffset(5),
+    endTime: "21:00",
+    allDay: false,
+    category: "meeting",
+    audience: ["leadership"],
+    assignees: [],
+    departments: [],
+    createdBy: username,
+    source: "manual",
+    sourceId: "",
+    competitionId: "",
+    createdAt: FieldValue.serverTimestamp(),
+    updatedAt: FieldValue.serverTimestamp(),
+  },
+  {
+    id: "seed-event-dynamics-1",
+    kind: "event",
+    title: "Dynamics test day",
+    description: "Visible to Dynamics members only.",
+    startDate: isoDateOffset(1),
+    startTime: "09:00",
+    endDate: isoDateOffset(1),
+    endTime: "16:00",
+    allDay: false,
+    category: "event",
+    audience: ["dynamics"],
+    assignees: [],
+    departments: ["dynamics"],
+    createdBy: username,
+    source: "manual",
+    sourceId: "",
+    competitionId: "",
+    createdAt: FieldValue.serverTimestamp(),
+    updatedAt: FieldValue.serverTimestamp(),
+  },
+];
+
+const competitions = [
+  {
+    id: "seed-competition-1",
+    name: "Formula Student Germany",
+    season: "FS26",
+    startDate: isoDateOffset(30),
+    endDate: isoDateOffset(35),
+    location: "Hockenheimring",
+    status: "planned",
+    createdBy: username,
+    createdAt: FieldValue.serverTimestamp(),
+  },
+];
+
+const feedbackItems = [
+  {
+    id: "seed-feedback-1",
+    displayId: "FB-001",
+    title: "Telemetry dashboard link is stale",
+    description: "Seeded for local development",
+    type: "bug",
+    priority: "medium",
+    status: "open",
+    author: username,
+    department,
+    taskId: "seed-task-software-1",
+    createdAt: FieldValue.serverTimestamp(),
+    updatedAt: FieldValue.serverTimestamp(),
   },
 ];
 
@@ -168,6 +360,7 @@ batch.set(db.collection("users").doc(email), {
   email,
   username,
   department,
+  leadership: [],
   photoURL: "",
   createdAt: FieldValue.serverTimestamp(),
 });
@@ -180,7 +373,7 @@ batch.set(db.collection("members").doc(username), {
 
 for (const part of parts) {
   const { id, ...data } = part;
-  batch.set(db.collection("parts").doc(id), data);
+  batch.set(db.collection("parts").doc(id), { id, ...data });
 }
 
 for (const system of systems) {
@@ -212,6 +405,25 @@ batch.set(db.collection("scratchpads").doc("deps-software"), {
   updatedAt: FieldValue.serverTimestamp(),
 });
 
+for (const event of calendarEvents) {
+  const { id, ...data } = event;
+  batch.set(db.collection("calendar_events").doc(id), data);
+}
+
+for (const competition of competitions) {
+  const { id, ...data } = competition;
+  batch.set(db.collection("competitions").doc(id), data);
+}
+
+for (const item of feedbackItems) {
+  const { id, ...data } = item;
+  batch.set(db.collection("feedback").doc(id), data);
+}
+
+batch.set(db.collection("counters").doc("feedback"), {
+  count: feedbackItems.length,
+});
+
 await batch.commit();
 
 console.log(
@@ -221,6 +433,9 @@ console.log(`  users/${email} -> ${username}, ${department}`);
 console.log(`  members/${username}`);
 console.log(
   `  ${parts.length} parts, ${systems.length} systems, ${tasks.length} tasks`,
+);
+console.log(
+  `  ${calendarEvents.length} events, ${competitions.length} competitions, ${feedbackItems.length} feedback items`,
 );
 console.log(
   `Sign in as ${email}, then edit users/${email}.department in the Emulator UI to test other roles.`,

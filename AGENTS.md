@@ -1,6 +1,6 @@
 # AGENTS.md
 
-> **Last verified:** 2026-12-07. If you change a command, route, Firestore collection, or permission gate, update this file in the same change.
+> **Last verified:** 2026-12-19. If you change a command, route, Firestore collection, or permission gate, update this file in the same change.
 
 This file is the operating manual for AI coding agents working in this repository. It is tool-agnostic: OpenCode, Claude Code, Codex, and similar agents should all be able to follow it. Read it before editing. When it disagrees with code, `src/` and `firestore.rules` win — fix the stale document as part of your change.
 
@@ -97,7 +97,9 @@ A new page touches **three places** in `App.tsx`:
 
 Dynamic routes use a prefix and `page.slice(prefix.length)`, e.g. `run/{id}`, `task/{id}`, `chat/{topic}`. Deep links must work on first load and with browser back/forward.
 
-Optionally add a link in `src/components/Sidebar.tsx`; use the existing `menu-active` pattern.
+The foundation workstream (#19) also registers these static route keys: `calendar`, `deadlines`, `notes`, `polls`, `members`, `penalty-points`, `feedback`, `requests`, `storage`. They currently render `src/pages/shared/PlaceholderPage.tsx` until #20–#22 supply their page components. Replace the placeholder in `App.tsx` when the real page lands; do not remove the route key.
+
+Optionally add a link in `src/components/Sidebar.tsx`; use the existing `menu-active` pattern. (#22 owns the sidebar reorg.)
 
 ### Data layer
 
@@ -119,10 +121,16 @@ All Firestore access lives in `src/lib/*.ts`. Components call typed async functi
 - `members/{username}` is a safe, email-free mirror used by assignment pickers. Keep it in sync on user writes.
 - `users.leadership` is an optional array of `teamleader`, `departmentleader`, and `technicaldirector`. `loadProfile` normalizes it and folds in legacy `department` values (`teamleader`, `mechtechdir`, `electechdir`). Leadership fields are admin-only; never infer a role from client input.
 - Permission gates live in `src/lib/auth.ts`: `isAdmin`, `isTeamLeader`, `isDepartmentLeader`, `isTechnicalDirector`, `isLeader`, `canManageTasksOnPage`, `canWriteSystem`, `canWriteSoftware`, `canWriteSystems`, `canEditMarketing`, `canEditManagement` (and private helpers such as `hasAllAccess`). Leadership helpers live in `src/lib/leadership.ts` and are re-exported from `auth.ts`.
-- **Leadership is descriptive until F3.** `firestore.rules` defines the matching `isLeader` helpers, but no `allow` rule calls them yet. Do not assume leader-gated resources are enforced until the Calendar/Deadline rules land.
+- **Leadership gates are enforced by rules.** `calendar_events`, `competitions`, and feedback triage/deletion call `isLeader()` in `firestore.rules`. `isDepartmentLeader(dept)` remains defined for future department-scoped rules but is not called by an `allow` rule yet. TDs keep admin access; DLs lead their primary `department` (multiple DLs per department remains out of scope). Non-leaders get `permission-denied` on leader-only writes.
 - Department values and page mappings live in `src/lib/auth.ts` and `src/lib/departments.ts`. Do not duplicate the full table elsewhere; read those files.
 - **Client gates are UX only.** `firestore.rules` is the security boundary. Every client gate must mirror a rule, and every rule change needs the matching client change. A `permission-denied` error usually means they disagree.
 - `firestore.rules` is deployed manually in the Firebase console. Code deploys never publish rules.
+
+### Shared contracts (Home, calendar, feedback)
+
+- `src/lib/homeSummary.ts` defines `HomeSummary`, `getHomeSummary(profile)`, and the pure `buildHomeSummary(...)` builder. Home fetches tasks and visible events in one `Promise.all` and renders KPIs/widgets from that one typed object via `src/components/HomeOverview.tsx`. `pollsToAnswer`, `myRequests`, `pendingRequests`, and `pendingSponsorships` are empty placeholders until #20–#22 land.
+- `calendar_events` (`src/lib/calendarEvents.ts`) is the single event/deadline model shared by Calendar and Deadlines. Visibility is encoded in the `audience` array (`public`, department keys, usernames, `leadership`) and queried with `array-contains-any`; rules mirror the same visibility. Writes are leader-only. `competitions` (`src/lib/competitions.ts`) holds deadline metadata.
+- `feedback` (`src/lib/feedback.ts`) allocates global `FB-###` display ids from `counters/feedback` in a transaction. `tasks.feedbackId` stores the display id so task cards render `[FB-###]`. `linkFeedbackToTask`, `unlinkFeedbackFromTask`, and `createTaskFromFeedback` update both sides; deleting a task never deletes feedback.
 
 ### UI system
 
@@ -155,21 +163,25 @@ The visual identity is a custom daisyUI theme named `meganinho` in `src/App.css`
 
 - `status`: `backlog` / `open` / `in_progress` / `validation` / `completed`.
 - `priority`: `high` / `medium` / `low`.
-- `cancelled` and `feedbackId` are always present on new writes.
+- `cancelled` and `feedbackId` are always present on new writes. `feedbackId` holds a feedback display id such as `FB-123`.
 - `completed` is kept in sync for older task views. New code reads `status`; update both fields until every task view migrates.
 
 **Identifiers**
 
-| Thing           | Key                                                           |
-| --------------- | ------------------------------------------------------------- |
-| User            | `users/{lowercase_email}`                                     |
-| Member mirror   | `members/{username}`                                          |
-| Part            | `parts/{FS26-SYSTEM-NNN}` (e.g. `FS26-SUS-001`)               |
-| Curated system  | `systems/{slug}`; the same slug is the `system_status` doc id |
-| Scratchpad      | `scratchpads/{pageKey}` (e.g. `deps-dynamics`)                |
-| Task / test run | Firestore auto-id                                             |
-| Car config      | `configs/{slug}`                                              |
-| TVSD document   | `tvsd/{docId}`                                                |
+| Thing            | Key                                                           |
+| ---------------- | ------------------------------------------------------------- |
+| User             | `users/{lowercase_email}`                                     |
+| Member mirror    | `members/{username}`                                          |
+| Part             | `parts/{FS26-SYSTEM-NNN}` (e.g. `FS26-SUS-001`)               |
+| Curated system   | `systems/{slug}`; the same slug is the `system_status` doc id |
+| Scratchpad       | `scratchpads/{pageKey}` (e.g. `deps-dynamics`)                |
+| Task / test run  | Firestore auto-id                                             |
+| Car config       | `configs/{slug}`                                              |
+| TVSD document    | `tvsd/{docId}`                                                |
+| Calendar event   | `calendar_events/{auto-id}` (visibility in `audience[]`)      |
+| Competition      | `competitions/{auto-id}`                                      |
+| Feedback         | `feedback/{auto-id}` with display id `FB-###`                 |
+| Feedback counter | `counters/feedback` (`{ count }`, updated in a transaction)   |
 
 Money is stored as plain EUR numbers, never formatted strings. Completion is an integer 0–100. Usernames are PascalCase with no spaces (`BrunoFernandes`); validate with the existing helper.
 
@@ -178,7 +190,8 @@ Money is stored as plain EUR numbers, never formatted strings. Completion is an 
 - **Never put emails in `members`.** It is a safe mirror of `username`, `department`, and `photoURL` only.
 - **Stored URLs are untrusted free text.** Use `safeHref()` from `src/lib/url.ts` for `<a href>` and `safePhotoUrl()` from `src/lib/accessRequests.ts` for image sources. Do not render raw `javascript:` / `data:` URLs.
 - **Access codes use a CSPRNG.** Use `crypto.getRandomValues`, never `Math.random()`.
-- **Attribution is caller-owned.** `tasks.createdBy` and sponsor-note `by` are enforced by rules; do not let the client spoof another member's name.
+- **Attribution is caller-owned.** `tasks.createdBy`, `calendar_events.createdBy`, `competitions.createdBy`, sponsor-note `by`, and `feedback.author`/`department` are enforced by rules; do not let the client spoof another member's identity.
+- **Calendar visibility lives in the audience array.** Query and rules both rely on `audience` (`public`, department keys, usernames, `leadership`); never filter only on the client.
 - **No secrets in the repo.** The Firebase web config is public; service-account keys, `.env` files, and `private/` are not. Secret scanning + push protection and CodeQL are enabled; do not bypass them.
 - **Rules change = deploy step.** Update `firestore.rules`, test with the emulator, and have a human publish the rules in the Firebase console.
 
@@ -291,7 +304,8 @@ npm run dev
 A human should check:
 
 - The changed page renders, deep links work, and back/forward behave.
-- Allowed and denied roles both behave correctly.
+- Allowed and denied roles both behave correctly (including new leader-only calendar/competition writes and feedback triage/deletion, and calendar audience visibility).
+- New static routes (`calendar`, `deadlines`, `notes`, `polls`, `members`, `penalty-points`, `feedback`, `requests`, `storage`) deep-link and show the placeholder until their workstream lands.
 - Firestore reads/writes succeed and the rules do not reject the intended path.
 - No console errors beyond the existing `[auth]` diagnostics.
 

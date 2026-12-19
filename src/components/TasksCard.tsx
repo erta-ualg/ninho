@@ -191,6 +191,11 @@ export default function TasksCard({
                     }
                   >
                     {task.title}
+                    {task.feedbackId && (
+                      <span className="ml-1.5 font-mono text-[11px] text-base-content/50">
+                        [{task.feedbackId}]
+                      </span>
+                    )}
                   </div>
                   <div className="text-[11px] text-base-content/40">
                     {task.createdBy} · {task.startDate} → {task.endDate}
