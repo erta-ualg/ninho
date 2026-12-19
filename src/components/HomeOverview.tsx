@@ -1,4 +1,4 @@
-import { departmentDisplay } from "../lib/departments";
+import { DEPARTMENT_LABELS, departmentDisplay } from "../lib/departments";
 import type { CalendarEvent } from "../lib/calendarEvents";
 import type { HomeSummary } from "../lib/homeSummary";
 import type { DepartmentTask } from "../lib/tasks";
@@ -369,7 +369,10 @@ export default function HomeOverview({ summary, loading, onNavigate }: Props) {
                         key={row.department}
                         className="flex items-center justify-between gap-2"
                       >
-                        <span>{departmentDisplay(row.department)}</span>
+                        <span>
+                          {DEPARTMENT_LABELS[row.department] ??
+                            departmentDisplay(row.department)}
+                        </span>
                         <span className="badge badge-error badge-sm">
                           {row.count}
                         </span>
